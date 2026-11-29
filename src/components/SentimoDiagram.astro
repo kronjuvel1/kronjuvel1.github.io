@@ -48,7 +48,7 @@
   .diagram svg .box { fill: var(--color-panel); stroke: var(--color-line-strong); }
   .diagram svg .box.hot { stroke: var(--color-power); stroke-width: 1.5; }
   .diagram svg .zone { fill: none; stroke: var(--color-line-strong); stroke-dasharray: 4 4; }
-  .diagram svg .zone.inner { fill: rgb(110 155 255 / 0.04); }
+  .diagram svg .zone.inner { fill: color-mix(in srgb, var(--color-power) 6%, transparent); }
   .diagram svg .edge { stroke: var(--color-muted); fill: none; stroke-width: 1.4; }
   .diagram svg .edge.gate { stroke: var(--color-run); }
   .diagram svg .head { fill: var(--color-muted); }

@@ -15,6 +15,12 @@ uniform float uTime;
 uniform vec2 uMouse;      // normalized 0..1, y up
 uniform float uMouseOn;   // eases 0..1
 uniform vec3 uGates;
+uniform vec3 uBg;      // palette background
+uniform vec3 uLane;    // lane lines
+uniform vec3 uA;       // packets before the first gate
+uniform vec3 uB;       // packets after the scan gate
+uniform vec3 uC;       // packets at the deploy gate
+uniform vec3 uPost;    // gate posts
 
 const float LANES = 18.0;
 
@@ -64,22 +70,19 @@ void main() {
   float gy = abs(uv.y - 0.5) / (band * 0.5 * (1.0 - 0.55));
   float post = smoothstep(1.0, 0.0, gx) * smoothstep(1.15, 1.0, gy) * 0.35;
 
-  // Colour: blue lanes, packets warm to amber at the last gate (the running stage)
-  vec3 blue = vec3(0.43, 0.61, 1.0);
-  vec3 amber = vec3(0.95, 0.71, 0.27);
-  vec3 green = vec3(0.27, 0.82, 0.60);
-  vec3 pk = mix(blue, green, smoothstep(uGates.x - 0.02, uGates.y, uv.x));
-  pk = mix(pk, amber, smoothstep(uGates.z - 0.02, uGates.z + 0.03, uv.x));
+  // Colour: packets shift through the palette as they pass each gate
+  vec3 pk = mix(uA, uB, smoothstep(uGates.x - 0.02, uGates.y, uv.x));
+  pk = mix(pk, uC, smoothstep(uGates.z - 0.02, uGates.z + 0.03, uv.x));
 
   // Fade lanes on the left where the text sits, and at the far right edge
   float fade = smoothstep(0.30, 0.62, uv.x) * smoothstep(1.0, 0.95, uv.x);
   fade = mix(0.14, 1.0, fade);
 
-  vec3 bg = vec3(0.059, 0.098, 0.137);
-  vec3 col = bg;
-  col += blue * line * inside * fade;
-  col += pk * glow * inside * fade * 1.1;
-  col += vec3(0.55, 0.65, 0.75) * post;
+  // Blend toward each colour rather than adding light, so light palettes work too
+  vec3 col = uBg;
+  col = mix(col, uLane, clamp(line * 3.0 * inside * fade, 0.0, 1.0));
+  col = mix(col, pk, clamp(glow * inside * fade * 1.25, 0.0, 1.0));
+  col = mix(col, uPost, clamp(post * 1.4, 0.0, 1.0));
 
   gl_FragColor = vec4(col, 1.0);
 }
@@ -125,6 +128,24 @@ export function mountLanes(canvas: HTMLCanvasElement): void {
   const uMouse = gl.getUniformLocation(prog, "uMouse");
   const uMouseOn = gl.getUniformLocation(prog, "uMouseOn");
   gl.uniform3f(gl.getUniformLocation(prog, "uGates"), GATES[0], GATES[1], GATES[2]);
+
+  // Colours come from the active palette's CSS variables.
+  const rgb = (name: string) => {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim();
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+    const n = m ? parseInt(m[1], 16) : 0;
+    return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] as const;
+  };
+  const setColours = () => {
+    const set = (u: string, c: readonly number[]) => gl.uniform3f(gl.getUniformLocation(prog, u), c[0], c[1], c[2]);
+    set("uBg", rgb("rack"));
+    set("uLane", rgb("line-strong"));
+    set("uA", rgb("ink"));
+    set("uB", rgb("ok"));
+    set("uC", rgb("power"));
+    set("uPost", rgb("muted"));
+  };
+  setColours();
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mouse = { x: 0.7, y: 0.5, tx: 0.7, ty: 0.5, on: 0, ton: 0 };
@@ -182,6 +203,10 @@ export function mountLanes(canvas: HTMLCanvasElement): void {
   }
 
   document.addEventListener("visibilitychange", kick);
+  window.addEventListener("palettechange", () => {
+    setColours();
+    if (reduce || !running) draw(reduce ? 12.0 : (performance.now() - start) / 1000);
+  });
 
   if (reduce) draw(12.0);
   else kick();

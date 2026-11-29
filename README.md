@@ -42,4 +42,9 @@ The newest project with `main: true` (by `date`) drives the hero button and the 
 - `src/scripts/lanes.ts`: the WebGL hero background
 - `src/scripts/motion.ts`: hero entrance and the scroll-driven career pipeline
 - `src/components/CommandPalette.astro`: the Ctrl/⌘ K jump menu
+- `src/lib/themes.ts`: the color palettes in the header's Palette menu (the first one is the default)
+- `src/lib/availability.ts`: when people can book a call, meeting types, and an optional Cal.com/Calendly link
+- `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
+- `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app (a bare `mailto:` does nothing on computers with no mail app set up)
+- `public/media/roberto-santos.jpg`: the portrait in the hero and the booking section
 - `.github/workflows/deploy.yml`: builds and publishes on every push to `main`
