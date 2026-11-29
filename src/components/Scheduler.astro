@@ -80,7 +80,7 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
 </div>
 
 <style>
-  .panel-hard { background: var(--color-panel); border: 2px solid var(--color-ink); border-radius: 10px; box-shadow: 8px 8px 0 0 var(--color-power); }
+  .panel-hard { background: var(--color-panel); border: 2px solid var(--frame); border-radius: 10px; box-shadow: calc(8px * var(--pop)) calc(8px * var(--pop)) 0 0 var(--color-power); }
   .step-h { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; line-height: 1.1; }
   .step-n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--color-power); color: var(--color-on-power); font-family: var(--font-mono); font-size: 0.95rem; flex-shrink: 0; }
 
