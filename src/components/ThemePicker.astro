@@ -18,10 +18,10 @@ import { PALETTES, DEFAULT_PALETTE } from "../lib/themes";
         <label class="palette-opt flex cursor-pointer items-center gap-3 rounded-md px-3 py-2">
           <input type="radio" name="palette" value={p.id} class="sr-only" checked={p.id === DEFAULT_PALETTE} />
           <span class="flex shrink-0 overflow-hidden rounded ring-2 ring-current/30" aria-hidden="true">
-            <span class="h-7 w-4" style={`background:${p.colors.rack}`}></span>
-            <span class="h-7 w-4" style={`background:${p.colors.power}`}></span>
-            <span class="h-7 w-4" style={`background:${p.colors.ok}`}></span>
-            <span class="h-7 w-4" style={`background:${p.colors.run}`}></span>
+            {(p.lightColors
+              ? [p.colors.rack, p.lightColors.rack, p.colors.muted, p.colors.ok]
+              : [p.colors.rack, p.colors.power, p.colors.ok, p.colors.run]
+            ).map((c) => <span class="h-7 w-4" style={`background:${c}`}></span>)}
           </span>
           <span class="grid leading-tight">
             <span class="font-semibold">{p.name}</span>
@@ -47,13 +47,15 @@ import { PALETTES, DEFAULT_PALETTE } from "../lib/themes";
   const root = document.documentElement;
   const picker = document.querySelector<HTMLElement>("[data-theme-picker]")!;
   const radios = Array.from(picker.querySelectorAll<HTMLInputElement>("input[name=palette]"));
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const metaDark = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="dark"]');
+  const metaLight = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media*="light"]');
 
   const apply = (id: string, save: boolean) => {
     const p = PALETTES.find((x) => x.id === id) ?? PALETTES.find((x) => x.id === DEFAULT_PALETTE)!;
     root.dataset.theme = p.id;
     radios.forEach((r) => (r.checked = r.value === p.id));
-    meta?.setAttribute("content", p.colors.rack);
+    metaDark?.setAttribute("content", p.colors.rack);
+    metaLight?.setAttribute("content", (p.lightColors ?? p.colors).rack);
     if (save) { try { localStorage.setItem("palette", p.id); } catch {} }
     window.dispatchEvent(new CustomEvent("palettechange", { detail: p.id }));
   };
@@ -67,6 +69,11 @@ import { PALETTES, DEFAULT_PALETTE } from "../lib/themes";
       picker.dispatchEvent(new Event("menu:close"));
       picker.querySelector<HTMLElement>("[data-menu-button]")?.focus();
     }
+  });
+
+  // System follows the device: redraw the hero when it switches between light and dark.
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (PALETTES.find((p) => p.id === root.dataset.theme)?.lightColors) window.dispatchEvent(new CustomEvent("palettechange", { detail: root.dataset.theme }));
   });
 
   // Lets the command palette cycle palettes.

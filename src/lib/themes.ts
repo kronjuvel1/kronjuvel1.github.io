@@ -1,4 +1,6 @@
 // Color palettes for the palette picker. The first one is the default.
+// A palette with `light` colors follows the visitor's light/dark setting.
+// `pop: false` turns off the hard offset shadows for a flat, minimal look.
 // Each key maps to a --color-* variable used by Tailwind utilities, the CSS and the WebGL hero.
 // To add a palette, copy one entry, give it a new id, and change the colors.
 
@@ -6,8 +8,13 @@ export type Palette = {
   id: string;
   name: string;
   note: string;
-  light?: boolean;
-  colors: {
+  light?: boolean;      // the palette is light only
+  pop?: boolean;        // hard offset shadows (default true)
+  colors: Colors;
+  lightColors?: Colors; // used when the visitor's device is in light mode
+};
+
+type Colors = {
     rack: string;        // page background
     panel: string;       // raised surfaces
     sunken: string;      // recessed surfaces
@@ -20,10 +27,25 @@ export type Palette = {
     "on-power": string;  // text on the accent
     run: string;         // "running" status
     ok: string;          // "passed" status
-  };
 };
 
 export const PALETTES: Palette[] = [
+  {
+    id: "system",
+    name: "System",
+    note: "Clean, follows your light or dark setting",
+    pop: false,
+    colors: {
+      rack: "#000000", panel: "#0a0a0a", sunken: "#050505", line: "#1f1f1f", "line-strong": "#333333",
+      ink: "#ededed", muted: "#a1a1a1", power: "#ededed", "power-deep": "#ffffff", "on-power": "#0a0a0a",
+      run: "#f5a623", ok: "#45d483",
+    },
+    lightColors: {
+      rack: "#ffffff", panel: "#fafafa", sunken: "#f5f5f5", line: "#eaeaea", "line-strong": "#d4d4d4",
+      ink: "#171717", muted: "#666666", power: "#171717", "power-deep": "#000000", "on-power": "#ffffff",
+      run: "#9a4d00", ok: "#0a7a3e",
+    },
+  },
   {
     id: "big-blue",
     name: "Big Blue",
@@ -91,8 +113,12 @@ export const DEFAULT_PALETTE = PALETTES[0].id;
 
 /** CSS that sets every palette's variables under :root[data-theme="id"]. */
 export function paletteCss(): string {
+  const vars = (c: Colors) => Object.entries(c).map(([k, v]) => `--color-${k}:${v};`).join("");
   return PALETTES.map((p) => {
-    const vars = Object.entries(p.colors).map(([k, v]) => `--color-${k}:${v};`).join("");
-    return `:root[data-theme="${p.id}"]{${vars}color-scheme:${p.light ? "light" : "dark"};}`;
+    const sel = `:root[data-theme="${p.id}"]`;
+    const pop = p.pop === false ? "--pop:0;--frame:var(--color-line-strong);" : "--pop:1;--frame:var(--color-ink);";
+    let css = `${sel}{${vars(p.colors)}${pop}color-scheme:${p.light ? "light" : "dark"};}`;
+    if (p.lightColors) css += `@media (prefers-color-scheme: light){${sel}{${vars(p.lightColors)}color-scheme:light;}}`;
+    return css;
   }).join("\n");
 }
