@@ -1,16 +1,16 @@
 ---
-interface Props { github: string; linkedin: string; email: string }
-const { github, linkedin, email } = Astro.props;
+interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string }
+const { github, linkedin, email, mainTitle, mainRepo } = Astro.props;
 
 const items = [
   { label: "Career path", hint: "Section", action: "goto", value: "#path" },
-  { label: "Sentimo", hint: "Section", action: "goto", value: "#work" },
+  { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
   { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
   { label: "Community", hint: "Section", action: "goto", value: "#community" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
   { label: "Copy email address", hint: email, action: "copy", value: email },
   { label: "Open GitHub profile", hint: "github.com/kronjuvel1", action: "open", value: github },
-  { label: "Open Sentimo repository", hint: "GitHub", action: "open", value: `${github}/sentimo` },
+  ...(mainRepo ? [{ label: `Open ${mainTitle} repository`, hint: "GitHub", action: "open", value: mainRepo }] : []),
   { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
 ];
 ---
