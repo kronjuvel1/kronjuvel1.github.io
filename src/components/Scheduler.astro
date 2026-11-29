@@ -1,0 +1,101 @@
+---
+import { MEETING_TYPES, MEETING_EMAIL, BOOKING_PAGE_URL } from "../lib/availability";
+import { composeLinks } from "../scripts/mail";
+
+const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" });
+---
+<div class="scheduler mt-14 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" data-scheduler>
+  <div class="panel-hard p-6 sm:p-8">
+    <ol class="grid grid-cols-[minmax(0,1fr)] gap-9">
+      <li>
+        <h3 class="step-h"><span class="step-n" aria-hidden="true">1</span>What kind of call?</h3>
+        <div class="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Meeting type">
+          {MEETING_TYPES.map((t, i) => (
+            <label class="type-opt">
+              <input type="radio" name="type" value={t.id} checked={i === 0} class="sr-only" />
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="font-semibold">{t.name}</span>
+                <span class="font-mono text-[0.85rem]">{t.minutes} min</span>
+              </span>
+              <span class="mt-1 block text-[0.9rem] opacity-80">{t.about}</span>
+            </label>
+          ))}
+        </div>
+      </li>
+      <li>
+        <h3 class="step-h"><span class="step-n" aria-hidden="true">2</span>Pick a day</h3>
+        <div class="days mt-4 flex gap-2 overflow-x-auto pb-2" data-days role="group" aria-label="Days with open times">
+          <p class="text-muted">Loading open days…</p>
+        </div>
+      </li>
+      <li>
+        <h3 class="step-h"><span class="step-n" aria-hidden="true">3</span>Pick a time</h3>
+        <p class="mt-1.5 text-[0.9rem] text-muted" data-tz></p>
+        <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" data-times role="group" aria-label="Open times"></div>
+      </li>
+    </ol>
+  </div>
+
+  <form class="panel-hard flex flex-col p-6 sm:p-8" data-form novalidate>
+    <h3 class="step-h"><span class="step-n" aria-hidden="true">4</span>Send the invite</h3>
+    <p class="summary mt-4 rounded-md border-2 border-dashed border-line-strong px-4 py-3 leading-snug" data-summary aria-live="polite"></p>
+
+    <div class="mt-5 grid gap-4">
+      <label class="grid gap-1.5 text-[0.92rem]">Your name
+        <input class="field" name="name" autocomplete="name" required />
+      </label>
+      <label class="grid gap-1.5 text-[0.92rem]"><span>Your email <span class="text-muted">(optional, so I can reply)</span></span>
+        <input class="field" name="email" type="email" autocomplete="email" />
+      </label>
+      <label class="grid gap-1.5 text-[0.92rem]"><span>Company <span class="text-muted">(optional)</span></span>
+        <input class="field" name="company" autocomplete="organization" />
+      </label>
+      <label class="grid gap-1.5 text-[0.92rem]"><span>What should we talk about? <span class="text-muted">(optional)</span></span>
+        <textarea class="field min-h-[84px] resize-y" name="note" rows="3"></textarea>
+      </label>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-start gap-3">
+      <button type="button" class="btn btn-primary" data-gcal>Send with Google Calendar</button>
+      <div class="relative inline-block" data-menu>
+        <button type="button" class="btn" data-menu-button>
+          Send by email
+          <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="menu bottom-full left-0 mb-2" data-menu-list hidden>
+          <button type="button" class="menu-item" data-mail-app="gmail" data-close>Gmail <span class="hint">new tab</span></button>
+          <button type="button" class="menu-item" data-mail-app="outlook" data-close>Outlook <span class="hint">new tab</span></button>
+          <button type="button" class="menu-item" data-mail-app="mailto" data-close>Mail app on this device</button>
+        </div>
+      </div>
+      <button type="button" class="btn" data-ics>Download invite (.ics)</button>
+      {BOOKING_PAGE_URL && <a class="btn" href={BOOKING_PAGE_URL} target="_blank" rel="noopener">See my live calendar</a>}
+    </div>
+    <p class="mt-4 min-h-[1.5em] text-[0.92rem] font-medium text-power" role="status" data-status></p>
+  </form>
+
+  <noscript>
+    <p class="lg:col-span-2">The scheduler needs JavaScript. Email <a href={fallback.gmail}>{MEETING_EMAIL}</a> with a few times that work for you.</p>
+  </noscript>
+</div>
+
+<style>
+  .panel-hard { background: var(--color-panel); border: 2px solid var(--color-ink); border-radius: 10px; box-shadow: 8px 8px 0 0 var(--color-power); }
+  .step-h { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; line-height: 1.1; }
+  .step-n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--color-power); color: var(--color-on-power); font-family: var(--font-mono); font-size: 0.95rem; flex-shrink: 0; }
+
+  .type-opt { display: block; cursor: pointer; border: 2px solid var(--color-line-strong); border-radius: 8px; padding: 0.85rem 1rem; transition: border-color .2s, background-color .2s, color .2s; }
+  .type-opt:hover { border-color: var(--color-power); }
+  .type-opt:has(input:checked) { background: var(--color-power); border-color: var(--color-power); color: var(--color-on-power); }
+  .type-opt:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+
+  .scheduler :global(.day) { display: grid; justify-items: center; min-width: 4.4rem; padding: 0.6rem 0.5rem; border: 2px solid var(--color-line-strong); border-radius: 8px; line-height: 1.1; transition: border-color .2s, background-color .2s, color .2s; }
+  .scheduler :global(.day .wd), .scheduler :global(.day .mo) { font-size: 0.8rem; opacity: 0.8; }
+  .scheduler :global(.day .dn) { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; margin: 0.15rem 0; }
+  .scheduler :global(.time) { display: grid; gap: 0.1rem; padding: 0.7rem 0.8rem; text-align: left; border: 2px solid var(--color-line-strong); border-radius: 8px; transition: border-color .2s, background-color .2s, color .2s; }
+  .scheduler :global(.time .t) { font-weight: 600; font-size: 1.05rem; }
+  .scheduler :global(.time .m) { font-size: 0.78rem; opacity: 0.75; }
+  .scheduler :global(.day:hover), .scheduler :global(.time:hover) { border-color: var(--color-power); }
+  .scheduler :global(.day[aria-pressed="true"]), .scheduler :global(.time[aria-pressed="true"]) { background: var(--color-power); border-color: var(--color-power); color: var(--color-on-power); }
+  .days { scrollbar-width: thin; }
+</style>

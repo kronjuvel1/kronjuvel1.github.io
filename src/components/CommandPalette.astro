@@ -1,4 +1,5 @@
 ---
+import { composeLinks } from "../scripts/mail";
 interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string }
 const { github, linkedin, email, mainTitle, mainRepo } = Astro.props;
 
@@ -7,8 +8,11 @@ const items = [
   { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
   { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
   { label: "Community", hint: "Section", action: "goto", value: "#community" },
+  { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
+  { label: "Switch color palette", hint: "Next palette", action: "palette", value: "next" },
   { label: "Copy email address", hint: email, action: "copy", value: email },
+  { label: "Write an email in Gmail", hint: "New tab", action: "open", value: composeLinks({ to: email, subject: "Hello from your portfolio" }).gmail },
   { label: "Open GitHub profile", hint: "github.com/kronjuvel1", action: "open", value: github },
   ...(mainRepo ? [{ label: `Open ${mainTitle} repository`, hint: "GitHub", action: "open", value: mainRepo }] : []),
   { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
@@ -95,6 +99,10 @@ const items = [
     } else if (action === "open") {
       close();
       window.open(value, "_blank", "noopener");
+    } else if (action === "palette") {
+      window.dispatchEvent(new Event("palette:next"));
+      const name = document.querySelector<HTMLInputElement>("input[name=palette]:checked")?.closest("label")?.querySelector(".font-semibold")?.textContent;
+      status.textContent = name ? `Palette: ${name}. Press Enter again for the next one.` : "Palette changed";
     } else if (action === "copy") {
       status.textContent = (await copyText(value)) ? "Email copied" : `Copy failed. The address is ${value}`;
     }
