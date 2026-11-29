@@ -7,19 +7,21 @@
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
-/* Rack slate, one Power-blue accent, status colours only where a status is real. */
+/* Default palette: Big Blue. Other palettes live in src/lib/themes.ts and override these
+   variables under :root[data-theme="..."], so every utility below follows the picker. */
 @theme {
-  --color-rack: #0f1923;
-  --color-panel: #16222e;
-  --color-sunken: #121d27;
-  --color-line: #263544;
-  --color-line-strong: #36495b;
-  --color-ink: #e6edf3;
-  --color-muted: #93a4b3;
-  --color-power: #6e9bff;
-  --color-power-deep: #2f5fd0;
-  --color-run: #f2b544;
-  --color-ok: #45d19a;
+  --color-rack: #1431d1;
+  --color-panel: #1027b0;
+  --color-sunken: #0d2199;
+  --color-line: #3550e3;
+  --color-line-strong: #5c74f0;
+  --color-ink: #ffffff;
+  --color-muted: #c5cdff;
+  --color-power: #ffe14a;
+  --color-power-deep: #f2c500;
+  --color-on-power: #0d1c80;
+  --color-run: #ffb877;
+  --color-ok: #7dffc6;
 
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
@@ -38,12 +40,13 @@
     @apply bg-rack text-ink font-sans antialiased;
     font-size: 1.0625rem;
     line-height: 1.6;
+    transition: background-color 0.35s, color 0.35s;
   }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-power); color: var(--color-rack); }
+  ::selection { background: var(--color-power); color: var(--color-on-power); }
   :focus-visible {
-    outline: 2px solid var(--color-power);
+    outline: 3px solid var(--color-power);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -54,28 +57,53 @@
   .wrap { @apply mx-auto w-full max-w-[1160px] px-5 sm:px-8; }
   .section { @apply py-24 sm:py-32; }
   .h2 {
-    @apply font-display font-semibold text-ink;
-    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
-    line-height: 1.02;
-    letter-spacing: -0.015em;
+    @apply font-display font-bold text-ink;
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
   }
   .lede { @apply mt-5 max-w-[60ch] text-lg text-muted; }
 
+  /* Buttons carry a hard offset shadow in the accent color: they read as physical switches. */
   .btn {
-    @apply inline-flex items-center gap-2 rounded-md border border-line-strong bg-panel px-4 py-2.5
-      text-[0.95rem] font-medium text-ink no-underline transition-colors duration-200;
+    @apply inline-flex items-center gap-2 rounded-md border-2 border-line-strong bg-panel px-4 py-2.5
+      text-[0.95rem] font-semibold text-ink no-underline;
+    box-shadow: 0 0 0 0 var(--color-power);
+    transition: transform 0.15s var(--ease-out-expo), box-shadow 0.15s var(--ease-out-expo), border-color 0.2s, background-color 0.2s, color 0.2s;
   }
-  .btn:hover { @apply border-power text-white; }
-  .btn-primary { @apply border-power bg-power text-rack; }
-  .btn-primary:hover { @apply bg-white border-white text-rack; }
+  .btn:hover { @apply border-power; transform: translate(-3px, -3px); box-shadow: 3px 3px 0 0 var(--color-power); }
+  .btn:active { transform: translate(0, 0); box-shadow: 0 0 0 0 var(--color-power); }
+  .btn-primary { @apply border-power bg-power text-on-power; }
+  .btn-primary:hover { @apply border-ink; box-shadow: 4px 4px 0 0 var(--color-ink); }
+  .btn-primary:active { box-shadow: 0 0 0 0 var(--color-ink); }
+  .btn-sm { @apply px-3 py-1.5 text-[0.88rem]; }
 
   .chip {
     @apply inline-block whitespace-nowrap rounded-[3px] bg-sunken px-2 py-1 font-mono text-[0.78rem]
       text-ink ring-1 ring-line;
   }
+
+  /* Small dropdown menus (email apps, palette). */
+  .menu {
+    @apply absolute z-50 mt-2 min-w-[15rem] rounded-lg border-2 border-ink bg-panel p-1.5 text-ink;
+    box-shadow: 6px 6px 0 0 var(--color-power);
+  }
+  .menu[hidden] { display: none; }
+  .menu-item {
+    @apply flex w-full items-center justify-between gap-4 rounded-md px-3 py-2.5 text-left text-[0.95rem] text-ink no-underline;
+  }
+  .menu-item:hover, .menu-item:focus-visible { @apply bg-power text-on-power; outline: none; }
+  .menu-item .hint { @apply text-[0.82rem] opacity-70; }
+
+  .field {
+    @apply w-full rounded-md border-2 border-line-strong bg-sunken px-3.5 py-2.5 text-ink placeholder:text-muted/70;
+    transition: border-color 0.2s;
+  }
+  .field:focus { @apply border-power; outline: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .btn:hover { transform: none; }
 }
