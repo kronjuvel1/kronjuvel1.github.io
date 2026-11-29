@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/ibm-plex-sans/standard-italic.css";
+@import "@fontsource/ibm-plex-sans-condensed/500.css";
+@import "@fontsource/ibm-plex-sans-condensed/600.css";
+@import "@fontsource/ibm-plex-sans-condensed/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Rack slate, one Power-blue accent, status colours only where a status is real. */
+@theme {
+  --color-rack: #0f1923;
+  --color-panel: #16222e;
+  --color-sunken: #121d27;
+  --color-line: #263544;
+  --color-line-strong: #36495b;
+  --color-ink: #e6edf3;
+  --color-muted: #93a4b3;
+  --color-power: #6e9bff;
+  --color-power-deep: #2f5fd0;
+  --color-run: #f2b544;
+  --color-ok: #45d19a;
+
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-rack text-ink font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-power); color: var(--color-rack); }
+  :focus-visible {
+    outline: 2px solid var(--color-power);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  a { text-underline-offset: 3px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1160px] px-5 sm:px-8; }
+  .section { @apply py-24 sm:py-32; }
+  .h2 {
+    @apply font-display font-semibold text-ink;
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .lede { @apply mt-5 max-w-[60ch] text-lg text-muted; }
+
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-md border border-line-strong bg-panel px-4 py-2.5
+      text-[0.95rem] font-medium text-ink no-underline transition-colors duration-200;
+  }
+  .btn:hover { @apply border-power text-white; }
+  .btn-primary { @apply border-power bg-power text-rack; }
+  .btn-primary:hover { @apply bg-white border-white text-rack; }
+
+  .chip {
+    @apply inline-block whitespace-nowrap rounded-[3px] bg-sunken px-2 py-1 font-mono text-[0.78rem]
+      text-ink ring-1 ring-line;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
