@@ -1,0 +1,123 @@
+---
+interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string }
+const { github, linkedin, email, mainTitle, mainRepo } = Astro.props;
+
+const items = [
+  { label: "Career path", hint: "Section", action: "goto", value: "#path" },
+  { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
+  { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
+  { label: "Community", hint: "Section", action: "goto", value: "#community" },
+  { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
+  { label: "Copy email address", hint: email, action: "copy", value: email },
+  { label: "Open GitHub profile", hint: "github.com/kronjuvel1", action: "open", value: github },
+  ...(mainRepo ? [{ label: `Open ${mainTitle} repository`, hint: "GitHub", action: "open", value: mainRepo }] : []),
+  { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
+];
+---
+<dialog data-palette aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
+  <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]">
+    <div class="flex items-center gap-3 border-b border-line px-4">
+      <span class="font-mono text-power" aria-hidden="true">$</span>
+      <input data-palette-input type="text" placeholder="Search sections and links" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+        class="h-14 w-full bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted" />
+      <kbd class="rounded bg-sunken px-1.5 py-0.5 font-mono text-[0.72rem] text-muted ring-1 ring-line">Esc</kbd>
+    </div>
+    <ul id="palette-list" role="listbox" data-palette-list class="max-h-[50vh] overflow-y-auto p-2">
+      {items.map((it) => (
+        <li role="option" aria-selected="false" data-action={it.action} data-value={it.value}
+          class="flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 aria-selected:bg-power/15">
+          <span>{it.label}</span>
+          <span class="truncate text-[0.85rem] text-muted">{it.hint}</span>
+        </li>
+      ))}
+    </ul>
+    <p data-palette-empty hidden class="px-5 pb-5 pt-1 text-[0.95rem] text-muted">Nothing matches. Try “skills” or “email”.</p>
+    <p data-palette-status role="status" class="border-t border-line px-4 py-2.5 text-[0.82rem] text-muted">↑ ↓ to move, Enter to open</p>
+  </div>
+</dialog>
+
+<style>
+  .palette[open] > div { animation: pop 0.22s var(--ease-out-expo); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+</style>
+
+<script>
+  import { copyText } from "../scripts/copy";
+
+  const dlg = document.querySelector<HTMLDialogElement>("[data-palette]")!;
+  const input = dlg.querySelector<HTMLInputElement>("[data-palette-input]")!;
+  const options = Array.from(dlg.querySelectorAll<HTMLLIElement>("[role=option]"));
+  const empty = dlg.querySelector<HTMLElement>("[data-palette-empty]")!;
+  const status = dlg.querySelector<HTMLElement>("[data-palette-status]")!;
+  const defaultStatus = status.textContent;
+  let active = 0;
+
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.querySelectorAll("[data-kbd]").forEach((k) => (k.textContent = isMac ? "⌘K" : "Ctrl K"));
+
+  const visible = () => options.filter((o) => !o.hidden);
+  const highlight = (i: number) => {
+    const v = visible();
+    active = (i + v.length) % Math.max(v.length, 1);
+    options.forEach((o) => o.setAttribute("aria-selected", "false"));
+    const el = v[active];
+    if (el) {
+      el.setAttribute("aria-selected", "true");
+      el.scrollIntoView({ block: "nearest" });
+    }
+  };
+
+  const open = () => {
+    if (dlg.open) return;
+    input.value = "";
+    filter();
+    status.textContent = defaultStatus;
+    dlg.showModal();
+    input.focus();
+  };
+  const close = () => dlg.close();
+
+  function filter() {
+    const q = input.value.trim().toLowerCase();
+    options.forEach((o) => (o.hidden = !!q && !o.textContent!.toLowerCase().includes(q)));
+    empty.hidden = visible().length > 0;
+    highlight(0);
+  }
+
+  async function run(el: HTMLElement) {
+    const { action, value } = el.dataset;
+    if (!value) return;
+    if (action === "goto") {
+      close();
+      document.querySelector(value)?.scrollIntoView({ behavior: "smooth" });
+      history.replaceState(null, "", value);
+    } else if (action === "open") {
+      close();
+      window.open(value, "_blank", "noopener");
+    } else if (action === "copy") {
+      status.textContent = (await copyText(value)) ? "Email copied" : `Copy failed. The address is ${value}`;
+    }
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    const typing = t.matches("input, textarea, [contenteditable]") && t !== input;
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !dlg.open)) {
+      e.preventDefault();
+      dlg.open ? close() : open();
+    }
+  });
+  document.querySelectorAll("[data-palette-open]").forEach((b) => b.addEventListener("click", open));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  input.addEventListener("input", filter);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); highlight(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); highlight(active - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); const el = visible()[active]; if (el) run(el); }
+  });
+  options.forEach((o) => {
+    o.addEventListener("click", () => run(o));
+    o.addEventListener("pointermove", () => highlight(visible().indexOf(o)));
+  });
+</script>
