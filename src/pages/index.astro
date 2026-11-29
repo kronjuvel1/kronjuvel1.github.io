@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import CommandPalette from "../components/CommandPalette.astro";
-import CoreBankDiagram from "../components/CoreBankDiagram.astro";
+import SentimoDiagram from "../components/SentimoDiagram.astro";
 import { GATES } from "../scripts/lanes";
 
 const GITHUB = "https://github.com/kronjuvel1";
@@ -152,7 +152,7 @@ const gates = GATES;
           I keep core banking infrastructure running on IBM Power Systems: deployments, upgrades and production cutovers on IBM i, AIX and Red Hat Enterprise Linux. Now I'm bringing that production discipline to automation, containers and CI/CD.
         </p>
         <div class="hero-in mt-9 flex flex-wrap gap-3">
-          <a class="btn btn-primary" href="#work">See the CoreBank project</a>
+          <a class="btn btn-primary" href="#work">See the Sentimo project</a>
           <a class="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
           <a class="btn" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
         </div>
@@ -212,21 +212,21 @@ const gates = GATES;
     <!-- Featured project -->
     <section id="work" class="section border-t border-line/60 bg-sunken">
       <div class="wrap">
-        <h2 class="h2">CoreBank Platform</h2>
-        <p class="lede">A small ledger API, shipped the way a bank would run it. The app is deliberately simple. The platform around it is the point.</p>
+        <h2 class="h2">Sentimo</h2>
+        <p class="lede">A small ledger API, shipped the way a bank would run it. The name is Filipino for centavo, since every amount is stored in centavos. The app is deliberately simple. The platform around it is the point.</p>
 
         <div class="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <h3 class="font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.08]">From git push to a hardened Kubernetes node</h3>
             <p class="mt-4 max-w-[60ch] text-muted">Every change is linted, tested, scanned for vulnerabilities and deployed to a throwaway cluster before it can ship. Production deploys need approval and roll back on their own if the smoke test fails. Terraform builds the AWS node, Ansible hardens the RHEL-family OS, and Prometheus and Grafana watch it.</p>
-            <div class="mt-7"><a class="btn btn-primary" href={`${GITHUB}/corebank-platform`} target="_blank" rel="noopener">View the code on GitHub</a></div>
+            <div class="mt-7"><a class="btn btn-primary" href={`${GITHUB}/sentimo`} target="_blank" rel="noopener">View the code on GitHub</a></div>
           </div>
           <ul class="flex flex-wrap content-start gap-2" aria-label="Technologies">
             {stack.map((t) => <li class="chip">{t}</li>)}
           </ul>
         </div>
 
-        <CoreBankDiagram />
+        <SentimoDiagram />
 
         <div class="mt-16 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {decisions.map(([h, p]) => (
