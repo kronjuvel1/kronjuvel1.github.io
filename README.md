@@ -24,6 +24,7 @@ tagline: One sentence under the section heading.
 headline: Optional bold line above the description
 repo: https://github.com/kronjuvel1/my-new-platform
 live: https://example.com          # optional
+showcase: https://example.vercel.app  # optional interactive walkthrough ("See how it works")
 stack: [Go, Kubernetes, Argo CD]
 decisions:                         # optional
   - title: Why it's built this way

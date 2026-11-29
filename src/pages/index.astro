@@ -264,7 +264,8 @@ const gates = GATES;
             {main.data.headline && <h3 class="font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.08]">{main.data.headline}</h3>}
             <div class="prose-body mt-4 max-w-[60ch] text-muted"><MainBody /></div>
             <div class="mt-7 flex flex-wrap gap-3">
-              {main.data.repo && <a class="btn btn-primary" href={main.data.repo} target="_blank" rel="noopener">View the code on GitHub</a>}
+              {main.data.showcase && <a class="btn btn-primary" href={main.data.showcase} target="_blank" rel="noopener">See how it works</a>}
+              {main.data.repo && <a class:list={["btn", !main.data.showcase && "btn-primary"]} href={main.data.repo} target="_blank" rel="noopener">View the code on GitHub</a>}
               {main.data.live && <a class="btn" href={main.data.live} target="_blank" rel="noopener">Open the live site</a>}
             </div>
           </div>
@@ -305,6 +306,7 @@ const gates = GATES;
                       </ul>
                     )}
                     <div class="flex flex-wrap gap-3">
+                      {p.data.showcase && <a class="btn" href={p.data.showcase} target="_blank" rel="noopener">See how it works</a>}
                       {p.data.repo && <a class="btn" href={p.data.repo} target="_blank" rel="noopener">View on GitHub</a>}
                       {p.data.live && <a class="btn" href={p.data.live} target="_blank" rel="noopener">Open the live site</a>}
                     </div>
@@ -410,7 +412,7 @@ const gates = GATES;
     </div>
   </footer>
 
-  <CommandPalette github={GITHUB} linkedin={LINKEDIN} email={EMAIL} mainTitle={main.data.title} mainRepo={main.data.repo} />
+  <CommandPalette github={GITHUB} linkedin={LINKEDIN} email={EMAIL} mainTitle={main.data.title} mainRepo={main.data.repo} mainShowcase={main.data.showcase} />
 
   <style is:global>
     .prose-body p + p { margin-top: 0.9em; }
