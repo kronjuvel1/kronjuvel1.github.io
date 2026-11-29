@@ -20,6 +20,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
     live: z.string().url().optional(),
+    // Optional interactive walkthrough of the project, shown as a "See how it works" button.
+    showcase: z.string().url().optional(),
     // Optional built-in diagram to show in the featured section.
     diagram: z.enum(["sentimo"]).optional(),
     // Optional demo video in public/, e.g. /media/project-demo.mp4, with a poster image.

@@ -1,7 +1,7 @@
 ---
 import { composeLinks } from "../scripts/mail";
-interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string }
-const { github, linkedin, email, mainTitle, mainRepo } = Astro.props;
+interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string; mainShowcase?: string }
+const { github, linkedin, email, mainTitle, mainRepo, mainShowcase } = Astro.props;
 
 const items = [
   { label: "Career path", hint: "Section", action: "goto", value: "#path" },
@@ -14,6 +14,7 @@ const items = [
   { label: "Copy email address", hint: email, action: "copy", value: email },
   { label: "Write an email in Gmail", hint: "New tab", action: "open", value: composeLinks({ to: email, subject: "Hello from your portfolio" }).gmail },
   { label: "Open GitHub profile", hint: "github.com/kronjuvel1", action: "open", value: github },
+  ...(mainShowcase ? [{ label: `See how ${mainTitle} works`, hint: "Interactive walkthrough", action: "open", value: mainShowcase }] : []),
   ...(mainRepo ? [{ label: `Open ${mainTitle} repository`, hint: "GitHub", action: "open", value: mainRepo }] : []),
   { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
 ];
