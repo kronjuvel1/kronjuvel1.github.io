@@ -22,6 +22,9 @@ const projects = defineCollection({
     live: z.string().url().optional(),
     // Optional built-in diagram to show in the featured section.
     diagram: z.enum(["sentimo"]).optional(),
+    // Optional demo video in public/, e.g. /media/project-demo.mp4, with a poster image.
+    video: z.string().optional(),
+    poster: z.string().optional(),
     decisions: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
   }),
 });

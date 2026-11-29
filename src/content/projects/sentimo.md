@@ -7,6 +7,8 @@ tagline: A small ledger API, shipped the way a bank would run it. The name is Fi
 headline: From git push to a hardened Kubernetes node
 repo: https://github.com/kronjuvel1/sentimo
 diagram: sentimo
+video: /media/sentimo-demo.mp4
+poster: /media/sentimo-demo-poster.jpg
 stack:
   - Python / FastAPI
   - PostgreSQL
