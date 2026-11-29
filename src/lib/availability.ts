@@ -9,12 +9,15 @@ export const MEETING_TYPES = [
 ] as const;
 
 // Start times, "HH:MM" in Manila time. 0 = Sunday … 6 = Saturday. Days left out are unavailable.
+// Weekdays: at work 9:00–18:00 with an hour of commute either side, so calls start after 19:00
+// with time to settle in. A 45-minute call at 20:30 ends by 21:15.
+const WEEKDAY_EVENINGS = ["19:30", "20:30"];
 export const WEEKLY_SLOTS: Record<number, string[]> = {
-  1: ["12:00", "18:30", "19:30", "20:30"],
-  2: ["12:00", "18:30", "19:30", "20:30"],
-  3: ["12:00", "18:30", "19:30", "20:30"],
-  4: ["12:00", "18:30", "19:30", "20:30"],
-  5: ["12:00", "18:30", "19:30"],
+  1: WEEKDAY_EVENINGS,
+  2: WEEKDAY_EVENINGS,
+  3: WEEKDAY_EVENINGS,
+  4: WEEKDAY_EVENINGS,
+  5: WEEKDAY_EVENINGS,
   6: ["10:00", "11:00", "14:00", "15:00", "16:00"],
 };
 
