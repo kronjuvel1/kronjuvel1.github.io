@@ -1,10 +1,10 @@
 # kronjuvel1.github.io
 
-Portfolio site for Roberto Santos — systems engineer moving into DevOps and platform engineering.
+Portfolio site for Roberto Santos — an IT professional working across the stack: production systems on IBM Power, cloud and DevOps, and web and e-commerce development.
 
 **Live:** https://kronjuvel1.github.io
 
-Built with Astro, Tailwind CSS v4, GSAP and a hand-written WebGL shader; deployed to GitHub Pages by GitHub Actions on every push to `main`.
+Built with Astro, Tailwind CSS v4 and GSAP; deployed to GitHub Pages by GitHub Actions on every push to `main`.
 
 ## Run locally
 
@@ -44,13 +44,12 @@ What it does, in a short paragraph.
 
 The newest project with `main: true` (by `date`) drives the hero button and the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the button.
 
-In the featured section a project shows its `video` if it has one, otherwise its `image`. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
+In the featured section a project shows its `video` if it has one, otherwise its `image`. Under "More work" each project card shows its `image` (or video `poster`) at the top. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
 
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the rest of the page content (career stages, skills, community) as plain data at the top of the file
-- `src/scripts/lanes.ts`: the WebGL hero background
+- `src/pages/index.astro`: the rest of the page content (the hero stack layers, the four disciplines, career stages, skills, community) as plain data at the top of the file
 - `src/scripts/motion.ts`: hero entrance and the scroll-driven career pipeline
 - `src/components/CommandPalette.astro`: the Ctrl/⌘ K jump menu
 - `src/lib/themes.ts`: the color palettes in the header's Palette menu. The first one (System) is the default: clean black and white that follows the visitor's light or dark setting

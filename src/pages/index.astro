@@ -6,7 +6,6 @@ import EmailMenu from "../components/EmailMenu.astro";
 import Scheduler from "../components/Scheduler.astro";
 import { PALETTES, DEFAULT_PALETTE, paletteCss } from "../lib/themes";
 import SentimoDiagram from "../components/SentimoDiagram.astro";
-import { GATES } from "../scripts/lanes";
 import { render } from "astro:content";
 import { getProjects, buttonLabel } from "../lib/projects";
 
@@ -21,8 +20,8 @@ const EMAIL = "robertsantos.dom@gmail.com";
 const facts = [
   ["Based in", "Metro Manila, PH"],
   ["Now", "Strategic Synergy, Inc."],
-  ["Production platforms", "IBM i, AIX, RHEL"],
-  ["Building with", "Kubernetes, Terraform, Ansible"],
+  ["In production on", "IBM i, AIX, RHEL"],
+  ["Building with", "Kubernetes, Python, Shopify"],
 ];
 
 type Stage = { status: "passed" | "running" | "next"; pill: string; when: string; title: string; org: string; points: string[] };
@@ -47,9 +46,9 @@ const stages: Stage[] = [
   },
   {
     status: "next", pill: "Next stage", when: "2026 onward",
-    title: "DevOps / Platform Engineer",
+    title: "IT across the whole stack",
     org: "Where I'm headed",
-    points: ["Infrastructure as code and configuration management", "Kubernetes, CI/CD and observability", "Reliability practices for regulated, always-on systems"],
+    points: ["Infrastructure, cloud and platform operations", "Automation, CI/CD and observability", "Web, e-commerce and internal tools that people actually use"],
   },
 ];
 
@@ -61,7 +60,9 @@ const skills: [string, string, [Where, string][]][] = [
   ["Infrastructure as code", "Terraform (AWS), Ansible", [["proj", "Project"]]],
   ["CI/CD and security", "GitHub Actions, Trivy, hadolint, kubeconform, Dependabot", [["proj", "Project"]]],
   ["Observability", "Prometheus, Grafana, structured logging", [["proj", "Project"]]],
-  ["Development", "Python, JavaScript, TypeScript, Next.js, SQL, Odoo ERP", [["proj", "Project"], ["intern", "Internship"]]],
+  ["Development", "Python, JavaScript, TypeScript, Node.js, Next.js, SQL, Odoo ERP", [["proj", "Project"], ["intern", "Internship"]]],
+  ["Web and e-commerce", "Shopify themes (Liquid, Online Store 2.0 sections and blocks), metafields, Admin GraphQL API, HTML, CSS, Astro, Tailwind CSS", [["proj", "Project"]]],
+  ["Support and training", "L1/L2 support, IBM Support escalations, technical documentation, classroom teaching (Networking, Windows Server, Microsoft Office)", [["prod", "Production"], ["intern", "Teaching"]]],
   ["Learning next", "Argo CD, External Secrets, cert-manager, EKS", [["learn", "In progress"]]],
 ];
 const whereClass: Record<Where, string> = {
@@ -77,28 +78,54 @@ const roles = [
   ["Lead Technical Officer", "College of Industrial Education, TUP Manila"],
 ];
 
-// The deploy log that scrolls under the hero.
+// The work log that scrolls under the hero: one line from every layer of the stack.
 const ticker = [
-  ["$", "git push origin main"], ["✓", "lint and tests passed"], ["✓", "trivy: 0 critical"],
-  ["✓", "kind e2e green"], ["…", "waiting for approval"], ["✓", "approved"],
-  ["$", "kubectl rollout status deploy/sentimo-api"], ["✓", "successfully rolled out"],
-  ["✓", "smoke test passed"], ["$", "ansible-playbook harden.yml"], ["✓", "ok=42 changed=0 failed=0"],
+  ["✓", "IBM i upgrade cutover complete"], ["$", "WRKACTJOB"], ["✓", "AIX patched, 0 failed"],
+  ["$", "terraform apply"], ["✓", "argo cd: synced, healthy"], ["$", "ansible-playbook harden.yml"],
+  ["✓", "Shopify theme published"], ["✓", "Odoo report delivered"], ["$", "git push origin main"],
+  ["✓", "L2 ticket resolved"], ["✓", "lesson: subnetting, Grade 12"], ["✓", "Grafana alert: 0 firing"],
 ];
 
-const gateLabels = ["test", "scan", "deploy"];
-const gates = GATES;
+// The stack in the hero: every layer I've worked on, top to bottom.
+type Layer = { tag: string; title: string; tools: string; href: string };
+const layers: Layer[] = [
+  { tag: "06", title: "People", tools: "L1/L2 support · training · community", href: "#community" },
+  { tag: "05", title: "Web and e-commerce", tools: "Shopify · Astro · Next.js", href: "#work" },
+  { tag: "04", title: "Applications", tools: "Python · Node.js · Odoo · SQL", href: "#skills" },
+  { tag: "03", title: "Automation and CI/CD", tools: "GitHub Actions · Ansible · Argo CD", href: "#work" },
+  { tag: "02", title: "Cloud and containers", tools: "Kubernetes · Terraform · AWS", href: "#work" },
+  { tag: "01", title: "Systems", tools: "IBM i · AIX · RHEL · IBM Power", href: "#path" },
+];
+
+// What I can take on, with proof for each.
+type Discipline = { title: string; body: string; proof: string; tone: "power" | "run" | "ok" | "ink" };
+const disciplines: Discipline[] = [
+  { title: "Systems and infrastructure", tone: "ok",
+    body: "Deployments, upgrades and production cutovers on IBM i, AIX and Red Hat Enterprise Linux for a core banking program.",
+    proof: "In production at Strategic Synergy" },
+  { title: "Cloud, DevOps and SRE", tone: "power",
+    body: "Containers, Kubernetes, infrastructure as code, GitOps and monitoring with SLOs, built end to end in my own projects.",
+    proof: "Lookout and Sentimo" },
+  { title: "Software, web and e-commerce", tone: "run",
+    body: "APIs, dashboards, ERP customization and a custom Shopify store, from data model to the page a customer sees.",
+    proof: "Sawsaw Co., Webby and Odoo internship" },
+  { title: "Support and teaching", tone: "ink",
+    body: "L1/L2 support and IBM escalations at work, and before that, teaching networking and Windows Server to Grade 12 students.",
+    proof: "Systems engineer and student teacher" },
+];
+
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Roberto Santos · Systems Engineer → DevOps</title>
-  <meta name="description" content="Roberto Santos: Systems Engineer on IBM Power, IBM i, AIX and RHEL, moving into DevOps and platform engineering." />
+  <title>Roberto Santos · IT Professional: Systems, Cloud and Web</title>
+  <meta name="description" content="Roberto Santos: IT professional in Metro Manila. Production systems on IBM i, AIX and RHEL, cloud and DevOps with Kubernetes and Terraform, and web and e-commerce development." />
   <meta name="theme-color" content={PALETTES[0].colors.rack} media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content={PALETTES[0].lightColors?.rack ?? PALETTES[0].colors.rack} media="(prefers-color-scheme: light)" />
-  <meta property="og:title" content="Roberto Santos: Systems Engineer → DevOps" />
-  <meta property="og:description" content="Core banking infrastructure on IBM Power, now bringing that production discipline to automation, containers and CI/CD." />
+  <meta property="og:title" content="Roberto Santos: IT professional, from the server room to the storefront" />
+  <meta property="og:description" content="Core banking systems on IBM Power, cloud and DevOps projects, and web and e-commerce builds. One person who can work anywhere in the stack." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kronjuvel1.github.io/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -123,6 +150,7 @@ const gates = GATES;
       <a href="#top" class="font-mono text-[0.92rem] font-medium text-ink no-underline">rsantos<span class="text-muted">@manila:~$</span><span class="caret ml-0.5 inline-block h-[1.05em] w-[0.55ch] translate-y-[3px] bg-power" aria-hidden="true"></span></a>
       <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-4">
         <div class="hidden items-center gap-6 text-[0.94rem] lg:flex">
+          <a href="#range" class="nav-link">What I do</a>
           <a href="#path" class="nav-link">Path</a>
           <a href="#work" class="nav-link">Work</a>
           <a href="#skills" class="nav-link">Skills</a>
@@ -142,42 +170,52 @@ const gates = GATES;
   <main id="main">
     <!-- Hero -->
     <section id="top" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-16" data-hero>
-      <canvas data-lanes class="absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
-      <div class="lanes-fallback absolute inset-0 -z-20" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute inset-0 -z-10 bg-rack/55 md:bg-transparent md:bg-gradient-to-r md:from-rack md:via-rack/40 md:to-transparent" aria-hidden="true"></div>
+      <div class="hero-grid absolute inset-0 -z-10" aria-hidden="true"></div>
 
-      <div class="pointer-events-none absolute inset-x-0 top-[71%] hidden lg:block" aria-hidden="true">
-        {gates.map((x, i) => (
-          <span class="gate-label absolute -translate-x-1/2 font-mono text-[0.78rem] text-muted" style={`left:${x * 100}%`}>
-            {gateLabels[i]}
-          </span>
-        ))}
-      </div>
-
-      <div class="wrap flex flex-1 flex-col justify-center py-16">
-        <p class="hero-in inline-flex w-fit items-center gap-2.5 rounded-full bg-ok/10 px-3 py-1.5 text-[0.9rem] text-ok ring-1 ring-ok/25">
-          <span class="pulse h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
-          Open to DevOps and platform engineering roles
-        </p>
-        <h1 class="mt-7 font-display font-bold leading-[0.86] tracking-[-0.03em]">
-          <span class="hero-in flex items-center gap-[0.14em] text-[clamp(4.2rem,14vw,11.5rem)]">
-            Roberto
-            <span class="portrait portrait-pill" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
-          </span>
-          <span class="hero-in block text-[clamp(4.2rem,14vw,11.5rem)]">Santos</span>
-          <span class="hero-in mt-6 block font-display text-[clamp(1.4rem,3vw,2.1rem)] font-medium leading-tight tracking-normal text-muted">
-            Systems engineer, moving into DevOps
-          </span>
-        </h1>
-        <p class="hero-in mt-6 max-w-[54ch] text-[1.15rem] leading-relaxed text-ink/90">
-          I keep core banking infrastructure running on IBM Power Systems: deployments, upgrades and production cutovers on IBM i, AIX and Red Hat Enterprise Linux. Now I'm bringing that production discipline to automation, containers and CI/CD.
-        </p>
-        <div class="hero-in mt-9 flex flex-wrap gap-3">
-          <a class="btn btn-primary" href="#work">{buttonLabel(main)}</a>
-          <a class="btn" href="#meet">Book a call</a>
-          <a class="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
-          <a class="btn" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+      <div class="wrap grid flex-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(340px,410px)] lg:gap-14">
+        <div>
+          <p class="hero-in inline-flex w-fit items-center gap-2.5 rounded-full bg-ok/10 px-3 py-1.5 text-[0.9rem] text-ok ring-1 ring-ok/25">
+            <span class="pulse h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
+            Open to IT roles: infrastructure, cloud and web
+          </p>
+          <h1 class="mt-7 font-display font-bold leading-[0.86] tracking-[-0.03em]">
+            <span class="hero-in flex items-center gap-[0.14em] text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
+              Roberto
+              <span class="portrait portrait-pill" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
+            </span>
+            <span class="hero-in block text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">Santos</span>
+            <span class="hero-in mt-6 block font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-medium leading-tight tracking-normal text-muted">
+              IT professional, from the server room to the storefront
+            </span>
+          </h1>
+          <p class="hero-in mt-6 max-w-[54ch] text-[1.15rem] leading-relaxed text-ink/90">
+            By day I keep core banking systems running on IBM Power: IBM i, AIX and Red Hat Enterprise Linux. In my own projects I build the rest of the stack, from Kubernetes and Terraform to APIs, dashboards and online stores. Wherever the problem sits, I can work on it.
+          </p>
+          <div class="hero-in mt-9 flex flex-wrap gap-3">
+            <a class="btn btn-primary" href="#work">{buttonLabel(main)}</a>
+            <a class="btn" href="#range">What I do</a>
+            <a class="btn" href="#meet">Book a call</a>
+            <a class="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
+
+        <nav aria-label="My stack" class="stack hero-in">
+          <p class="mb-4 font-mono text-[0.82rem] text-muted">$ whoami --stack</p>
+          <ol class="grid gap-2.5">
+            {layers.map((l, i) => (
+              <li class="stack-layer" style={`--i:${i}`}>
+                <a href={l.href} class="stack-link">
+                  <span class="font-mono text-[0.78rem] text-muted">{l.tag}</span>
+                  <span class="min-w-0">
+                    <span class="block font-display text-[1.25rem] font-semibold leading-tight">{l.title}</span>
+                    <span class="block truncate font-mono text-[0.8rem] text-muted">{l.tools}</span>
+                  </span>
+                  <svg viewBox="0 0 16 16" class="stack-arrow h-4 w-4" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </div>
 
       <div class="border-t border-line/70 bg-rack/80 backdrop-blur-sm">
@@ -198,7 +236,7 @@ const gates = GATES;
       </div>
     </section>
 
-    <!-- Deploy log ticker -->
+    <!-- Work log ticker -->
     <div class="ticker overflow-hidden border-y-2 border-ink bg-power py-3 font-mono text-[0.95rem] font-medium text-on-power" aria-hidden="true">
       <div class="ticker-track flex w-max">
         {[0, 1].map(() => (
@@ -209,11 +247,29 @@ const gates = GATES;
       </div>
     </div>
 
-    <!-- Career pipeline -->
-    <section id="path" class="section">
+    <!-- What I do -->
+    <section id="range" class="section">
       <div class="wrap">
-        <h2 class="h2 max-w-[18ch]">Every stage shipped. The next one is building.</h2>
-        <p class="lede">Each stage passed its checks before promoting to the next. The current one runs in production at a bank.</p>
+        <h2 class="h2 max-w-[16ch]">One person, the whole stack.</h2>
+        <p class="lede">Most problems don't stay in one layer. A slow report is a database question, a network question and a user question at once. These are the four places I work, and where each one is proven.</p>
+        <div class="mt-14 grid gap-5 md:grid-cols-2">
+          {disciplines.map((d, i) => (
+            <article class={`discipline tone-${d.tone}`}>
+              <p class="font-mono text-[0.82rem] text-muted">0{i + 1}</p>
+              <h3 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.05]">{d.title}</h3>
+              <p class="mt-3 max-w-[46ch] text-muted">{d.body}</p>
+              <p class="mt-6 inline-flex items-center gap-2 text-[0.9rem] font-medium"><span class="dot" aria-hidden="true"></span>{d.proof}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Career pipeline -->
+    <section id="path" class="section border-t border-line/60">
+      <div class="wrap">
+        <h2 class="h2 max-w-[18ch]">Every stage shipped. The next one is wide open.</h2>
+        <p class="lede">Teaching taught me to explain systems. ERP work taught me how a business runs on them. Production banking taught me never to guess. The next stage uses all three.</p>
 
         <ol class="pipeline relative mt-16 grid gap-0 lg:grid-cols-4 lg:gap-6" data-pipeline>
           <div class="track" aria-hidden="true"><div class="track-fill"></div></div>
@@ -298,25 +354,31 @@ const gates = GATES;
         )}
 
         {otherBodies.length > 0 && (
-          <div class="mt-20">
-            <h3 class="font-display text-[1.35rem] font-semibold text-muted">Other projects</h3>
-            <div class="mt-5 grid gap-5">
+          <div class="mt-24">
+            <h3 class="h2 text-[clamp(2rem,4.5vw,3.4rem)]">More work, across the stack</h3>
+            <div class="mt-10 grid gap-6 lg:grid-cols-2">
               {otherBodies.map(({ p, Body }) => (
-                <article class="rounded-lg border border-line bg-rack p-7 sm:p-9">
-                  <h4 class="font-display text-[1.6rem] font-semibold leading-tight">{p.data.title}</h4>
-                  <div class="prose-body mt-3 max-w-[70ch] text-[0.98rem] text-muted"><Body /></div>
-                  {p.data.stack.length > 0 && (
-                    <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
-                      {p.data.stack.map((t) => <li class="chip">{t}</li>)}
-                    </ul>
+                <article class="project-card flex flex-col overflow-hidden rounded-lg border-2 bg-rack">
+                  {(p.data.image || p.data.poster) && (
+                    <img class="block aspect-[16/10] w-full border-b-2 object-cover object-top" style="border-color: var(--frame)" src={p.data.image ?? p.data.poster} alt={p.data.imageAlt ?? `${p.data.title} preview`} loading="lazy" width="1440" height="900" />
                   )}
-                  {(p.data.showcase || p.data.repo || p.data.live) && (
-                    <div class="mt-6 flex flex-wrap gap-3">
-                      {p.data.showcase && <a class="btn" href={p.data.showcase} target="_blank" rel="noopener">See how it works</a>}
-                      {p.data.repo && <a class="btn" href={p.data.repo} target="_blank" rel="noopener">View on GitHub</a>}
-                      {p.data.live && <a class="btn" href={p.data.live} target="_blank" rel="noopener">Open the live site</a>}
-                    </div>
-                  )}
+                  <div class="flex flex-1 flex-col p-7 sm:p-8">
+                    <h4 class="font-display text-[1.7rem] font-semibold leading-tight">{p.data.title}</h4>
+                    <p class="mt-2 font-medium text-ink/90">{p.data.tagline}</p>
+                    <div class="prose-body mt-3 text-[0.98rem] text-muted"><Body /></div>
+                    {p.data.stack.length > 0 && (
+                      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                        {p.data.stack.map((t) => <li class="chip">{t}</li>)}
+                      </ul>
+                    )}
+                    {(p.data.showcase || p.data.repo || p.data.live) && (
+                      <div class="mt-auto flex flex-wrap gap-3 pt-7">
+                        {p.data.live && <a class="btn btn-primary" href={p.data.live} target="_blank" rel="noopener">Open the live site</a>}
+                        {p.data.showcase && <a class="btn" href={p.data.showcase} target="_blank" rel="noopener">See how it works</a>}
+                        {p.data.repo && <a class="btn" href={p.data.repo} target="_blank" rel="noopener">View on GitHub</a>}
+                      </div>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>
@@ -329,7 +391,7 @@ const gates = GATES;
     <section id="skills" class="section">
       <div class="wrap">
         <h2 class="h2">What I use, and where I've used it</h2>
-        <p class="lede">Production means systems a bank runs on today. Project means I built it end to end in my own work.</p>
+        <p class="lede">Production means systems a bank runs on today. Project means I built it end to end in my own work. Teaching and internship mean exactly that.</p>
         <div class="mt-12 overflow-x-auto rounded-lg border border-line">
           <table class="w-full min-w-[640px] border-collapse text-left text-[0.97rem]">
             <thead class="bg-panel text-[0.85rem] text-muted">
@@ -389,8 +451,8 @@ const gates = GATES;
     <!-- Contact -->
     <section id="contact" class="section relative border-t-2 border-line/70 bg-panel">
       <div class="wrap">
-        <h2 class="font-display font-bold leading-[0.9] tracking-[-0.025em] text-[clamp(3rem,9vw,7.5rem)]">Let's talk about infrastructure</h2>
-        <p class="lede">I'm looking for DevOps, platform or site reliability roles, especially in banking and other regulated industries.</p>
+        <h2 class="font-display font-bold leading-[0.9] tracking-[-0.025em] text-[clamp(3rem,9vw,7.5rem)]">Let's talk about your systems</h2>
+        <p class="lede">I'm looking for IT roles across infrastructure, cloud and DevOps, and web development, remote or in Metro Manila. Regulated, always-on environments are where I'm most at home.</p>
         <div class="mt-12 grid gap-5 md:grid-cols-2">
           <div class="contact-card rounded-lg p-6">
             <p class="text-[0.9rem] text-muted">Email</p>
@@ -414,7 +476,7 @@ const gates = GATES;
   <footer class="border-t border-line/60">
     <div class="wrap flex flex-wrap justify-between gap-3 py-7 text-[0.88rem] text-muted">
       <span>© 2026 Roberto Maluya Santos</span>
-      <span class="font-mono">uptime: since 2021, status: shipping</span>
+      <span class="font-mono">layers: 6, status: shipping</span>
     </div>
   </footer>
 
@@ -454,17 +516,51 @@ const gates = GATES;
     /* System palette: the ticker is a quiet strip instead of an accent band. */
     :root[data-theme="system"] .ticker { background: var(--color-sunken); color: var(--color-muted); border-color: var(--color-line); }
 
-    .lanes-fallback {
-      background:
-        repeating-linear-gradient(to bottom, transparent 0 22px, color-mix(in srgb, var(--color-power) 10%, transparent) 22px 23px),
-        var(--color-rack);
-      mask-image: linear-gradient(to right, transparent 10%, black 60%);
+    /* Hero: a quiet engineering grid behind everything */
+    .hero-grid {
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, black 30%, transparent 75%);
     }
-    [data-lanes][data-ready] + .lanes-fallback { display: none; }
+
+    /* The stack: six layers, each a link to the proof */
+    .stack-link {
+      display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.9rem;
+      padding: 0.95rem 1.1rem; border-radius: 10px; text-decoration: none; color: var(--color-ink);
+      background: var(--color-panel); border: 2px solid var(--frame);
+      transform: translateX(calc((var(--i) - 5) * 10px * var(--stagger, 1)));
+      transition: transform .35s var(--ease-out-expo), border-color .2s, box-shadow .35s var(--ease-out-expo), background-color .2s;
+    }
+    .stack-link:hover, .stack-link:focus-visible {
+      border-color: var(--color-power);
+      transform: translateX(calc((var(--i) - 5) * 10px * var(--stagger, 1) - 8px));
+      box-shadow: calc(5px * var(--pop)) calc(5px * var(--pop)) 0 0 var(--color-power);
+    }
+    .stack-layer:last-child .stack-link { background: var(--color-power); color: var(--color-on-power); border-color: var(--color-power); }
+    .stack-layer:last-child .stack-link .text-muted { color: inherit; opacity: 0.75; }
+    .stack-arrow { color: var(--color-muted); transition: transform .3s var(--ease-out-expo), color .2s; }
+    .stack-link:hover .stack-arrow { transform: translateX(3px); color: var(--color-power); }
+    .stack-layer:last-child .stack-arrow { color: inherit; }
+    @media (max-width: 1023px) { .stack { --stagger: 0; } }
+
+    /* Disciplines */
+    .discipline {
+      position: relative; padding: 2rem; border-radius: 12px; background: var(--color-panel);
+      border: 2px solid var(--frame); overflow: hidden;
+      box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--tone);
+    }
+    .discipline::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--tone); }
+    .discipline .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--tone); }
+    .tone-power { --tone: var(--color-power); }
+    .tone-run { --tone: var(--color-run); }
+    .tone-ok { --tone: var(--color-ok); }
+    .tone-ink { --tone: var(--color-ink); }
+    .project-card { border-color: var(--frame); box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--color-power); }
 
     /* Hero entrance: the one orchestrated page-load moment */
     .js .hero-in { opacity: 0; transform: translateY(18px); }
-    .js .gate-label { opacity: 0; }
 
     /* Pipeline */
     .pipeline .track { position: absolute; left: 13px; top: 14px; bottom: 14px; width: 2px; background: var(--color-line); }
@@ -487,14 +583,11 @@ const gates = GATES;
   </style>
 
   <script>
-    import { mountLanes } from "../scripts/lanes";
     import { initMotion } from "../scripts/motion";
     import { initCopy } from "../scripts/copy";
     import { initMenus } from "../scripts/menu";
     import { initScheduler } from "../scripts/schedule";
 
-    const canvas = document.querySelector<HTMLCanvasElement>("[data-lanes]");
-    if (canvas) mountLanes(canvas);
     initMotion();
     initCopy();
     initMenus();

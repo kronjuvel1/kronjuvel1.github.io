@@ -4,6 +4,7 @@ interface Props { github: string; linkedin: string; email: string; mainTitle: st
 const { github, linkedin, email, mainTitle, mainRepo, mainShowcase } = Astro.props;
 
 const items = [
+  { label: "What I do", hint: "Section", action: "goto", value: "#range" },
   { label: "Career path", hint: "Section", action: "goto", value: "#path" },
   { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
   { label: "Skills", hint: "Section", action: "goto", value: "#skills" },

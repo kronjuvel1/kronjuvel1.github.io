@@ -13,13 +13,11 @@ export function initMotion(): void {
 
   // Hero: one orchestrated entrance
   const heroItems = gsap.utils.toArray<HTMLElement>(".hero-in");
-  const gateLabels = gsap.utils.toArray<HTMLElement>(".gate-label");
   if (reduce) {
-    gsap.set([...heroItems, ...gateLabels], { opacity: 1, y: 0 });
+    gsap.set(heroItems, { opacity: 1, y: 0 });
   } else {
     const tl = gsap.timeline({ defaults: { ease: "expo.out", duration: 1.1 } });
-    tl.to(heroItems, { opacity: 1, y: 0, stagger: 0.08 }, 0.1)
-      .to(gateLabels, { opacity: 1, duration: 0.6, stagger: 0.15, ease: "power1.out" }, 0.8);
+    tl.to(heroItems, { opacity: 1, y: 0, stagger: 0.08 }, 0.1);
   }
 
   // Career pipeline: the track fills with scroll, nodes light as it reaches them
