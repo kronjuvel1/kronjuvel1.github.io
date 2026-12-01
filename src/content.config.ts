@@ -27,6 +27,10 @@ const projects = defineCollection({
     // Optional demo video in public/, e.g. /media/project-demo.mp4, with a poster image.
     video: z.string().optional(),
     poster: z.string().optional(),
+    // Optional featured screenshot in public/, e.g. /media/project.png. Shown in the featured
+    // section when there is no video.
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
     decisions: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
   }),
 });
