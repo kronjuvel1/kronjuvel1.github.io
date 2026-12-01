@@ -1,6 +1,10 @@
 # kronjuvel1.github.io
 
-Portfolio site for Roberto Santos. Built with Astro, Tailwind CSS v4, GSAP and a hand-written WebGL shader, deployed to GitHub Pages by GitHub Actions.
+Portfolio site for Roberto Santos — systems engineer moving into DevOps and platform engineering.
+
+**Live:** https://kronjuvel1.github.io
+
+Built with Astro, Tailwind CSS v4, GSAP and a hand-written WebGL shader; deployed to GitHub Pages by GitHub Actions on every push to `main`.
 
 ## Run locally
 
@@ -25,6 +29,10 @@ headline: Optional bold line above the description
 repo: https://github.com/kronjuvel1/my-new-platform
 live: https://example.com          # optional
 showcase: https://example.vercel.app  # optional interactive walkthrough ("See how it works")
+video: /media/project-demo.mp4     # optional demo video (with poster)
+poster: /media/project-poster.jpg
+image: /media/project.png          # optional screenshot, shown when there's no video
+imageAlt: What the screenshot shows # optional alt text for the image
 stack: [Go, Kubernetes, Argo CD]
 decisions:                         # optional
   - title: Why it's built this way
@@ -35,6 +43,8 @@ What it does, in a short paragraph.
 ```
 
 The newest project with `main: true` (by `date`) drives the hero button and the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the button.
+
+In the featured section a project shows its `video` if it has one, otherwise its `image`. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
 
 ## Where things live
 

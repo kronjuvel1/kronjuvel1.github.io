@@ -302,23 +302,21 @@ const gates = GATES;
             <h3 class="font-display text-[1.35rem] font-semibold text-muted">Other projects</h3>
             <div class="mt-5 grid gap-5">
               {otherBodies.map(({ p, Body }) => (
-                <article class="grid gap-8 rounded-lg border border-line bg-rack p-7 sm:p-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                  <div>
-                    <h4 class="font-display text-[1.6rem] font-semibold leading-tight">{p.data.title}</h4>
-                    <div class="prose-body mt-3 max-w-[68ch] text-[0.98rem] text-muted"><Body /></div>
-                  </div>
-                  <div class="grid justify-items-start gap-4">
-                    {p.data.stack.length > 0 && (
-                      <ul class="flex flex-wrap gap-2" aria-label="Technologies">
-                        {p.data.stack.map((t) => <li class="chip">{t}</li>)}
-                      </ul>
-                    )}
-                    <div class="flex flex-wrap gap-3">
+                <article class="rounded-lg border border-line bg-rack p-7 sm:p-9">
+                  <h4 class="font-display text-[1.6rem] font-semibold leading-tight">{p.data.title}</h4>
+                  <div class="prose-body mt-3 max-w-[70ch] text-[0.98rem] text-muted"><Body /></div>
+                  {p.data.stack.length > 0 && (
+                    <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                      {p.data.stack.map((t) => <li class="chip">{t}</li>)}
+                    </ul>
+                  )}
+                  {(p.data.showcase || p.data.repo || p.data.live) && (
+                    <div class="mt-6 flex flex-wrap gap-3">
                       {p.data.showcase && <a class="btn" href={p.data.showcase} target="_blank" rel="noopener">See how it works</a>}
                       {p.data.repo && <a class="btn" href={p.data.repo} target="_blank" rel="noopener">View on GitHub</a>}
                       {p.data.live && <a class="btn" href={p.data.live} target="_blank" rel="noopener">Open the live site</a>}
                     </div>
-                  </div>
+                  )}
                 </article>
               ))}
             </div>
