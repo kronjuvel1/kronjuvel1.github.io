@@ -10,6 +10,8 @@ showcase: https://sentimo-ledger.vercel.app
 diagram: sentimo
 video: /media/sentimo-demo.mp4
 poster: /media/sentimo-demo-poster.jpg
+image: /media/sentimo-landing.jpg
+imageAlt: The Sentimo landing page — a pixel-art SENTIMO title with a gold coin and the headline "A ledger API that never moves money twice, and the platform that ships it safely."
 stack:
   - Python / FastAPI
   - PostgreSQL
