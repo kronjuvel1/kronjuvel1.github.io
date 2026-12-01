@@ -259,6 +259,14 @@ const gates = GATES;
           </figure>
         )}
 
+        {!main.data.video && main.data.image && (
+          <figure class="mt-12">
+            <div class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
+              <img class="block w-full" src={main.data.image} alt={main.data.imageAlt ?? `${main.data.title} dashboard`} loading="lazy" width="1360" height="850" />
+            </div>
+          </figure>
+        )}
+
         <div class="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             {main.data.headline && <h3 class="font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.08]">{main.data.headline}</h3>}
