@@ -25,9 +25,10 @@ Each project is one Markdown file in `src/content/projects/`. Copy an existing f
 title: My New Platform
 date: 2027-03-01
 main: true                         # makes it a main project
-button: See the new platform       # optional; defaults to "See the <title> project"
 tagline: One sentence under the section heading.
 headline: Optional bold line above the description
+summary: One line for the hero's featured-project card  # optional
+status: In use at work             # optional badge on that card
 repo: https://github.com/kronjuvel1/my-new-platform
 live: https://example.com          # optional
 showcase: https://example.vercel.app  # optional interactive walkthrough ("See how it works")
@@ -44,7 +45,7 @@ decisions:                         # optional
 What it does, in a short paragraph.
 ```
 
-The newest project with `main: true` (by `date`) drives the hero button and the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the button.
+The newest project with `main: true` (by `date`) drives the featured-project card in the hero and the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the hero card.
 
 In the featured section a project shows its `video` if it has one, otherwise its `image`. Under "More work" each project card shows its `image` (or video `poster`) at the top. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
 

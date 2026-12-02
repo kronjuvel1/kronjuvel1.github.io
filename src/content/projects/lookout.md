@@ -5,6 +5,8 @@ main: true
 button: See the Lookout project
 tagline: Observability for IBM i (AS/400), now running at work against a live IBM i 7.4 partition. One container image, deployed from a laptop and an office VM to AWS EKS, and read-only by design so it can watch a partition without ever changing it.
 headline: From an AS/400 SQL query to Prometheus, Grafana and GitOps
+summary: Watches a live IBM i 7.4 partition at work, read-only, from one container image.
+status: In use at work
 repo: https://github.com/kronjuvel1/lookout
 showcase: https://lookout-one-pi.vercel.app
 image: /media/lookout-dashboard.png

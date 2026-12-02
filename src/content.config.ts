@@ -17,6 +17,9 @@ const projects = defineCollection({
     button: z.string().optional(),
     tagline: z.string(),
     headline: z.string().optional(),
+    // Optional one-line summary and status badge for the hero's featured-project card.
+    summary: z.string().optional(),
+    status: z.string().optional(),
     stack: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
     live: z.string().url().optional(),

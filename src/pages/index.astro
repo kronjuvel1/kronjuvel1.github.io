@@ -9,7 +9,7 @@ import SentimoDiagram from "../components/SentimoDiagram.astro";
 // React Bits component (copied in from reactbits.dev, see src/components/react-bits/README.md)
 import SplitText from "../components/react-bits/SplitText";
 import { render } from "astro:content";
-import { getProjects, buttonLabel } from "../lib/projects";
+import { getProjects } from "../lib/projects";
 
 const { main, others } = await getProjects();
 const { Content: MainBody } = await render(main);
@@ -19,11 +19,12 @@ const GITHUB = "https://github.com/kronjuvel1";
 const LINKEDIN = "https://linkedin.com/in/roberto-santos1/";
 const EMAIL = "robertsantos.dom@gmail.com";
 
-const facts = [
-  ["Based in", "Metro Manila, PH"],
-  ["Now", "Strategic Synergy, Inc."],
-  ["In production on", "IBM i, AIX, RHEL"],
-  ["Building with", "Kubernetes, Python, Shopify"],
+// The strip along the bottom of the hero: what an employer checks first.
+const facts: [label: string, value: string, note: string][] = [
+  ["Current role", "Systems Engineer", "Strategic Synergy, since Jun 2025"],
+  ["In production", "IBM i · AIX · RHEL", "Core banking on IBM Power"],
+  ["In my projects", "Kubernetes · Terraform", "Python, Node.js, Shopify"],
+  ["Open to", "Remote or Metro Manila", "Infrastructure, cloud, web"],
 ];
 
 type Stage = { status: "passed" | "running" | "next"; pill: string; when: string; title: string; org: string; points: string[] };
@@ -78,17 +79,6 @@ const roles = [
   ["Chief Administrative Officer", "Google Developer Groups on Campus, TUP Manila"],
   ["Co-Head of Creatives", "DEVCON Manila"],
   ["Lead Technical Officer", "College of Industrial Education, TUP Manila"],
-];
-
-// The stack in the hero: every layer I've worked on, top to bottom.
-type Layer = { tag: string; title: string; tools: string; href: string };
-const layers: Layer[] = [
-  { tag: "06", title: "People", tools: "L1/L2 support · training · community", href: "#community" },
-  { tag: "05", title: "Web and e-commerce", tools: "Shopify · Astro · Next.js", href: "#work" },
-  { tag: "04", title: "Applications", tools: "Python · Node.js · Odoo · SQL", href: "#skills" },
-  { tag: "03", title: "Automation and CI/CD", tools: "GitHub Actions · Ansible · Argo CD", href: "#work" },
-  { tag: "02", title: "Cloud and containers", tools: "Kubernetes · Terraform · AWS", href: "#work" },
-  { tag: "01", title: "Systems", tools: "IBM i · AIX · RHEL · IBM Power", href: "#path" },
 ];
 
 // What I can take on, with proof for each.
@@ -170,68 +160,84 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
   </header>
 
   <main id="main">
-    <!-- Hero -->
-    <section id="top" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-16" data-hero>
-      <div data-hero-body class="wrap grid flex-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(340px,410px)] lg:gap-14">
+    <!-- Hero: who I am and what I do for employers on the left, proof for engineers on the right -->
+    <section id="top" class="hero relative isolate flex flex-col pt-16 lg:min-h-[100svh]" data-hero>
+      <div class="wrap grid flex-1 items-center gap-12 py-12 sm:py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>
           <p class="hero-in inline-flex w-fit items-center gap-2.5 rounded-full bg-ok/10 px-3 py-1.5 text-[0.9rem] text-ok ring-1 ring-ok/25">
             <span class="pulse h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
             Open to IT roles: infrastructure, cloud and web
           </p>
-          <h1 class="mt-7 font-display font-bold leading-[0.86] tracking-[-0.03em]">
-            <span class="flex items-center gap-[0.14em] text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
-              <SplitText client:load text="Roberto" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={45} duration={1.1} hoverEffect="none" className="hero-name" />
-              <span class="portrait portrait-pill hero-in" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
+          <h1 class="mt-7 font-display font-bold leading-[0.88] tracking-[-0.03em]">
+            <span class="flex flex-wrap items-center gap-x-[0.18em] text-[clamp(3.4rem,8.4vw,6rem)]">
+              <SplitText client:load text="Roberto Santos" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={35} duration={1.1} hoverEffect="none" className="hero-name" />
             </span>
-            <span class="block text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
-              <SplitText client:load text="Santos" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={45} duration={1.1} hoverEffect="none" className="hero-name" />
-            </span>
-            <span class="hero-in mt-6 block font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-medium leading-tight tracking-normal text-muted">
-              Systems engineer in Manila
+            <span class="hero-in mt-5 block text-[clamp(1.35rem,2.6vw,1.9rem)] font-medium leading-snug tracking-normal text-muted">
+              Systems engineer running core banking on <span class="text-ink">IBM i, AIX and RHEL</span>
             </span>
           </h1>
-          <p class="hero-in mt-6 max-w-[54ch] text-[1.15rem] leading-relaxed text-ink/90">
-            At Strategic Synergy I handle deployments, upgrades and cutovers on IBM i, AIX and Red Hat Enterprise Linux for a core banking program. Outside work I build with Kubernetes, Terraform, Python and Shopify. One of those projects, Lookout, now monitors a live IBM i partition at the office.
-          </p>
-          <div class="hero-in mt-9 flex flex-wrap gap-3">
-            <a class="btn btn-primary" href="#work">{buttonLabel(main)}</a>
-            <a class="btn" href="#range">What I do</a>
+          <div class="hero-in mt-7 flex items-start gap-4">
+            <span class="portrait portrait-avatar" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
+            <p class="max-w-[52ch] text-[1.08rem] leading-relaxed text-ink/90">
+              I handle deployments, upgrades and production cutovers for a core banking program at Strategic Synergy in Makati. On my own time I build the cloud and web side: Kubernetes, Terraform, CI/CD, monitoring and online stores.
+            </p>
+          </div>
+          <div class="hero-in mt-9 flex flex-wrap items-center gap-3">
+            <a class="btn btn-primary" href="#work">See my work</a>
+            <a class="btn" href="#contact">Email me</a>
             <a class="btn" href="#meet">Book a call</a>
-            <a class="btn" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+            <span class="ml-1 flex items-center gap-4 text-[0.95rem] font-semibold">
+              <a class="ext-link" href={GITHUB} target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span></a>
+              <a class="ext-link" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span></a>
+            </span>
           </div>
         </div>
 
-        <nav aria-label="My stack" class="stack hero-in">
-          <p class="mb-4 text-[0.9rem] text-muted">What I work on, from hardware up</p>
-          <ol class="grid gap-2.5">
-            {layers.map((l, i) => (
-              <li class="stack-layer" style={`--i:${i}`}>
-                <a href={l.href} class="stack-link">
-                  <span class="font-mono text-[0.78rem] text-muted">{l.tag}</span>
-                  <span class="min-w-0">
-                    <span class="block font-display text-[1.25rem] font-semibold leading-tight">{l.title}</span>
-                    <span class="block truncate font-mono text-[0.8rem] text-muted">{l.tools}</span>
-                  </span>
-                  <svg viewBox="0 0 16 16" class="stack-arrow h-4 w-4" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <!-- Proof: the featured project, as an engineer would want to see it -->
+        <article class="proof hero-in" aria-labelledby="proof-title">
+          <div class="flex items-center justify-between gap-3 px-5 pt-4 pb-3 text-[0.82rem]">
+            <span class="font-medium text-muted">Featured project</span>
+            {main.data.status && (
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-ok/10 px-2.5 py-0.5 font-medium text-ok ring-1 ring-ok/25">
+                <span class="pulse h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true"></span>{main.data.status}
+              </span>
+            )}
+          </div>
+          {(main.data.image || main.data.poster) && (
+            <a href="#work" class="proof-shot" tabindex="-1" aria-hidden="true">
+              <img src={main.data.image ?? main.data.poster} alt="" width="1360" height="850" fetchpriority="high" />
+            </a>
+          )}
+          <div class="p-5 sm:p-6">
+            <h2 id="proof-title" class="font-display text-[1.7rem] font-semibold leading-tight">{main.data.title}</h2>
+            <p class="mt-1.5 text-[0.98rem] text-muted">{main.data.summary ?? main.data.headline ?? main.data.tagline}</p>
+            {main.data.stack.length > 0 && (
+              <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
+                {main.data.stack.slice(0, 6).map((t) => <li class="chip">{t}</li>)}
+                {main.data.stack.length > 6 && <li class="chip text-muted">+{main.data.stack.length - 6} more</li>}
+              </ul>
+            )}
+            <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] font-semibold">
+              <a class="ext-link" href="#work">How it's built<span aria-hidden="true"> ↓</span></a>
+              {main.data.showcase && <a class="ext-link" href={main.data.showcase} target="_blank" rel="noopener">Live demo<span aria-hidden="true"> ↗</span></a>}
+              {main.data.repo && <a class="ext-link" href={main.data.repo} target="_blank" rel="noopener">Code<span aria-hidden="true"> ↗</span></a>}
+            </div>
+          </div>
+        </article>
       </div>
 
-      <div class="border-t border-line/70 bg-rack/80 backdrop-blur-sm">
-        <dl class="wrap grid grid-cols-2 md:grid-cols-4">
-          {facts.map(([k, v], i) => (
+      <div class="border-t border-line/70">
+        <dl class="wrap grid grid-cols-2 lg:grid-cols-4">
+          {facts.map(([k, v, note], i) => (
             <div class:list={[
               "py-5 pr-4",
-              i % 2 === 0 ? "pl-0" : "pl-4 md:pl-6",
-              i % 2 === 1 && "border-l border-line/70",
-              i === 2 && "md:border-l md:border-line/70 md:pl-6",
-              i >= 2 && "border-t border-line/70 md:border-t-0",
+              i % 2 === 1 && "border-l border-line/70 pl-4",
+              i >= 2 && "border-t border-line/70 lg:border-t-0",
+              i >= 1 && "lg:border-l lg:border-line/70 lg:pl-6",
             ]}>
-              <dt class="text-[0.85rem] text-muted">{k}</dt>
-              <dd class="mt-1 font-medium">{v}</dd>
+              <dt class="text-[0.82rem] text-muted">{k}</dt>
+              <dd class="mt-1 font-semibold">{v}</dd>
+              <dd class="text-[0.85rem] text-muted">{note}</dd>
             </div>
           ))}
         </dl>
@@ -484,8 +490,8 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
     .portrait { position: relative; display: inline-block; overflow: hidden; background: var(--color-power); border: 3px solid var(--frame); flex-shrink: 0; }
     .portrait img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(1.04); mix-blend-mode: multiply; transition: filter .45s var(--ease-out-expo); }
     .portrait:hover img { filter: none; mix-blend-mode: normal; }
-    .portrait-pill { width: 1.12em; height: 0.74em; border-radius: 999px; box-shadow: calc(0.06em * var(--pop)) calc(0.06em * var(--pop)) 0 0 var(--color-ink); transform: translateY(0.02em) rotate(calc(-4deg * var(--pop))); }
-    .portrait-pill img { object-position: 50% 30%; transform: scale(1.35); transform-origin: 50% 30%; }
+    .portrait-avatar { width: 3.75rem; height: 3.75rem; border-radius: 999px; margin-top: 0.2rem; }
+    .portrait-avatar img { object-position: 50% 25%; transform: scale(1.25); transform-origin: 50% 25%; }
     .portrait-card { width: clamp(8.5rem, 20vw, 12rem); aspect-ratio: 1; border-radius: 14px; box-shadow: calc(8px * var(--pop)) calc(8px * var(--pop)) 0 0 var(--color-ink); }
     .portrait-card img { object-position: 50% 20%; }
 
@@ -528,25 +534,14 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
     .project-card { transition: transform .4s var(--ease-out-expo), box-shadow .4s var(--ease-out-expo); }
     .project-card:hover .project-thumb { transform: scale(1.035); }
 
-    /* The stack: six layers, each a link to the proof */
-    .stack-link {
-      display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: 0.9rem;
-      padding: 0.95rem 1.1rem; border-radius: 10px; text-decoration: none; color: var(--color-ink);
-      background: var(--color-panel); border: 2px solid var(--frame);
-      transform: translateX(calc((var(--i) - 5) * 10px * var(--stagger, 1)));
-      transition: transform .35s var(--ease-out-expo), border-color .2s, box-shadow .35s var(--ease-out-expo), background-color .2s;
-    }
-    .stack-link:hover, .stack-link:focus-visible {
-      border-color: var(--color-power);
-      transform: translateX(calc((var(--i) - 5) * 10px * var(--stagger, 1) - 8px));
-      box-shadow: calc(5px * var(--pop)) calc(5px * var(--pop)) 0 0 var(--color-power);
-    }
-    .stack-layer:last-child .stack-link { background: var(--color-power); color: var(--color-on-power); border-color: var(--color-power); }
-    .stack-layer:last-child .stack-link .text-muted { color: inherit; opacity: 0.75; }
-    .stack-arrow { color: var(--color-muted); transition: transform .3s var(--ease-out-expo), color .2s; }
-    .stack-link:hover .stack-arrow { transform: translateX(3px); color: var(--color-power); }
-    .stack-layer:last-child .stack-arrow { color: inherit; }
-    @media (max-width: 1023px) { .stack { --stagger: 0; } }
+    /* Hero proof card: the featured project, framed like a window */
+    .proof { overflow: hidden; border-radius: 14px; background: var(--color-panel); border: 2px solid var(--frame);
+      box-shadow: calc(8px * var(--pop)) calc(8px * var(--pop)) 0 0 var(--color-power), 0 30px 60px -36px rgb(0 0 0 / calc(0.55 * (1 - var(--pop)))); }
+    .proof-shot { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-block: 1px solid var(--color-line); background: var(--color-sunken); }
+    .proof-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transform: scale(1.38); transform-origin: 92% 4%; transition: transform .8s var(--ease-out-expo); }
+    .proof:hover .proof-shot img { transform: scale(1.42); }
+    .ext-link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-decoration-thickness: 2px; }
+    .ext-link:hover { text-decoration-color: var(--color-power); }
 
     /* Disciplines */
     .discipline {
