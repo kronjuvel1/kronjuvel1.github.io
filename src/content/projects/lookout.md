@@ -7,7 +7,8 @@ tagline: Observability for IBM i (AS/400), now running at work against a live IB
 headline: From an AS/400 SQL query to Prometheus, Grafana and GitOps
 repo: https://github.com/kronjuvel1/lookout
 showcase: https://lookout-one-pi.vercel.app
-image: /media/lookout-dashboard.png
+image: /media/lookout-dashboard-light.jpg
+imageDark: /media/lookout-dashboard-dark.jpg
 imageAlt: The Lookout dashboard — a status summary with vital-sign gauges for CPU, system ASP and error budget, and tiles for active jobs, operator messages and storage.
 stack:
   - Node.js

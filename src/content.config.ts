@@ -30,6 +30,8 @@ const projects = defineCollection({
     // Optional featured screenshot in public/, e.g. /media/project.png. Shown in the featured
     // section when there is no video.
     image: z.string().optional(),
+    // Optional dark-theme version of the screenshot, shown when the page is in dark mode.
+    imageDark: z.string().optional(),
     imageAlt: z.string().optional(),
     decisions: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
   }),
