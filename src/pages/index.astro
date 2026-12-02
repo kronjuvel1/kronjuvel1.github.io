@@ -42,7 +42,7 @@ const stages: Stage[] = [
     status: "running", pill: "Running in production", when: "Jun 2025 – present",
     title: "Systems Engineer",
     org: "Strategic Synergy, Inc., Makati",
-    points: ["Supporting the country's largest core banking initiative, from pre-sales to post-sales", "Deployments, upgrades and production cutovers on IBM i, AIX and RHEL", "L1/L2 support and escalations with IBM Support"],
+    points: ["Supporting the country's largest core banking initiative, from pre-sales to post-sales", "Deployments, upgrades and production cutovers on IBM i, AIX and RHEL", "L1/L2 support and escalations with IBM Support", "Deployed Lookout, my IBM i monitoring tool, on an office RHEL 9 VM to watch a live IBM i 7.4 partition"],
   },
   {
     status: "next", pill: "Next stage", when: "2026 onward",
@@ -83,7 +83,7 @@ const ticker = [
   ["✓", "IBM i upgrade cutover complete"], ["$", "WRKACTJOB"], ["✓", "AIX patched, 0 failed"],
   ["$", "terraform apply"], ["✓", "argo cd: synced, healthy"], ["$", "ansible-playbook harden.yml"],
   ["✓", "Shopify theme published"], ["✓", "Odoo report delivered"], ["$", "git push origin main"],
-  ["✓", "L2 ticket resolved"], ["✓", "lesson: subnetting, Grade 12"], ["✓", "Grafana alert: 0 firing"],
+  ["✓", "L2 ticket resolved"], ["✓", "lesson: subnetting, Grade 12"], ["✓", "Grafana alert: 0 firing"], ["✓", "Lookout live on IBM i 7.4"],
 ];
 
 // The stack in the hero: every layer I've worked on, top to bottom.
@@ -105,7 +105,7 @@ const disciplines: Discipline[] = [
     proof: "In production at Strategic Synergy" },
   { title: "Cloud, DevOps and SRE", tone: "power",
     body: "Containers, Kubernetes, infrastructure as code, GitOps and monitoring with SLOs, built end to end in my own projects.",
-    proof: "Lookout and Sentimo" },
+    proof: "Lookout (running at work) and Sentimo" },
   { title: "Software, web and e-commerce", tone: "run",
     body: "APIs, dashboards, ERP customization and a custom Shopify store, from data model to the page a customer sees.",
     proof: "Sawsaw Co., Webby and Odoo internship" },
