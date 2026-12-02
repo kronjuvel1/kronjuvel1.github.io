@@ -31,15 +31,6 @@ export function initMotion(): void {
   // Hero: one orchestrated entrance. The name itself is split and animated by the React Bits SplitText island.
   gsap.timeline({ defaults: { ease: "expo.out", duration: 1.1 } }).to(heroItems, { opacity: 1, y: 0, stagger: 0.08 }, 0.35);
 
-  // Hero: drifts up and dims as the page scrolls over it.
-  const heroBody = document.querySelector<HTMLElement>("[data-hero-body]");
-  if (heroBody) {
-    gsap.to(heroBody, {
-      yPercent: -12, opacity: 0.25, ease: "none",
-      scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true },
-    });
-  }
-
   // Section headings: lines rise out of a mask as they enter.
   document.fonts.ready.then(() => {
     gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
@@ -79,14 +70,6 @@ export function initMotion(): void {
     const tl = gsap.timeline({ scrollTrigger: { trigger: frame, start: "top 90%", end: "top 30%", scrub: 0.8 } });
     tl.fromTo(frame, { clipPath: "inset(10% 8% 10% 8% round 24px)" }, { clipPath: "inset(0% 0% 0% 0% round 8px)", ease: "none" }, 0);
     if (media) tl.fromTo(media, { scale: 1.18 }, { scale: 1, ease: "none" }, 0);
-  });
-
-  // Big contact heading: slides in from the side with the scroll.
-  gsap.utils.toArray<HTMLElement>("[data-marquee-in]").forEach((el) => {
-    gsap.fromTo(el, { xPercent: 8 }, {
-      xPercent: 0, ease: "none",
-      scrollTrigger: { trigger: el, start: "top bottom", end: "top 40%", scrub: true },
-    });
   });
 
   // Career pipeline: the track fills with scroll, nodes light as it reaches them.
