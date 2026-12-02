@@ -16,6 +16,8 @@ const projects = defineCollection({
     // Hero button text. Defaults to "See the <title> project".
     button: z.string().optional(),
     tagline: z.string(),
+    // One sentence for the featured card. Falls back to the tagline.
+    summary: z.string().optional(),
     headline: z.string().optional(),
     stack: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
@@ -33,6 +35,12 @@ const projects = defineCollection({
     // Optional dark-theme version of the screenshot, shown when the page is in dark mode.
     imageDark: z.string().optional(),
     imageAlt: z.string().optional(),
+    // "contain" shows a logo centered in the card tile instead of a cropped screenshot.
+    imageFit: z.enum(["cover", "contain"]).default("cover"),
+    // Path of a project's own detail page, e.g. /projects/lookout/. Shown as "Read the case study".
+    detail: z.string().optional(),
+    // Up to three short, verified facts for the featured card.
+    highlights: z.array(z.string()).default([]),
     decisions: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
   }),
 });

@@ -1,0 +1,86 @@
+---
+// The frame every page shares: head, header, footer, theme, Ctrl K menu, smooth scroll and motion.
+import "../styles/global.css";
+import CommandPalette from "../components/CommandPalette.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { getProjects } from "../lib/projects";
+import { SITE } from "../lib/site";
+
+interface Props { title: string; description: string; ogTitle?: string; path?: string }
+const { title, description, ogTitle = title, path = "/" } = Astro.props;
+const home = path === "/";
+// On the homepage, section links scroll; elsewhere they go back to the homepage section.
+const to = (hash: string) => (home ? hash : `/${hash}`);
+const { main } = await getProjects();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta property="og:title" content={ogTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={new URL(path, SITE.url).href} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script is:inline>
+    // Apply a saved light/dark choice before first paint. With no choice, CSS follows the device.
+    try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+    document.documentElement.classList.add("js");
+    // If the motion script never runs, show everything anyway.
+    setTimeout(() => { if (!document.documentElement.dataset.motion) document.documentElement.classList.remove("js"); }, 2500);
+  </script>
+</head>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn">Skip to content</a>
+
+  <header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b border-line bg-rack/85 backdrop-blur-md">
+    <div class="wrap flex h-16 items-center justify-between gap-4">
+      <a href={home ? "#top" : "/"} class="whitespace-nowrap font-semibold text-ink no-underline">Roberto Santos</a>
+      <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-3">
+        <div class="mr-3 hidden items-center gap-6 text-[0.94rem] lg:flex">
+          <a href={to("#experience")} class="nav-link">Experience</a>
+          <a href={to("#projects")} class="nav-link" aria-current={!home ? "page" : undefined}>Projects</a>
+          <a href={to("#skills")} class="nav-link">Skills</a>
+          <a href={to("#education")} class="nav-link">Education</a>
+          <a href={to("#contact")} class="nav-link">Contact</a>
+        </div>
+        <a href={SITE.resume} download="Roberto-Santos-Resume.pdf" class="btn btn-primary btn-sm">Résumé</a>
+        <ThemeToggle />
+        <button type="button" data-palette-open aria-label="Jump to a section" class="icon-btn">
+          <svg viewBox="0 0 16 16" class="h-4 w-4 sm:hidden" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <kbd class="font-mono text-[0.75rem] max-sm:hidden" data-kbd>Ctrl K</kbd>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="pt-16">
+    <slot />
+  </main>
+
+  <footer class="wrap">
+    <p class="flex flex-wrap justify-between gap-3 border-t border-line py-7 text-[0.88rem] text-muted">
+      <span>© 2026 Roberto Maluya Santos</span>
+      <span class="flex gap-5">
+        <a class="link font-normal text-muted" href={`mailto:${SITE.email}`}>Email</a>
+        <a class="link font-normal text-muted" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+        <a class="link font-normal text-muted" href={SITE.github} target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </p>
+  </footer>
+
+  <CommandPalette github={SITE.github} linkedin={SITE.linkedin} email={SITE.email} mainTitle={main.data.title} mainRepo={main.data.repo} mainShowcase={main.data.showcase} mainDetail={main.data.detail} />
+
+  <script>
+    import { initSmoothScroll } from "../scripts/smooth-scroll";
+    import { initMotion } from "../scripts/motion";
+    initSmoothScroll();
+    initMotion();
+  </script>
+</body>
+</html>

@@ -1,13 +1,14 @@
 ---
 import { composeLinks } from "../scripts/mail";
-interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string; mainShowcase?: string }
-const { github, linkedin, email, mainTitle, mainRepo, mainShowcase } = Astro.props;
+interface Props { github: string; linkedin: string; email: string; mainTitle: string; mainRepo?: string; mainShowcase?: string; mainDetail?: string }
+const { github, linkedin, email, mainTitle, mainRepo, mainShowcase, mainDetail } = Astro.props;
 
 const items = [
   { label: "Experience", hint: "Section", action: "goto", value: "#experience" },
   { label: "Projects", hint: "Section", action: "goto", value: "#projects" },
-  { label: mainTitle, hint: "Main project", action: "goto", value: "#projects" },
+  ...(mainDetail ? [{ label: `${mainTitle} case study`, hint: "Project page", action: "nav", value: mainDetail }] : []),
   { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
+  { label: "Education", hint: "Section", action: "goto", value: "#education" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
   { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
   { label: "Switch light or dark theme", hint: "Theme", action: "theme", value: "toggle" },
@@ -96,8 +97,13 @@ const items = [
     if (!value) return;
     if (action === "goto") {
       close();
+      // On another page (the project detail page), go back to the homepage section.
+      if (!document.querySelector(value)) { location.href = "/" + value; return; }
       window.dispatchEvent(new CustomEvent("site:scrollto", { detail: value }));
       history.replaceState(null, "", value);
+    } else if (action === "nav") {
+      close();
+      location.href = value;
     } else if (action === "open") {
       close();
       window.open(value, "_blank", "noopener");

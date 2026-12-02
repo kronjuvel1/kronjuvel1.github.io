@@ -3,6 +3,10 @@ title: "Webby: a learning buddy for web development"
 date: 2025-05-16
 tagline: An AI tutor for web development, built as my thesis project.
 repo: https://github.com/kronjuvel1/thesis-webby-chatbot
+image: /media/webby-logo-light.png
+imageDark: /media/webby-logo-dark.png
+imageFit: contain
+imageAlt: The Webby logo, a smiling chat-bubble robot.
 stack:
   - Next.js
   - TypeScript

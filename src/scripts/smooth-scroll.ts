@@ -82,5 +82,8 @@ export function initSmoothScroll(): Lenis | null {
   return lenis;
 }
 
+/** The running Lenis instance, if smooth scrolling is on. */
+export function getLenis(): Lenis | null { return lenis; }
+
 export function stopScroll(): void { lenis?.stop(); }
 export function startScroll(): void { lenis?.start(); }
