@@ -20,7 +20,7 @@ const items = [
   { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
 ];
 ---
-<dialog data-palette aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
+<dialog data-palette data-lenis-prevent aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
   <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]">
     <div class="flex items-center gap-3 border-b border-line px-4">
       <span class="font-mono text-power" aria-hidden="true">$</span>
@@ -96,7 +96,7 @@ const items = [
     if (!value) return;
     if (action === "goto") {
       close();
-      document.querySelector(value)?.scrollIntoView({ behavior: "smooth" });
+      window.dispatchEvent(new CustomEvent("site:scrollto", { detail: value }));
       history.replaceState(null, "", value);
     } else if (action === "open") {
       close();

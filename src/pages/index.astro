@@ -6,6 +6,12 @@ import EmailMenu from "../components/EmailMenu.astro";
 import Scheduler from "../components/Scheduler.astro";
 import { PALETTES, DEFAULT_PALETTE, paletteCss } from "../lib/themes";
 import SentimoDiagram from "../components/SentimoDiagram.astro";
+// React Bits components (copied in from reactbits.dev, see src/components/react-bits/README.md)
+import SplitText from "../components/react-bits/SplitText";
+import SpotlightCard from "../components/react-bits/SpotlightCard";
+import ScrollReveal from "../components/react-bits/ScrollReveal";
+import HeroGrid from "../components/islands/HeroGrid";
+import WorkLog from "../components/islands/WorkLog";
 import { render } from "astro:content";
 import { getProjects, buttonLabel } from "../lib/projects";
 
@@ -145,7 +151,8 @@ const disciplines: Discipline[] = [
 <body>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn">Skip to content</a>
 
-  <header class="fixed inset-x-0 top-0 z-40 border-b-2 border-line/70 bg-rack/80 backdrop-blur-md">
+  <header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b-2 border-line/70 bg-rack/80 backdrop-blur-md">
+    <div data-progress class="scroll-progress" aria-hidden="true"></div>
     <div class="wrap flex h-16 items-center justify-between gap-4">
       <a href="#top" class="font-mono text-[0.92rem] font-medium text-ink no-underline">rsantos<span class="text-muted">@manila:~$</span><span class="caret ml-0.5 inline-block h-[1.05em] w-[0.55ch] translate-y-[3px] bg-power" aria-hidden="true"></span></a>
       <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-4">
@@ -170,20 +177,24 @@ const disciplines: Discipline[] = [
   <main id="main">
     <!-- Hero -->
     <section id="top" class="relative isolate flex min-h-[100svh] flex-col overflow-hidden pt-16" data-hero>
-      <div class="hero-grid absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="hero-grid absolute inset-0 -z-10" aria-hidden="true">
+        <HeroGrid client:idle />
+      </div>
 
-      <div class="wrap grid flex-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(340px,410px)] lg:gap-14">
+      <div data-hero-body class="wrap grid flex-1 items-center gap-12 py-16 lg:grid-cols-[minmax(0,1fr)_minmax(340px,410px)] lg:gap-14">
         <div>
           <p class="hero-in inline-flex w-fit items-center gap-2.5 rounded-full bg-ok/10 px-3 py-1.5 text-[0.9rem] text-ok ring-1 ring-ok/25">
             <span class="pulse h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
             Open to IT roles: infrastructure, cloud and web
           </p>
           <h1 class="mt-7 font-display font-bold leading-[0.86] tracking-[-0.03em]">
-            <span class="hero-in flex items-center gap-[0.14em] text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
-              Roberto
-              <span class="portrait portrait-pill" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
+            <span class="flex items-center gap-[0.14em] text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
+              <SplitText client:load text="Roberto" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={45} duration={1.1} hoverEffect="none" className="hero-name" />
+              <span class="portrait portrait-pill hero-in" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
             </span>
-            <span class="hero-in block text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">Santos</span>
+            <span class="block text-[clamp(3.8rem,10vw,8rem)] lg:text-[clamp(4rem,7.4vw,7.6rem)]">
+              <SplitText client:load text="Santos" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={45} duration={1.1} hoverEffect="none" className="hero-name" />
+            </span>
             <span class="hero-in mt-6 block font-display text-[clamp(1.4rem,2.8vw,2.1rem)] font-medium leading-tight tracking-normal text-muted">
               IT professional, from the server room to the storefront
             </span>
@@ -237,29 +248,30 @@ const disciplines: Discipline[] = [
     </section>
 
     <!-- Work log ticker -->
-    <div class="ticker overflow-hidden border-y-2 border-ink bg-power py-3 font-mono text-[0.95rem] font-medium text-on-power" aria-hidden="true">
-      <div class="ticker-track flex w-max">
-        {[0, 1].map(() => (
-          <div class="flex shrink-0 gap-10 pr-10">
-            {ticker.map(([mark, text]) => <span class="whitespace-nowrap"><span class="opacity-60">{mark}</span> {text}</span>)}
-          </div>
-        ))}
-      </div>
+    <div class="ticker overflow-hidden border-y-2 border-ink bg-power py-2.5 text-on-power" aria-hidden="true">
+      <WorkLog client:visible lines={ticker as [string, string][]} />
     </div>
 
     <!-- What I do -->
     <section id="range" class="section">
       <div class="wrap">
-        <h2 class="h2 max-w-[16ch]">One person, the whole stack.</h2>
-        <p class="lede">Most problems don't stay in one layer. A slow report is a database question, a network question and a user question at once. These are the four places I work, and where each one is proven.</p>
+        <p class="eyebrow" data-fade><span>01</span> What I do</p>
+        <h2 class="h2 max-w-[16ch]" data-split>One person, the whole stack.</h2>
+        <ScrollReveal client:visible tag="p" baseOpacity={0.12} enableBlur blurStrength={6} baseRotation={0} containerClassName="statement" textClassName="statement-text" wordAnimationEnd="bottom 55%">
+          Most problems don't stay in one layer. A slow report is a database question, a network question and a user question at once. These are the four places I work, and where each one is proven.
+        </ScrollReveal>
         <div class="mt-14 grid gap-5 md:grid-cols-2">
           {disciplines.map((d, i) => (
-            <article class={`discipline tone-${d.tone}`}>
-              <p class="font-mono text-[0.82rem] text-muted">0{i + 1}</p>
-              <h3 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.05]">{d.title}</h3>
-              <p class="mt-3 max-w-[46ch] text-muted">{d.body}</p>
-              <p class="mt-6 inline-flex items-center gap-2 text-[0.9rem] font-medium"><span class="dot" aria-hidden="true"></span>{d.proof}</p>
-            </article>
+            <div data-rise class="h-full">
+              <SpotlightCard client:visible className={`discipline h-full tone-${d.tone}`} spotlightColor="var(--tone)" intensity={0.22} spotlightSize={320} borderGlow={0.9} proximity={120} style={{ "--spotlight-card-surface": "var(--color-panel)", "--spotlight-card-border": "transparent", "--spotlight-card-shadow": "none" }}>
+                <article>
+                  <p class="font-mono text-[0.82rem] text-muted">0{i + 1}</p>
+                  <h3 class="mt-3 font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.05]">{d.title}</h3>
+                  <p class="mt-3 max-w-[46ch] text-muted">{d.body}</p>
+                  <p class="mt-6 inline-flex items-center gap-2 text-[0.9rem] font-medium"><span class="dot" aria-hidden="true"></span>{d.proof}</p>
+                </article>
+              </SpotlightCard>
+            </div>
           ))}
         </div>
       </div>
@@ -268,8 +280,9 @@ const disciplines: Discipline[] = [
     <!-- Career pipeline -->
     <section id="path" class="section border-t border-line/60">
       <div class="wrap">
-        <h2 class="h2 max-w-[18ch]">Every stage shipped. The next one is wide open.</h2>
-        <p class="lede">Teaching taught me to explain systems. ERP work taught me how a business runs on them. Production banking taught me never to guess. The next stage uses all three.</p>
+        <p class="eyebrow" data-fade><span>02</span> Path</p>
+        <h2 class="h2 max-w-[18ch]" data-split>Every stage shipped. The next one is wide open.</h2>
+        <p class="lede" data-fade>Teaching taught me to explain systems. ERP work taught me how a business runs on them. Production banking taught me never to guess. The next stage uses all three.</p>
 
         <ol class="pipeline relative mt-16 grid gap-0 lg:grid-cols-4 lg:gap-6" data-pipeline>
           <div class="track" aria-hidden="true"><div class="track-fill"></div></div>
@@ -301,12 +314,13 @@ const disciplines: Discipline[] = [
     <!-- Featured project: the newest project marked main: true in src/content/projects -->
     <section id="work" class="section border-t border-line/60 bg-sunken">
       <div class="wrap">
-        <h2 class="h2">{main.data.title}</h2>
-        <p class="lede">{main.data.tagline}</p>
+        <p class="eyebrow" data-fade><span>03</span> Featured work</p>
+        <h2 class="h2" data-split>{main.data.title}</h2>
+        <p class="lede" data-fade>{main.data.tagline}</p>
 
         {main.data.video && (
           <figure class="mt-12">
-            <div class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
+            <div data-media class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
               <video class="block aspect-video w-full" controls playsinline preload="metadata" poster={main.data.poster} aria-label={`${main.data.title} demo video`}>
                 <source src={main.data.video} type="video/mp4" />
               </video>
@@ -317,7 +331,7 @@ const disciplines: Discipline[] = [
 
         {!main.data.video && main.data.image && (
           <figure class="mt-12">
-            <div class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
+            <div data-media class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
               <img class="block w-full" src={main.data.image} alt={main.data.imageAlt ?? `${main.data.title} dashboard`} loading="lazy" width="1360" height="850" />
             </div>
           </figure>
@@ -345,7 +359,7 @@ const disciplines: Discipline[] = [
         {main.data.decisions.length > 0 && (
           <div class="mt-16 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {main.data.decisions.map((d) => (
-              <div class="border-t border-line-strong pt-5">
+              <div class="border-t border-line-strong pt-5" data-rise>
                 <h4 class="font-semibold">{d.title}</h4>
                 <p class="mt-2 text-[0.96rem] text-muted">{d.body}</p>
               </div>
@@ -355,12 +369,12 @@ const disciplines: Discipline[] = [
 
         {otherBodies.length > 0 && (
           <div class="mt-24">
-            <h3 class="h2 text-[clamp(2rem,4.5vw,3.4rem)]">More work, across the stack</h3>
+            <h3 class="h2 text-[clamp(2rem,4.5vw,3.4rem)]" data-split>More work, across the stack</h3>
             <div class="mt-10 grid gap-6 lg:grid-cols-2">
               {otherBodies.map(({ p, Body }) => (
-                <article class="project-card flex flex-col overflow-hidden rounded-lg border-2 bg-rack">
+                <article class="project-card group flex flex-col overflow-hidden rounded-lg border-2 bg-rack" data-rise>
                   {(p.data.image || p.data.poster) && (
-                    <img class="block aspect-[16/10] w-full border-b-2 object-cover object-top" style="border-color: var(--frame)" src={p.data.image ?? p.data.poster} alt={p.data.imageAlt ?? `${p.data.title} preview`} loading="lazy" width="1440" height="900" />
+                    <img class="project-thumb block aspect-[16/10] w-full border-b-2 object-cover object-top" style="border-color: var(--frame)" src={p.data.image ?? p.data.poster} alt={p.data.imageAlt ?? `${p.data.title} preview`} loading="lazy" width="1440" height="900" />
                   )}
                   <div class="flex flex-1 flex-col p-7 sm:p-8">
                     <h4 class="font-display text-[1.7rem] font-semibold leading-tight">{p.data.title}</h4>
@@ -390,9 +404,10 @@ const disciplines: Discipline[] = [
     <!-- Skills -->
     <section id="skills" class="section">
       <div class="wrap">
-        <h2 class="h2">What I use, and where I've used it</h2>
-        <p class="lede">Production means systems a bank runs on today. Project means I built it end to end in my own work. Teaching and internship mean exactly that.</p>
-        <div class="mt-12 overflow-x-auto rounded-lg border border-line">
+        <p class="eyebrow" data-fade><span>04</span> Skills</p>
+        <h2 class="h2" data-split>What I use, and where I've used it</h2>
+        <p class="lede" data-fade>Production means systems a bank runs on today. Project means I built it end to end in my own work. Teaching and internship mean exactly that.</p>
+        <div class="mt-12 overflow-x-auto rounded-lg border border-line" data-fade>
           <table class="w-full min-w-[640px] border-collapse text-left text-[0.97rem]">
             <thead class="bg-panel text-[0.85rem] text-muted">
               <tr>
@@ -422,10 +437,11 @@ const disciplines: Discipline[] = [
     <!-- Community -->
     <section id="community" class="section border-t border-line/60 pt-20 sm:pt-24">
       <div class="wrap">
-        <h2 class="h2">Leadership in Manila's tech community</h2>
+        <p class="eyebrow" data-fade><span>05</span> Community</p>
+        <h2 class="h2" data-split>Leadership in Manila's tech community</h2>
         <div class="mt-12 grid gap-8 md:grid-cols-3">
           {roles.map(([h, p]) => (
-            <div class="border-t-2 border-ink pt-5">
+            <div class="border-t-2 border-ink pt-5" data-rise>
               <h3 class="font-display text-[1.35rem] font-semibold leading-tight">{h}</h3>
               <p class="mt-1.5 text-muted">{p}</p>
             </div>
@@ -440,8 +456,9 @@ const disciplines: Discipline[] = [
         <div class="grid items-end gap-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-10">
           <span class="portrait portrait-card" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" loading="lazy" /></span>
           <div>
-            <h2 class="h2">Book a call with me</h2>
-            <p class="lede">Pick a time below, then send the invite from your own calendar or email. Everything is prefilled, and nothing you type is stored on this site.</p>
+            <p class="eyebrow" data-fade><span>06</span> Book a call</p>
+            <h2 class="h2" data-split>Book a call with me</h2>
+            <p class="lede" data-fade>Pick a time below, then send the invite from your own calendar or email. Everything is prefilled, and nothing you type is stored on this site.</p>
           </div>
         </div>
         <Scheduler />
@@ -449,12 +466,13 @@ const disciplines: Discipline[] = [
     </section>
 
     <!-- Contact -->
-    <section id="contact" class="section relative border-t-2 border-line/70 bg-panel">
+    <section id="contact" class="section relative overflow-x-clip border-t-2 border-line/70 bg-panel">
       <div class="wrap">
-        <h2 class="font-display font-bold leading-[0.9] tracking-[-0.025em] text-[clamp(3rem,9vw,7.5rem)]">Let's talk about your systems</h2>
-        <p class="lede">I'm looking for IT roles across infrastructure, cloud and DevOps, and web development, remote or in Metro Manila. Regulated, always-on environments are where I'm most at home.</p>
+        <p class="eyebrow" data-fade><span>07</span> Contact</p>
+        <h2 class="font-display font-bold leading-[0.9] tracking-[-0.025em] text-[clamp(3rem,9vw,7.5rem)]" data-split data-marquee-in>Let's talk about your systems</h2>
+        <p class="lede" data-fade>I'm looking for IT roles across infrastructure, cloud and DevOps, and web development, remote or in Metro Manila. Regulated, always-on environments are where I'm most at home.</p>
         <div class="mt-12 grid gap-5 md:grid-cols-2">
-          <div class="contact-card rounded-lg p-6">
+          <div class="contact-card rounded-lg p-6" data-rise>
             <p class="text-[0.9rem] text-muted">Email</p>
             <p class="mt-1 select-all break-all font-mono text-[1.05rem]" id="email">{EMAIL}</p>
             <div class="mt-5 flex flex-wrap items-center gap-3">
@@ -463,7 +481,7 @@ const disciplines: Discipline[] = [
               <span class="text-[0.9rem] font-medium text-ok" role="status" data-copy-status></span>
             </div>
           </div>
-          <div class="contact-card rounded-lg p-6">
+          <div class="contact-card rounded-lg p-6" data-rise>
             <p class="text-[0.9rem] text-muted">LinkedIn</p>
             <p class="mt-1 break-all font-mono text-[1.05rem]">linkedin.com/in/roberto-santos1</p>
             <div class="mt-5"><a class="btn" href={LINKEDIN} target="_blank" rel="noopener">Open LinkedIn</a></div>
@@ -502,9 +520,6 @@ const disciplines: Discipline[] = [
     .portrait-card { width: clamp(8.5rem, 20vw, 12rem); aspect-ratio: 1; border-radius: 14px; box-shadow: calc(8px * var(--pop)) calc(8px * var(--pop)) 0 0 var(--color-ink); }
     .portrait-card img { object-position: 50% 20%; }
 
-    .ticker-track { animation: ticker 48s linear infinite; }
-    .ticker:hover .ticker-track { animation-play-state: paused; }
-    @keyframes ticker { to { transform: translateX(-50%); } }
 
     .contact-card { background: var(--color-rack); border: 2px solid var(--frame); box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--color-power); }
 
@@ -516,14 +531,29 @@ const disciplines: Discipline[] = [
     /* System palette: the ticker is a quiet strip instead of an accent band. */
     :root[data-theme="system"] .ticker { background: var(--color-sunken); color: var(--color-muted); border-color: var(--color-line); }
 
-    /* Hero: a quiet engineering grid behind everything */
-    .hero-grid {
-      background-image:
-        linear-gradient(to right, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(ellipse 80% 70% at 70% 40%, black 30%, transparent 75%);
-    }
+    /* Hero: an interactive dot field (React Bits DotGrid) that lights up around the pointer */
+    .hero-grid { mask-image: radial-gradient(ellipse 85% 75% at 65% 40%, black 35%, transparent 80%); }
+    .hero-name { padding-block: 0.08em; margin-block: -0.08em; }
+    /* GSAP SplitText masks clip at the line box; give descenders (g, y, p) room to show. */
+    .split-line-mask, .split-char-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
+    /* Header: tucks away while scrolling down; a hairline shows how far down the page you are */
+    .site-header { transition: transform .5s var(--ease-out-expo), background-color .3s; }
+    .site-header.tucked { transform: translateY(-100%); }
+    .scroll-progress { position: absolute; inset: auto 0 -2px 0; height: 2px; background: var(--color-power); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+
+    /* Section eyebrow: index number and name above each heading */
+    .eyebrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.4rem; font-family: var(--font-mono); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+    .eyebrow span { color: var(--color-power); }
+    .eyebrow::after { content: ""; height: 1px; width: 3.5rem; background: var(--color-line-strong); }
+
+    /* The scroll-revealed statement under "One person, the whole stack." */
+    .statement { margin-top: 2.25rem; max-width: 50rem; }
+    .statement-text { font-family: var(--font-display); font-size: clamp(1.6rem, 3.4vw, 2.6rem) !important; line-height: 1.15 !important; font-weight: 500 !important; color: var(--color-ink); letter-spacing: -0.01em; }
+
+    .project-thumb { transition: transform .8s var(--ease-out-expo); }
+    .project-card { transition: transform .4s var(--ease-out-expo), box-shadow .4s var(--ease-out-expo); }
+    .project-card:hover .project-thumb { transform: scale(1.035); }
 
     /* The stack: six layers, each a link to the proof */
     .stack-link {
@@ -583,11 +613,13 @@ const disciplines: Discipline[] = [
   </style>
 
   <script>
+    import { initSmoothScroll } from "../scripts/smooth-scroll";
     import { initMotion } from "../scripts/motion";
     import { initCopy } from "../scripts/copy";
     import { initMenus } from "../scripts/menu";
     import { initScheduler } from "../scripts/schedule";
 
+    initSmoothScroll();
     initMotion();
     initCopy();
     initMenus();

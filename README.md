@@ -4,7 +4,9 @@ Portfolio site for Roberto Santos — an IT professional working across the stac
 
 **Live:** https://kronjuvel1.github.io
 
-Built with Astro, Tailwind CSS v4 and GSAP; deployed to GitHub Pages by GitHub Actions on every push to `main`.
+Built with Astro, Tailwind CSS v4, GSAP, Lenis and React Bits; deployed to GitHub Pages by GitHub Actions on every push to `main`.
+
+All motion is skipped for visitors who ask for reduced motion: Lenis stays off and every element renders in its final state.
 
 ## Run locally
 
@@ -50,7 +52,9 @@ In the featured section a project shows its `video` if it has one, otherwise its
 
 - `src/content/projects/`: one Markdown file per project
 - `src/pages/index.astro`: the rest of the page content (the hero stack layers, the four disciplines, career stages, skills, community) as plain data at the top of the file
-- `src/scripts/motion.ts`: hero entrance and the scroll-driven career pipeline
+- `src/scripts/smooth-scroll.ts`: Lenis smooth scrolling, synced with GSAP ScrollTrigger; in-page links, the tucking header and the scroll progress bar
+- `src/scripts/motion.ts`: GSAP motion: hero entrance and parallax, heading line reveals (`data-split`), fade-ups (`data-fade`), staggered cards (`data-rise`), featured media reveal (`data-media`) and the scroll-driven career pipeline
+- `src/components/react-bits/`: React Bits components (SplitText, DotGrid, ScrollVelocity, ScrollReveal, SpotlightCard), rendered as React islands; `src/components/islands/` holds small wrappers that tint them from the active palette
 - `src/components/CommandPalette.astro`: the Ctrl/⌘ K jump menu
 - `src/lib/themes.ts`: the color palettes in the header's Palette menu. The first one (System) is the default: clean black and white that follows the visitor's light or dark setting
 - `src/lib/availability.ts`: when people can book a call, meeting types, and an optional Cal.com/Calendly link
