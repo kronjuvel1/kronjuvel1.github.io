@@ -53,10 +53,10 @@ In the featured section a project shows its `video` if it has one, otherwise its
 - `src/pages/index.astro`: the rest of the page content (the hero stack layers, the four disciplines, career stages, skills, community) as plain data at the top of the file. The page runs Hero → Work → What I do → Path → Contact. Each skill area belongs to one discipline (its `areas` list) and is shown on that discipline's card; the build fails if an area is left out
 - Long content is folded with `<details>`: other projects' write-ups and stacks, the featured project's design decisions after the first three, and the call scheduler (it opens itself from any "Book a call" link)
 - `src/scripts/smooth-scroll.ts`: Lenis smooth scrolling, synced with GSAP ScrollTrigger; in-page links, the tucking header and the scroll progress bar
-- `src/scripts/motion.ts`: GSAP motion, kept deliberately light: hero entrance, heading line reveals (`data-split`), fade-ups (`data-fade`), staggered cards (`data-rise`), featured media reveal (`data-media`) and the scroll-driven career pipeline
+- `src/scripts/motion.ts`: GSAP motion, one kind only: a short fade-up for the hero on load and for every `data-fade` block as it scrolls in (the name in the hero is animated by React Bits SplitText)
 - `src/components/react-bits/`: the React Bits SplitText component that animates the hero name, rendered as a React island
 - `src/components/CommandPalette.astro`: the Ctrl/⌘ K jump menu
-- `src/lib/themes.ts`: the color palettes in the header's Palette menu. The first one (System) is the default: clean black and white that follows the visitor's light or dark setting
+- `src/components/ThemeToggle.astro`: the light/dark switch. The page follows the device setting until a visitor picks one; the colors for both themes are in `src/styles/global.css`
 - `src/lib/availability.ts`: when people can book a call, meeting types, and an optional Cal.com/Calendly link
 - `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
 - `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app (a bare `mailto:` does nothing on computers with no mail app set up)

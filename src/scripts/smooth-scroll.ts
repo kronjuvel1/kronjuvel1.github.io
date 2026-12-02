@@ -23,7 +23,7 @@ export function scrollToTarget(target: string | HTMLElement, immediate = false):
 
 /**
  * Lenis drives the scroll, GSAP's ticker drives Lenis, and every Lenis frame updates
- * ScrollTrigger, so scrubbed animations (ours and the React Bits ones) stay in lockstep.
+ * ScrollTrigger, so scroll-triggered fades fire at the right moment.
  */
 export function initSmoothScroll(): Lenis | null {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,12 +57,9 @@ export function initSmoothScroll(): Lenis | null {
 
   // Header: tucks away while scrolling down, comes back on the way up.
   const header = document.querySelector<HTMLElement>("[data-header]");
-  const bar = document.querySelector<HTMLElement>("[data-progress]");
   let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     if (header && y !== lastY) {
       const down = y > lastY && y > 160;
       const menuOpen = header.querySelector("[data-menu] .menu:not([hidden])");

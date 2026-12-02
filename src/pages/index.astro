@@ -1,10 +1,9 @@
 ---
 import "../styles/global.css";
 import CommandPalette from "../components/CommandPalette.astro";
-import ThemePicker from "../components/ThemePicker.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
 import EmailMenu from "../components/EmailMenu.astro";
 import Scheduler from "../components/Scheduler.astro";
-import { PALETTES, DEFAULT_PALETTE, paletteCss } from "../lib/themes";
 import SentimoDiagram from "../components/SentimoDiagram.astro";
 // React Bits component (copied in from reactbits.dev, see src/components/react-bits/README.md)
 import SplitText from "../components/react-bits/SplitText";
@@ -20,119 +19,66 @@ const LINKEDIN = "https://linkedin.com/in/roberto-santos1/";
 const EMAIL = "robertsantos.dom@gmail.com";
 const RESUME = "/Roberto-Santos-Resume.pdf";
 
-// The strip along the bottom of the hero: what a recruiter checks first (matches the résumé).
-const facts: [label: string, value: string, note: string][] = [
-  ["Current role", "Systems Engineer", "Strategic Synergy · since Jun 2025"],
-  ["Platforms", "IBM i · AIX · RHEL", "IBM Power Systems, core banking"],
-  ["Education", "BTVTEd · TUP Manila", "Computer Programming · Dean's List, GWA 1.71"],
-  ["Open to", "Remote or Metro Manila", "Infrastructure, cloud and web roles"],
-];
-
-// Keywords a recruiter searches for, in résumé order.
-const keywords = ["IBM Power Systems", "IBM i (AS/400)", "AIX", "RHEL", "Kubernetes", "Terraform", "AWS", "Ansible", "Prometheus", "Python", "Node.js", "Shopify"];
-
-type Stage = { status: "passed" | "running" | "next"; pill: string; when: string; title: string; org: string; points: string[] };
-const stages: Stage[] = [
+// Same entries, order and wording as the résumé.
+type Job = { when: string; title: string; org: string; place: string; points: string[] };
+const jobs: Job[] = [
   {
-    status: "passed", pill: "Passed", when: "Sep 2021 – Aug 2025",
-    title: "BS Technical-Vocational Teacher Education",
-    org: "Technological University of the Philippines, Manila. Major in Computer Programming",
-    points: ["Consistent Dean's List, GWA 1.71", "Built Webby, an AI tutor for web development"],
+    when: "Jun 2025 – present", title: "Systems Engineer", org: "Strategic Synergy, Inc.", place: "Makati City",
+    points: [
+      "Support the country's largest core banking initiative across pre-sales, infrastructure implementation, deployment, production cutovers and post-sales support.",
+      "Deploy, upgrade and configure IBM Power Systems running IBM i (AS/400), AIX and RHEL.",
+      "Execute production cutovers and provide L1/L2 support, resolving infrastructure, storage, networking and security issues with clients, cross-functional teams and IBM Support.",
+    ],
   },
   {
-    status: "passed", pill: "Passed", when: "Jul 2024 – Sep 2024",
-    title: "Odoo Developer Intern",
-    org: "Elyon Solutions International Inc., Makati",
-    points: ["Imported and cleansed client master data for ERP go-live", "Customized ERP forms and reports, automated with Python", "Contributed to solution blueprints"],
+    when: "Jan – May 2025", title: "Student Teacher (internship)", org: "Manuel A. Roxas High School", place: "Manila",
+    points: ["Taught Networking, Windows Server and Microsoft Office to Grade 12 students."],
   },
   {
-    status: "running", pill: "Running in production", when: "Jun 2025 – present",
-    title: "Systems Engineer",
-    org: "Strategic Synergy, Inc., Makati",
-    points: ["Supporting the country's largest core banking initiative, from pre-sales to post-sales", "Deployments, upgrades and production cutovers on IBM i, AIX and RHEL", "L1/L2 support and escalations with IBM Support", "Deployed Lookout, my IBM i monitoring tool, on an office RHEL 9 VM to watch a live IBM i 7.4 partition"],
-  },
-  {
-    status: "next", pill: "Next stage", when: "2026 onward",
-    title: "IT across the whole stack",
-    org: "Where I'm headed",
-    points: ["Infrastructure, cloud and platform operations", "Automation, CI/CD and observability", "Web, e-commerce and internal tools that people actually use"],
+    when: "Jul – Sep 2024", title: "Odoo Developer Intern", org: "Elyon Solutions International Inc.", place: "Makati City",
+    points: ["Imported and cleansed client master data, and customized ERP forms and reports in Python to client specifications."],
   },
 ];
 
-type Where = "prod" | "proj" | "learn" | "intern";
-const skills: [string, string, [Where, string][]][] = [
-  ["Platforms", "IBM Power Systems, IBM i (AS/400), AIX, Red Hat Enterprise Linux", [["prod", "Production"]]],
-  ["Operations", "Deployments, upgrades, production cutovers, storage, networking, security, L1/L2 support", [["prod", "Production"]]],
-  ["Containers", "Docker, Docker Compose, Kubernetes (k3s, kind, k3d), Kustomize", [["proj", "Project"]]],
-  ["Infrastructure as code", "Terraform (AWS), Ansible", [["proj", "Project"]]],
-  ["CI/CD and security", "GitHub Actions, Trivy, hadolint, kubeconform, Dependabot", [["proj", "Project"]]],
-  ["Observability", "Prometheus, Grafana, structured logging", [["proj", "Project"]]],
-  ["Development", "Python, JavaScript, TypeScript, Node.js, Next.js, SQL, Odoo ERP", [["proj", "Project"], ["intern", "Internship"]]],
-  ["Web and e-commerce", "Shopify themes (Liquid, Online Store 2.0 sections and blocks), metafields, Admin GraphQL API, HTML, CSS, Astro, Tailwind CSS", [["proj", "Project"]]],
-  ["Support and training", "L1/L2 support, IBM Support escalations, technical documentation, classroom teaching (Networking, Windows Server, Microsoft Office)", [["prod", "Production"], ["intern", "Teaching"]]],
-  ["Learning next", "Argo CD, External Secrets, cert-manager, EKS", [["learn", "In progress"]]],
-];
-const whereClass: Record<Where, string> = {
-  prod: "text-ok bg-ok/10 ring-ok/25",
-  intern: "text-ok bg-ok/10 ring-ok/25",
-  proj: "text-power bg-power/10 ring-power/25",
-  learn: "text-run bg-run/10 ring-run/25",
-};
-
-const roles = [
-  ["Chief Administrative Officer", "Google Developer Groups on Campus, TUP Manila"],
-  ["Co-Head of Creatives", "DEVCON Manila"],
-  ["Lead Technical Officer", "College of Industrial Education, TUP Manila"],
+const leadership = [
+  "Chief Administrative Officer, Google Developer Groups on Campus, TUP Manila",
+  "Lead Technical Officer, College of Industrial Education, TUP Manila",
+  "Co-Head of Creatives, DEVCON Manila",
 ];
 
-// What I can take on, with proof for each.
-type Discipline = { title: string; body: string; proof: string; tone: "power" | "run" | "ok" | "ink"; areas: string[] };
-const disciplines: Discipline[] = [
-  { title: "Systems and infrastructure", areas: ["Platforms", "Operations"], tone: "ok",
-    body: "Deployments, upgrades and production cutovers on IBM i, AIX and Red Hat Enterprise Linux for a core banking program.",
-    proof: "In production at Strategic Synergy" },
-  { title: "Cloud, DevOps and SRE", areas: ["Containers", "Infrastructure as code", "CI/CD and security", "Observability", "Learning next"], tone: "power",
-    body: "Containers, Kubernetes, infrastructure as code, GitOps and monitoring with SLOs, built end to end in my own projects.",
-    proof: "Lookout (running at work) and Sentimo" },
-  { title: "Software, web and e-commerce", areas: ["Development", "Web and e-commerce"], tone: "run",
-    body: "APIs, dashboards, ERP customization and a custom Shopify store, from data model to the page a customer sees.",
-    proof: "Sawsaw Co., Webby and Odoo internship" },
-  { title: "Support and teaching", areas: ["Support and training"], tone: "ink",
-    body: "L1/L2 support and IBM escalations at work, and before that, teaching networking and Windows Server to Grade 12 students.",
-    proof: "Systems engineer and student teacher" },
+// Plain grouped text, like the résumé. Grouped by where each tool was used, so nobody has to guess.
+const skills: [group: string, rows: [area: string, tools: string][]][] = [
+  ["Used in production", [
+    ["Platforms", "IBM Power Systems, IBM i (AS/400), AIX, Red Hat Enterprise Linux"],
+    ["Operations", "Deployments, upgrades, production cutovers, storage, networking, security, L1/L2 support with IBM Support"],
+  ]],
+  ["Used in my projects", [
+    ["DevOps and cloud", "Docker, Kubernetes (k3s, kind), Helm, Kustomize, Argo CD, Terraform, AWS, Ansible, GitHub Actions, Trivy"],
+    ["Observability", "Prometheus, Alertmanager, Grafana"],
+    ["Development", "Python, FastAPI, JavaScript, TypeScript, Node.js, Next.js, SQL, PostgreSQL, Odoo ERP"],
+    ["Web and e-commerce", "Shopify (Liquid, Admin GraphQL API, metafields), HTML, CSS, Astro"],
+  ]],
 ];
 
-// Each discipline card lists the tools from its skill areas, tagged with where they were used.
-const skillsFor = (d: Discipline) => d.areas.map((a) => {
-  const row = skills.find(([area]) => area === a);
-  if (!row) throw new Error(`Unknown skill area "${a}"`);
-  return row;
-});
-if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw new Error("Every skill area must belong to a discipline");
-
+const builtWith = (stack: string[]) => stack.join(", ");
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Roberto Santos · IT Professional: Systems, Cloud and Web</title>
-  <meta name="description" content="Roberto Santos: IT professional in Metro Manila. Production systems on IBM i, AIX and RHEL, cloud and DevOps with Kubernetes and Terraform, and web and e-commerce development." />
-  <meta name="theme-color" content={PALETTES[0].colors.rack} media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content={PALETTES[0].lightColors?.rack ?? PALETTES[0].colors.rack} media="(prefers-color-scheme: light)" />
+  <title>Roberto Santos · Systems Engineer</title>
+  <meta name="description" content="Roberto Santos: systems engineer in Metro Manila on IBM i, AIX and RHEL for a core banking program, with cloud, DevOps and web projects of my own." />
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta property="og:title" content="Roberto Santos: systems engineer in Manila" />
   <meta property="og:description" content="Systems engineer on IBM i, AIX and RHEL for a core banking program, with cloud, DevOps and web projects of my own." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://kronjuvel1.github.io/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <style is:inline set:html={paletteCss()}></style>
-  <script is:inline define:vars={{ paletteIds: PALETTES.map((p) => p.id), defaultPalette: DEFAULT_PALETTE }}>
-    // Apply the saved palette before first paint so the page never flashes the default.
-    let palette = defaultPalette;
-    try { const saved = localStorage.getItem("palette"); if (paletteIds.includes(saved)) palette = saved; } catch {}
-    document.documentElement.dataset.theme = palette;
-  </script>
   <script is:inline>
+    // Apply a saved light/dark choice before first paint. With no choice, CSS follows the device.
+    try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
     document.documentElement.classList.add("js");
     // If the motion script never runs, show everything anyway.
     setTimeout(() => { if (!document.documentElement.dataset.motion) document.documentElement.classList.remove("js"); }, 2500);
@@ -141,272 +87,155 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
 <body>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn">Skip to content</a>
 
-  <header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b-2 border-line/70 bg-rack/80 backdrop-blur-md">
-    <div data-progress class="scroll-progress" aria-hidden="true"></div>
+  <header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b border-line bg-rack/85 backdrop-blur-md">
     <div class="wrap flex h-16 items-center justify-between gap-4">
-      <a href="#top" class="whitespace-nowrap font-display text-[1.02rem] font-semibold text-ink no-underline sm:text-[1.15rem]">Roberto Santos</a>
-      <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-4">
-        <div class="hidden items-center gap-6 text-[0.94rem] lg:flex">
-          <a href="#work" class="nav-link">Work</a>
-          <a href="#range" class="nav-link">What I do</a>
-          <a href="#path" class="nav-link">Path</a>
+      <a href="#top" class="whitespace-nowrap font-semibold text-ink no-underline">Roberto Santos</a>
+      <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-3">
+        <div class="mr-3 hidden items-center gap-6 text-[0.94rem] lg:flex">
+          <a href="#experience" class="nav-link">Experience</a>
+          <a href="#projects" class="nav-link">Projects</a>
+          <a href="#skills" class="nav-link">Skills</a>
           <a href="#contact" class="nav-link">Contact</a>
         </div>
         <a href={RESUME} download="Roberto-Santos-Resume.pdf" class="btn btn-primary btn-sm">Résumé</a>
-        <ThemePicker />
-        <button type="button" data-palette-open class="flex items-center gap-2 rounded-md border-2 border-line-strong bg-panel px-2.5 py-1.5 text-[0.85rem] text-muted transition-colors hover:border-power hover:text-ink">
-          <span class="max-sm:sr-only">Jump to</span>
-          <svg viewBox="0 0 16 16" class="h-4 w-4 sm:hidden" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <kbd class="rounded bg-sunken px-1.5 py-0.5 font-mono text-[0.75rem] ring-1 ring-line max-sm:hidden" data-kbd>Ctrl K</kbd>
+        <ThemeToggle />
+        <button type="button" data-palette-open aria-label="Jump to a section" class="icon-btn">
+          <svg viewBox="0 0 16 16" class="h-4 w-4 sm:hidden" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <kbd class="font-mono text-[0.75rem] max-sm:hidden" data-kbd>Ctrl K</kbd>
         </button>
       </nav>
     </div>
   </header>
 
-  <main id="main">
-    <!-- Hero: one column, in the order a recruiter scans: who, what role, where, résumé, contact -->
-    <section id="top" class="hero relative isolate flex flex-col pt-16 lg:min-h-[100svh]" data-hero>
-      <div class="wrap flex flex-1 flex-col justify-center py-14 sm:py-16">
-        <p class="hero-in inline-flex w-fit items-center gap-2.5 rounded-full bg-ok/10 px-3 py-1.5 text-[0.9rem] text-ok ring-1 ring-ok/25">
-          <span class="pulse h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
-          Open to IT roles · remote or Metro Manila
-        </p>
+  <main id="main" class="pt-16">
+    <!-- Hero: who, what, where, then the résumé. Only the name is set large on the whole page. -->
+    <section id="top" class="wrap pb-16 pt-14 sm:pb-20 sm:pt-20" data-hero>
+      <p class="hero-in flex items-center gap-2.5 text-[0.95rem] text-muted">
+        <span class="h-2 w-2 rounded-full bg-ok" aria-hidden="true"></span>
+        Open to IT roles, remote or in Metro Manila
+      </p>
 
-        <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
-          <span class="portrait portrait-head hero-in" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
-          <h1 class="font-display font-bold leading-[0.9] tracking-[-0.03em]">
-            <span class="block text-[clamp(3rem,7.6vw,5.8rem)]">
-              <SplitText client:load text="Roberto Santos" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={35} duration={1.1} hoverEffect="none" className="hero-name" />
-            </span>
-            <span class="hero-in mt-3 block text-[clamp(1.3rem,2.4vw,1.75rem)] font-semibold leading-snug tracking-normal">
-              Systems Engineer <span class="font-medium text-muted">· IBM i, AIX and RHEL · core banking</span>
-            </span>
-          </h1>
-        </div>
-
-        <p class="hero-in mt-8 max-w-[62ch] text-[1.12rem] leading-relaxed text-ink/90">
-          I support the Philippines' largest core banking initiative on IBM Power Systems at Strategic Synergy, from implementation to production cutovers and L1/L2 support. In my own projects I build the rest of the stack: Kubernetes, Terraform, monitoring, Python and Node.js services, and Shopify stores.
-        </p>
-
-        <ul class="hero-in mt-6 flex max-w-[62rem] flex-wrap gap-1.5" aria-label="Key skills">
-          {keywords.map((k) => <li class="chip">{k}</li>)}
-        </ul>
-
-        <div class="hero-in mt-9 flex flex-wrap items-center gap-3">
-          <a class="btn btn-primary" href={RESUME} download="Roberto-Santos-Resume.pdf">
-            <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Download résumé <span class="font-normal opacity-75">PDF</span>
-          </a>
-          <a class="btn" href="#contact">Email me</a>
-          <a class="btn" href="#meet">Book a call</a>
-          <span class="ml-1 flex items-center gap-4 text-[0.95rem] font-semibold">
-            <a class="ext-link" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span></a>
-            <a class="ext-link" href={GITHUB} target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span></a>
-            <a class="ext-link" href="#work">Projects<span aria-hidden="true"> ↓</span></a>
+      <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+        <span class="portrait hero-in" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
+        <h1>
+          <span class="block font-display text-[clamp(3rem,7.6vw,5.6rem)] font-bold leading-[0.9] tracking-[-0.03em]">
+            <SplitText client:load text="Roberto Santos" tag="span" textAlign="left" splitType="chars" mask effect="rise" trigger="load" delay={35} duration={1.1} hoverEffect="none" className="hero-name" />
           </span>
-        </div>
+          <span class="hero-in mt-3 block text-[1.2rem] font-medium leading-snug sm:text-[1.35rem]">
+            Systems Engineer at Strategic Synergy <span class="text-muted">· Makati City</span>
+          </span>
+        </h1>
       </div>
 
-      <div class="border-t border-line/70">
-        <dl class="wrap grid grid-cols-2 lg:grid-cols-4">
-          {facts.map(([k, v, note], i) => (
-            <div class:list={[
-              "py-5 pr-4",
-              i % 2 === 1 && "border-l border-line/70 pl-4",
-              i >= 2 && "border-t border-line/70 lg:border-t-0",
-              i >= 1 && "lg:border-l lg:border-line/70 lg:pl-6",
-            ]}>
-              <dt class="text-[0.82rem] text-muted">{k}</dt>
-              <dd class="mt-1 font-semibold">{v}</dd>
-              <dd class="text-[0.85rem] text-muted">{note}</dd>
-            </div>
-          ))}
-        </dl>
+      <p class="hero-in mt-8 max-w-[62ch] text-[1.1rem] leading-relaxed">
+        I support the Philippines' largest core banking initiative on IBM Power Systems (IBM i, AIX and RHEL), from implementation to production cutovers and L1/L2 support. In my own projects I build the rest of the stack: Kubernetes, Terraform, monitoring, Python and Node.js services, and Shopify stores.
+      </p>
+
+      <div class="hero-in mt-9 flex flex-wrap items-center gap-x-3 gap-y-4">
+        <a class="btn btn-primary" href={RESUME} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-normal opacity-70">PDF</span></a>
+        <a class="btn" href="#contact">Contact me</a>
+        <span class="ml-2 flex gap-5 text-[0.95rem]">
+          <a class="link" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+          <a class="link" href={GITHUB} target="_blank" rel="noopener">GitHub</a>
+        </span>
       </div>
     </section>
 
-    <!-- Work: the newest project marked main: true in src/content/projects, then the rest as compact cards -->
-    <section id="work" class="section bg-sunken">
-      <div class="wrap">
-        <h2 class="h2" data-split>{main.data.title}</h2>
-        <p class="lede" data-fade>{main.data.tagline}</p>
+    <!-- Experience, education and leadership, in résumé order -->
+    <section id="experience" class="wrap">
+      <div class="section">
+        <h2 class="h2">Experience</h2>
+        <div>
+          <ol class="grid gap-10">
+            {jobs.map((j) => (
+              <li data-fade>
+                <h3 class="h3">{j.title} <span class="font-normal text-muted">· {j.org}</span></h3>
+                <p class="meta mt-0.5">{j.when} · {j.place}</p>
+                <ul class="bullets mt-3">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
 
-        {main.data.video && (
-          <figure class="mt-12">
-            <div data-media class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
-              <video class="block aspect-video w-full" controls playsinline preload="metadata" poster={main.data.poster} aria-label={`${main.data.title} demo video`}>
-                <source src={main.data.video} type="video/mp4" />
-              </video>
+          <div class="mt-12 grid gap-10 border-t border-line pt-10 sm:grid-cols-2" data-fade>
+            <div>
+              <h3 class="h3">Education</h3>
+              <p class="mt-2">BTVTEd, Major in Computer Programming</p>
+              <p class="meta">Technological University of the Philippines, Manila · 2021 – 2025</p>
+              <p class="meta">Dean's List, GWA 1.71. Thesis: Webby, an AI tutor for web development</p>
             </div>
-          </figure>
-        )}
-
-        {!main.data.video && main.data.image && (
-          <figure class="mt-12">
-            <div data-media class="overflow-hidden rounded-lg border border-line-strong bg-rack shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)]">
-              <img class="block w-full" src={main.data.image} alt={main.data.imageAlt ?? `${main.data.title} dashboard`} loading="lazy" width="1360" height="850" />
+            <div>
+              <h3 class="h3">Leadership</h3>
+              <ul class="mt-2 grid gap-1.5">{leadership.map((l) => <li>{l}</li>)}</ul>
             </div>
-          </figure>
-        )}
-
-        <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            {main.data.headline && <h3 class="font-display text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-[1.08]">{main.data.headline}</h3>}
-            <div class="prose-body mt-4 max-w-[60ch] text-muted"><MainBody /></div>
-            <div class="mt-7 flex flex-wrap gap-3">
-              {main.data.showcase && <a class="btn btn-primary" href={main.data.showcase} target="_blank" rel="noopener">See how it works</a>}
-              {main.data.repo && <a class:list={["btn", !main.data.showcase && "btn-primary"]} href={main.data.repo} target="_blank" rel="noopener">View the code on GitHub</a>}
-              {main.data.live && <a class="btn" href={main.data.live} target="_blank" rel="noopener">Open the live site</a>}
-            </div>
-          </div>
-          <div>
-            {main.data.stack.length > 0 && (
-              <ul class="flex flex-wrap content-start gap-2" aria-label="Technologies">
-                {main.data.stack.map((t) => <li class="chip">{t}</li>)}
-              </ul>
-            )}
           </div>
         </div>
+      </div>
+    </section>
 
-        {main.data.decisions.length > 0 && (
-          <div class="mt-14">
-            <div class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {main.data.decisions.slice(0, 3).map((d) => (
-                <div class="border-t border-line-strong pt-4" data-rise>
-                  <h4 class="font-semibold">{d.title}</h4>
-                  <p class="mt-1.5 text-[0.96rem] text-muted">{d.body}</p>
-                </div>
-              ))}
-            </div>
+    <!-- Projects: the newest project marked main: true in src/content/projects, then the rest -->
+    <section id="projects" class="wrap">
+      <div class="section">
+        <h2 class="h2">Projects</h2>
+        <div>
+          <article data-fade>
+            {(main.data.video || main.data.image) && (
+              <figure class="frame mb-8">
+                {main.data.video
+                  ? <video class="block aspect-video w-full" controls playsinline preload="metadata" poster={main.data.poster} aria-label={`${main.data.title} demo video`}><source src={main.data.video} type="video/mp4" /></video>
+                  : <img class="block w-full" src={main.data.image} alt={main.data.imageAlt ?? `${main.data.title} dashboard`} loading="lazy" width="1360" height="850" />}
+              </figure>
+            )}
+            <h3 class="h3">{main.data.title}</h3>
+            <p class="mt-2 max-w-[62ch]">{main.data.tagline}</p>
+            <div class="prose-body mt-3 max-w-[62ch] text-muted"><MainBody /></div>
+
+            {main.data.decisions.length > 0 && (
+              <dl class="mt-6 grid max-w-[62ch] gap-4">
+                {main.data.decisions.slice(0, 3).map((d) => (
+                  <div><dt class="font-medium">{d.title}</dt><dd class="text-muted">{d.body}</dd></div>
+                ))}
+              </dl>
+            )}
             {main.data.decisions.length > 3 && (
-              <details class="more mt-6">
+              <details class="more mt-4 max-w-[62ch]">
                 <summary>{main.data.decisions.length - 3} more design decisions</summary>
-                <div class="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                <dl class="mt-4 grid gap-4">
                   {main.data.decisions.slice(3).map((d) => (
-                    <div class="border-t border-line-strong pt-4">
-                      <h4 class="font-semibold">{d.title}</h4>
-                      <p class="mt-1.5 text-[0.96rem] text-muted">{d.body}</p>
-                    </div>
+                    <div><dt class="font-medium">{d.title}</dt><dd class="text-muted">{d.body}</dd></div>
                   ))}
-                </div>
+                </dl>
               </details>
             )}
-          </div>
-        )}
 
-        {main.data.diagram === "sentimo" && <SentimoDiagram />}
+            {main.data.stack.length > 0 && <p class="meta mt-6 max-w-[62ch]">Built with {builtWith(main.data.stack)}</p>}
+            <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+              {main.data.showcase && <a class="link" href={main.data.showcase} target="_blank" rel="noopener">See how it works</a>}
+              {main.data.repo && <a class="link" href={main.data.repo} target="_blank" rel="noopener">Code on GitHub</a>}
+              {main.data.live && <a class="link" href={main.data.live} target="_blank" rel="noopener">Live site</a>}
+            </p>
+            {main.data.diagram === "sentimo" && <SentimoDiagram />}
+          </article>
 
-        {otherBodies.length > 0 && (
-          <div class="mt-20">
-            <h3 class="font-display text-[clamp(1.8rem,3.6vw,2.6rem)] font-bold leading-none" data-split>Other projects</h3>
-            <div class="mt-8 grid items-start gap-5 sm:grid-cols-2">
-              {otherBodies.map(({ p, Body }) => (
-                <article class="project-card group flex flex-col overflow-hidden rounded-lg border-2 bg-rack" data-rise>
-                  {(p.data.image || p.data.poster) && (
-                    <img class="project-thumb block aspect-[2/1] w-full border-b-2 object-cover object-top" style="border-color: var(--frame)" src={p.data.image ?? p.data.poster} alt={p.data.imageAlt ?? `${p.data.title} preview`} loading="lazy" width="1440" height="720" />
-                  )}
-                  <div class="flex flex-1 flex-col p-6">
-                    <h4 class="font-display text-[1.45rem] font-semibold leading-tight">{p.data.title}</h4>
-                    <p class="mt-2 line-clamp-3 text-[0.96rem] text-muted">{p.data.tagline}</p>
-                    <details class="more mt-3">
-                      <summary>More about {p.data.title.split(":")[0]}</summary>
-                      <div class="prose-body mt-3 text-[0.95rem] text-muted"><Body /></div>
-                      {p.data.stack.length > 0 && (
-                        <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
-                          {p.data.stack.map((t) => <li class="chip">{t}</li>)}
-                        </ul>
-                      )}
-                    </details>
-                    {(p.data.showcase || p.data.repo || p.data.live) && (
-                      <div class="mt-auto flex flex-wrap gap-2.5 pt-5">
-                        {p.data.live && <a class="btn btn-sm btn-primary" href={p.data.live} target="_blank" rel="noopener">Live site</a>}
-                        {p.data.showcase && <a class="btn btn-sm" href={p.data.showcase} target="_blank" rel="noopener">How it works</a>}
-                        {p.data.repo && <a class="btn btn-sm" href={p.data.repo} target="_blank" rel="noopener">GitHub</a>}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </section>
-
-    <!-- What I do: four disciplines, each with the tools behind it (this is also the skills list) -->
-    <section id="range" class="section border-t border-line/60">
-      <div class="wrap">
-        <h2 class="h2" data-split>What I do</h2>
-        <p class="lede" data-fade>Four areas I work in. Under each one are the tools I use and where I've used them.</p>
-        <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[0.88rem] text-muted" data-fade>
-          <span class="inline-flex items-center gap-2"><span class={`legend ring-1 ${whereClass.prod}`}>Production</span> systems a bank runs on today</span>
-          <span class="inline-flex items-center gap-2"><span class={`legend ring-1 ${whereClass.proj}`}>Project</span> built end to end in my own work</span>
-          <span class="inline-flex items-center gap-2"><span class={`legend ring-1 ${whereClass.learn}`}>In progress</span> learning now</span>
-        </p>
-        <div id="skills" class="mt-10 grid gap-5 md:grid-cols-2">
-          {disciplines.map((d, i) => (
-            <div data-rise class="h-full">
-              <article class={`discipline h-full tone-${d.tone}`}>
-                  <p class="font-mono text-[0.82rem] text-muted">0{i + 1}</p>
-                  <h3 class="mt-3 font-display text-[clamp(1.6rem,2.8vw,2.1rem)] font-semibold leading-[1.05]">{d.title}</h3>
-                  <p class="mt-3 max-w-[46ch] text-muted">{d.body}</p>
-                  <p class="mt-4 inline-flex items-center gap-2 text-[0.9rem] font-medium"><span class="dot" aria-hidden="true"></span>{d.proof}</p>
-                  <dl class="mt-6 grid gap-3.5 border-t border-line pt-5 text-[0.93rem]">
-                    {skillsFor(d).map(([area, tools, where]) => (
-                      <div>
-                        <dt class="flex flex-wrap items-center gap-2 font-semibold">
-                          {area}
-                          {where.map(([k, label]) => <span class={`legend ring-1 ${whereClass[k]}`}>{label}</span>)}
-                        </dt>
-                        <dd class="mt-0.5 text-ink/80">{tools}</dd>
-                      </div>
-                    ))}
-                  </dl>
-              </article>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Career pipeline, with community roles underneath -->
-    <section id="path" class="section border-t border-line/60">
-      <div class="wrap">
-        <h2 class="h2" data-split>Path so far</h2>
-        <p class="lede" data-fade>I studied to teach computer programming, interned as an Odoo developer, and now work on production banking systems. Next I'm after a role that covers infrastructure, cloud and web.</p>
-
-        <ol class="pipeline relative mt-14 grid gap-0 lg:grid-cols-4 lg:gap-6" data-pipeline>
-          <div class="track" aria-hidden="true"><div class="track-fill"></div></div>
-          {stages.map((s, i) => (
-            <li class={`stage ${s.status} lit relative grid grid-cols-[28px_minmax(0,1fr)] gap-5 pb-10 lg:block lg:pb-0`} data-stage={i}>
-              <div class="node relative z-10 grid h-7 w-7 place-items-center rounded-full" aria-hidden="true">
-                {s.status === "passed" && <svg viewBox="0 0 16 16" class="h-3.5 w-3.5"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>}
-              </div>
-              <div class="lg:mt-8">
-                <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span class="pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8rem] font-medium ring-1">
-                    {s.status === "running" && <span class="pulse h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>}
-                    {s.pill}
-                  </span>
-                  <span class="font-mono text-[0.82rem] tabular-nums text-muted">{s.when}</span>
-                </p>
-                <h3 class="mt-4 font-display text-[1.55rem] font-semibold leading-[1.1]">{s.title}</h3>
-                <p class="mt-1.5 text-[0.95rem] text-muted">{s.org}</p>
-                <ul class="mt-4 grid gap-2 text-[0.96rem]">
-                  {s.points.map((p) => <li class="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-line-strong">{p}</li>)}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        <div id="community" class="mt-16 border-t border-line-strong pt-8 lg:mt-20">
-          <h3 class="font-display text-[1.35rem] font-semibold leading-tight">Leadership in Manila's tech community</h3>
-          <ul class="mt-4 grid gap-x-8 gap-y-3 md:grid-cols-3">
-            {roles.map(([h, p]) => (
-              <li data-rise>
-                <span class="block font-semibold">{h}</span>
-                <span class="block text-[0.95rem] text-muted">{p}</span>
+          <ul class="mt-14">
+            {otherBodies.map(({ p, Body }) => (
+              <li class="grid gap-5 border-t border-line py-8 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-8" data-fade>
+                <div class="min-w-0">
+                  <h3 class="h3">{p.data.title}</h3>
+                  <p class="mt-2">{p.data.tagline}</p>
+                  <details class="more mt-3">
+                    <summary>More about {p.data.title.split(":")[0]}</summary>
+                    <div class="prose-body mt-3 text-muted"><Body /></div>
+                    {p.data.stack.length > 0 && <p class="meta mt-3">Built with {builtWith(p.data.stack)}</p>}
+                  </details>
+                  <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                    {p.data.live && <a class="link" href={p.data.live} target="_blank" rel="noopener">Live site</a>}
+                    {p.data.showcase && <a class="link" href={p.data.showcase} target="_blank" rel="noopener">How it works</a>}
+                    {p.data.repo && <a class="link" href={p.data.repo} target="_blank" rel="noopener">GitHub</a>}
+                  </p>
+                </div>
+                {(p.data.image || p.data.poster) && (
+                  <img class="frame order-first aspect-[16/10] w-full object-cover object-top sm:order-none" src={p.data.image ?? p.data.poster} alt={p.data.imageAlt ?? `${p.data.title} preview`} loading="lazy" width="1440" height="900" />
+                )}
               </li>
             ))}
           </ul>
@@ -414,145 +243,121 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
       </div>
     </section>
 
-    <!-- Contact: email, LinkedIn, and the call scheduler in one place -->
-    <section id="contact" class="section relative overflow-x-clip border-t-2 border-line/70 bg-panel">
-      <div class="wrap">
-        <h2 class="font-display font-bold leading-[0.9] tracking-[-0.025em] text-[clamp(3rem,9vw,7.5rem)]" data-split>Get in touch</h2>
-        <p class="lede" data-fade>I'm looking for IT roles in infrastructure, cloud and DevOps, or web development, remote or in Metro Manila. I've worked on a core banking program since mid-2025, so change windows, audits and systems that can't go down are normal work for me.</p>
-        <div class="mt-10 grid gap-5 md:grid-cols-2">
-          <div class="contact-card rounded-lg p-6" data-rise>
-            <p class="text-[0.9rem] text-muted">Email</p>
-            <p class="mt-1 select-all break-all font-mono text-[1.05rem]" id="email">{EMAIL}</p>
-            <div class="mt-5 flex flex-wrap items-center gap-3">
-              <button class="btn btn-primary" type="button" data-copy-email>Copy email</button>
-              <EmailMenu email={EMAIL} subject="Hello from your portfolio" />
-              <span class="text-[0.9rem] font-medium text-ok" role="status" data-copy-status></span>
+    <!-- Skills: plain text, grouped by where each was used -->
+    <section id="skills" class="wrap">
+      <div class="section">
+        <h2 class="h2">Skills</h2>
+        <div class="grid gap-10">
+          {skills.map(([group, rows]) => (
+            <div data-fade>
+              <h3 class="h3">{group}</h3>
+              <dl class="mt-3 grid gap-3">
+                {rows.map(([area, tools]) => (
+                  <div class="grid gap-0.5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                    <dt class="text-muted">{area}</dt>
+                    <dd>{tools}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
-          </div>
-          <div class="contact-card rounded-lg p-6" data-rise>
-            <p class="text-[0.9rem] text-muted">LinkedIn</p>
-            <p class="mt-1 break-all font-mono text-[1.05rem]">linkedin.com/in/roberto-santos1</p>
-            <div class="mt-5"><a class="btn" href={LINKEDIN} target="_blank" rel="noopener">Open LinkedIn</a></div>
-          </div>
+          ))}
         </div>
+      </div>
+    </section>
 
-        <details id="meet" class="booking mt-12" data-booking>
-          <summary class="booking-summary">
-            <span>
-              <span class="block font-display text-[clamp(1.6rem,3.2vw,2.3rem)] font-bold leading-none">Or book a call</span>
-              <span class="mt-2 block max-w-[60ch] text-[0.98rem] text-muted">Pick a time, then send the invite from your own calendar or email. Everything is prefilled, and nothing you type is stored on this site.</span>
-            </span>
-            <span class="btn btn-primary shrink-0" aria-hidden="true"><span class="booking-label">Pick a time</span></span>
-          </summary>
-          <Scheduler />
-        </details>
+    <!-- Contact: email, LinkedIn, GitHub, and the folded call scheduler -->
+    <section id="contact" class="wrap">
+      <div class="section">
+        <h2 class="h2">Contact</h2>
+        <div>
+          <p class="max-w-[60ch]" data-fade>I'm looking for IT roles in infrastructure, cloud and DevOps, or web development, remote or in Metro Manila. Email is the fastest way to reach me.</p>
+          <dl class="mt-8 border-b border-line" data-fade>
+            <div class="contact-row">
+              <dt class="text-muted">Email</dt>
+              <dd class="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span class="select-all break-all" id="email">{EMAIL}</span>
+                <span class="flex flex-wrap items-center gap-3">
+                  <button class="btn btn-sm" type="button" data-copy-email>Copy</button>
+                  <EmailMenu email={EMAIL} subject="Hello from your portfolio" small />
+                  <span class="text-[0.9rem] text-muted" role="status" data-copy-status></span>
+                </span>
+              </dd>
+            </div>
+            <div class="contact-row">
+              <dt class="text-muted">LinkedIn</dt>
+              <dd><a class="link" href={LINKEDIN} target="_blank" rel="noopener">linkedin.com/in/roberto-santos1</a></dd>
+            </div>
+            <div class="contact-row">
+              <dt class="text-muted">GitHub</dt>
+              <dd><a class="link" href={GITHUB} target="_blank" rel="noopener">github.com/kronjuvel1</a></dd>
+            </div>
+          </dl>
+
+          <details id="meet" class="booking mt-8" data-booking>
+            <summary class="booking-summary">
+              <span>
+                <span class="h3 block">Book a call</span>
+                <span class="meta mt-1 block max-w-[56ch]">Pick a time, then send the invite from your own calendar or email. Nothing you type is stored on this site.</span>
+              </span>
+              <span class="link shrink-0 text-[0.95rem]" aria-hidden="true"><span class="booking-label">Pick a time</span></span>
+            </summary>
+            <Scheduler />
+          </details>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-line/60">
-    <div class="wrap flex flex-wrap justify-between gap-3 py-7 text-[0.88rem] text-muted">
-      <span>© 2026 Roberto Maluya Santos</span>
-    </div>
+  <footer class="wrap">
+    <p class="border-t border-line py-7 text-[0.88rem] text-muted">© 2026 Roberto Maluya Santos</p>
   </footer>
 
   <CommandPalette github={GITHUB} linkedin={LINKEDIN} email={EMAIL} mainTitle={main.data.title} mainRepo={main.data.repo} mainShowcase={main.data.showcase} />
 
   <style is:global>
     .prose-body p + p { margin-top: 0.9em; }
-    .prose-body a { color: var(--color-power); }
-    .pulse { animation: pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .prose-body a { color: var(--color-ink); text-decoration: underline; }
 
-    .nav-link { color: var(--color-muted); text-decoration: none; font-weight: 500; }
-    .nav-link:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-power); text-decoration-thickness: 3px; }
+    .nav-link { color: var(--color-muted); text-decoration: none; }
+    .nav-link:hover { color: var(--color-ink); }
+    .icon-btn { display: inline-flex; align-items: center; justify-content: center; height: 2.1rem; min-width: 2.1rem; padding: 0 0.6rem; border: 1px solid var(--color-line-strong); border-radius: 6px; color: var(--color-muted); transition: border-color .2s, color .2s; }
+    .icon-btn:hover { border-color: var(--color-ink); color: var(--color-ink); }
 
-    /* Portrait: a duotone of the accent color. Hover or tap shows the real photo. */
-    .portrait { position: relative; display: inline-block; overflow: hidden; background: var(--color-power); border: 3px solid var(--frame); flex-shrink: 0; }
-    .portrait img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(1.04); mix-blend-mode: multiply; transition: filter .45s var(--ease-out-expo); }
-    .portrait:hover img { filter: none; mix-blend-mode: normal; }
-    .portrait-head { width: clamp(5.5rem, 11vw, 8.5rem); aspect-ratio: 1; border-radius: 18px; box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--color-ink); }
-    .portrait-head img { object-position: 50% 22%; }
-    .portrait-card { width: clamp(8.5rem, 20vw, 12rem); aspect-ratio: 1; border-radius: 14px; box-shadow: calc(8px * var(--pop)) calc(8px * var(--pop)) 0 0 var(--color-ink); }
-    .portrait-card img { object-position: 50% 20%; }
+    .portrait { display: block; flex-shrink: 0; width: clamp(5.5rem, 11vw, 8rem); aspect-ratio: 1; overflow: hidden; border-radius: 14px; border: 1px solid var(--color-line); background: var(--color-sunken); }
+    .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
+    /* The one image frame used on the page. */
+    .frame { display: block; overflow: hidden; border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-sunken); }
 
-    .contact-card { background: var(--color-rack); border: 2px solid var(--frame); box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--color-power); }
+    .bullets { display: grid; gap: 0.4rem; max-width: 64ch; }
+    .bullets > li { position: relative; padding-left: 1rem; }
+    .bullets > li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 0.4rem; height: 1px; background: var(--color-muted); }
 
-    /* System palette: a plain black-and-white photo (tinting with a black or white accent hides the face). */
-    :root[data-theme="system"] .portrait { background: var(--color-sunken); }
-    :root[data-theme="system"] .portrait img { mix-blend-mode: normal; filter: grayscale(1) contrast(1.05); }
-    :root[data-theme="system"] .portrait:hover img { filter: none; }
-
+    .contact-row { display: grid; gap: 0.25rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
+    @media (min-width: 640px) { .contact-row { grid-template-columns: 7rem minmax(0, 1fr); gap: 1.5rem; align-items: center; } }
 
     .hero-name { padding-block: 0.08em; margin-block: -0.08em; }
-    /* GSAP SplitText masks clip at the line box; give descenders (g, y, p) room to show. */
-    .split-line-mask, .split-char-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+    /* Masks clip at the line box; give descenders (g, y, p) room to show. */
+    .split-char-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-    /* Header: tucks away while scrolling down; a hairline shows how far down the page you are */
+    /* Header: tucks away while scrolling down, comes back on the way up. */
     .site-header { transition: transform .5s var(--ease-out-expo), background-color .3s; }
     .site-header.tucked { transform: translateY(-100%); }
-    .scroll-progress { position: absolute; inset: auto 0 -2px 0; height: 2px; background: var(--color-power); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 
-
-
-    .legend { display: inline-block; white-space: nowrap; border-radius: 4px; padding: 0.05rem 0.45rem; font-size: 0.74rem; font-weight: 500; }
-    .more summary { cursor: pointer; width: fit-content; font-size: 0.9rem; font-weight: 600; color: var(--color-ink); list-style: none; }
+    .more summary { cursor: pointer; width: fit-content; font-size: 0.92rem; color: var(--color-muted); list-style: none; }
     .more summary::-webkit-details-marker { display: none; }
-    .more summary::after { content: " +"; color: var(--color-power); }
+    .more summary::after { content: " +"; }
     .more[open] summary::after { content: " −"; }
-    .more summary:hover { text-decoration: underline; text-decoration-color: var(--color-power); text-decoration-thickness: 2px; }
+    .more summary:hover { color: var(--color-ink); }
 
-    .booking-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; cursor: pointer; list-style: none; padding: 1.5rem; border: 2px dashed var(--color-line-strong); border-radius: 10px; transition: border-color .2s; }
+    .booking-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
     .booking-summary::-webkit-details-marker { display: none; }
-    .booking-summary:hover { border-color: var(--color-power); }
-    .booking[open] .booking-summary { border-style: solid; }
     .booking[open] .booking-label::after { content: " ↑"; }
     .booking:not([open]) .booking-label::after { content: " ↓"; }
     .booking .scheduler { margin-top: 1.5rem; }
 
-    .project-thumb { transition: transform .8s var(--ease-out-expo); }
-    .project-card { transition: transform .4s var(--ease-out-expo), box-shadow .4s var(--ease-out-expo); }
-    .project-card:hover .project-thumb { transform: scale(1.035); }
-
-    .ext-link { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-line-strong); text-decoration-thickness: 2px; }
-    .ext-link:hover { text-decoration-color: var(--color-power); }
-
-    /* Disciplines */
-    .discipline {
-      position: relative; padding: 2rem; border-radius: 12px; background: var(--color-panel);
-      border: 2px solid var(--frame); overflow: hidden;
-      box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--tone);
-    }
-    .discipline::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--tone); }
-    .discipline .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--tone); }
-    .tone-power { --tone: var(--color-power); }
-    .tone-run { --tone: var(--color-run); }
-    .tone-ok { --tone: var(--color-ok); }
-    .tone-ink { --tone: var(--color-ink); }
-    .project-card { border-color: var(--frame); box-shadow: calc(6px * var(--pop)) calc(6px * var(--pop)) 0 0 var(--color-power); }
-
-    /* Hero entrance: the one orchestrated page-load moment */
-    .js .hero-in { opacity: 0; transform: translateY(18px); }
-
-    /* Pipeline */
-    .pipeline .track { position: absolute; left: 13px; top: 14px; bottom: 14px; width: 2px; background: var(--color-line); }
-    .pipeline .track-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(var(--p, 0.72));
-      background: linear-gradient(to bottom, var(--color-ok) 0 82%, var(--color-run) 82%); }
-    @media (min-width: 1024px) {
-      .pipeline .track { left: 14px; right: 14px; top: 13px; bottom: auto; width: auto; height: 2px; }
-      .pipeline .track-fill { transform-origin: left; transform: scaleX(var(--p, 0.72));
-        background: linear-gradient(to right, var(--color-ok) 0 82%, var(--color-run) 82%); }
-    }
-    .node { background: var(--color-rack); border: 2px solid var(--color-line-strong); color: var(--color-on-power); transition: background-color .4s, border-color .4s, box-shadow .4s; }
-    .stage .pill { color: var(--color-muted); background: transparent; --tw-ring-color: var(--color-line-strong); transition: color .4s, background-color .4s; }
-    .stage.lit.passed .node { background: var(--color-ok); border-color: var(--color-ok); color: var(--color-rack); }
-    .stage.lit.passed .pill { color: var(--color-ok); background: color-mix(in srgb, var(--color-ok) 12%, transparent); --tw-ring-color: color-mix(in srgb, var(--color-ok) 35%, transparent); }
-    .stage.lit.running .node { border-color: var(--color-run); box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-run) 18%, transparent); }
-    .stage.lit.running .node::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--color-run); }
-    .stage.lit.running .pill { color: var(--color-run); background: color-mix(in srgb, var(--color-run) 12%, transparent); --tw-ring-color: color-mix(in srgb, var(--color-run) 40%, transparent); }
-    .stage.next .node { border-style: dashed; border-color: var(--color-power); }
-    .stage.next .pill { color: var(--color-power); --tw-ring-color: color-mix(in srgb, var(--color-power) 40%, transparent); }
+    /* The page's one motion: a short fade-up. */
+    .js .hero-in { opacity: 0; transform: translateY(14px); }
   </style>
 
   <script>
@@ -575,7 +380,7 @@ if (skills.some(([a]) => !disciplines.some((d) => d.areas.includes(a)))) throw n
     window.addEventListener("site:scrollto", (e) => { if ((e as CustomEvent<string>).detail === "#meet") openBooking(); });
     if (location.hash === "#meet") openBooking();
     // Opening or closing it changes the page height, so re-measure scroll animations.
-    booking?.addEventListener("toggle", () => ScrollTrigger.refresh());
+    booking?.addEventListener("toggle", () => { lenis?.resize(); ScrollTrigger.refresh(); });
 
     lenis = initSmoothScroll();
     initMotion();

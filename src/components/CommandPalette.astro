@@ -4,14 +4,13 @@ interface Props { github: string; linkedin: string; email: string; mainTitle: st
 const { github, linkedin, email, mainTitle, mainRepo, mainShowcase } = Astro.props;
 
 const items = [
-  { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
-  { label: "What I do", hint: "Section", action: "goto", value: "#range" },
-  { label: "Skills", hint: "In What I do", action: "goto", value: "#skills" },
-  { label: "Career path", hint: "Section", action: "goto", value: "#path" },
-  { label: "Community", hint: "In Path", action: "goto", value: "#community" },
+  { label: "Experience", hint: "Section", action: "goto", value: "#experience" },
+  { label: "Projects", hint: "Section", action: "goto", value: "#projects" },
+  { label: mainTitle, hint: "Main project", action: "goto", value: "#projects" },
+  { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
   { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
-  { label: "Switch color palette", hint: "Next palette", action: "palette", value: "next" },
+  { label: "Switch light or dark theme", hint: "Theme", action: "theme", value: "toggle" },
   { label: "Copy email address", hint: email, action: "copy", value: email },
   { label: "Write an email in Gmail", hint: "New tab", action: "open", value: composeLinks({ to: email, subject: "Hello from your portfolio" }).gmail },
   { label: "Open GitHub profile", hint: "github.com/kronjuvel1", action: "open", value: github },
@@ -24,7 +23,7 @@ const items = [
 <dialog data-palette data-lenis-prevent aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
   <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]">
     <div class="flex items-center gap-3 border-b border-line px-4">
-      <span class="font-mono text-power" aria-hidden="true">$</span>
+      <span class="font-mono text-muted" aria-hidden="true">/</span>
       <input data-palette-input type="text" placeholder="Search sections and links" autocomplete="off" spellcheck="false"
         role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
         class="h-14 w-full bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted" />
@@ -33,7 +32,7 @@ const items = [
     <ul id="palette-list" role="listbox" data-palette-list class="max-h-[50vh] overflow-y-auto p-2">
       {items.map((it) => (
         <li role="option" aria-selected="false" data-action={it.action} data-value={it.value}
-          class="flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 aria-selected:bg-power/15">
+          class="flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 aria-selected:bg-sunken">
           <span>{it.label}</span>
           <span class="truncate text-[0.85rem] text-muted">{it.hint}</span>
         </li>
@@ -102,10 +101,9 @@ const items = [
     } else if (action === "open") {
       close();
       window.open(value, "_blank", "noopener");
-    } else if (action === "palette") {
-      window.dispatchEvent(new Event("palette:next"));
-      const name = document.querySelector<HTMLInputElement>("input[name=palette]:checked")?.closest("label")?.querySelector(".font-semibold")?.textContent;
-      status.textContent = name ? `Palette: ${name}. Press Enter again for the next one.` : "Palette changed";
+    } else if (action === "theme") {
+      window.dispatchEvent(new Event("theme:toggle"));
+      status.textContent = `Theme: ${document.documentElement.dataset.current}`;
     } else if (action === "copy") {
       status.textContent = (await copyText(value)) ? "Email copied" : `Copy failed. The address is ${value}`;
     }
