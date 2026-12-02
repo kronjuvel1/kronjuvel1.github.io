@@ -5,8 +5,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Room for the fixed header when jumping to a section.
-const HEADER_OFFSET = -72;
+// Lenis already honours the page's scroll-padding-top (room for the fixed header), so no extra offset here.
+const HEADER_OFFSET = 0;
 
 let lenis: Lenis | null = null;
 

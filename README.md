@@ -51,7 +51,8 @@ In the featured section a project shows its `video` if it has one, otherwise its
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the rest of the page content (the hero stack layers, the four disciplines, career stages, skills, community) as plain data at the top of the file
+- `src/pages/index.astro`: the rest of the page content (the hero stack layers, the four disciplines, career stages, skills, community) as plain data at the top of the file. The page runs Hero → Work → What I do → Path → Contact. Each skill area belongs to one discipline (its `areas` list) and is shown on that discipline's card; the build fails if an area is left out
+- Long content is folded with `<details>`: other projects' write-ups and stacks, the featured project's design decisions after the first three, and the call scheduler (it opens itself from any "Book a call" link)
 - `src/scripts/smooth-scroll.ts`: Lenis smooth scrolling, synced with GSAP ScrollTrigger; in-page links, the tucking header and the scroll progress bar
 - `src/scripts/motion.ts`: GSAP motion: hero entrance and parallax, heading line reveals (`data-split`), fade-ups (`data-fade`), staggered cards (`data-rise`), featured media reveal (`data-media`) and the scroll-driven career pipeline
 - `src/components/react-bits/`: React Bits components (SplitText, DotGrid, ScrollVelocity, ScrollReveal, SpotlightCard), rendered as React islands; `src/components/islands/` holds small wrappers that tint them from the active palette

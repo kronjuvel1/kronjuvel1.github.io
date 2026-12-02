@@ -59,7 +59,7 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1160px] px-5 sm:px-8; }
-  .section { @apply py-24 sm:py-32; }
+  .section { @apply py-20 sm:py-24; }
   .h2 {
     @apply font-display font-bold text-ink;
     font-size: clamp(2.6rem, 6vw, 4.8rem);

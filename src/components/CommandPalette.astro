@@ -4,13 +4,13 @@ interface Props { github: string; linkedin: string; email: string; mainTitle: st
 const { github, linkedin, email, mainTitle, mainRepo, mainShowcase } = Astro.props;
 
 const items = [
-  { label: "What I do", hint: "Section", action: "goto", value: "#range" },
-  { label: "Career path", hint: "Section", action: "goto", value: "#path" },
   { label: mainTitle, hint: "Main project", action: "goto", value: "#work" },
-  { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
-  { label: "Community", hint: "Section", action: "goto", value: "#community" },
-  { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
+  { label: "What I do", hint: "Section", action: "goto", value: "#range" },
+  { label: "Skills", hint: "In What I do", action: "goto", value: "#skills" },
+  { label: "Career path", hint: "Section", action: "goto", value: "#path" },
+  { label: "Community", hint: "In Path", action: "goto", value: "#community" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
+  { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
   { label: "Switch color palette", hint: "Next palette", action: "palette", value: "next" },
   { label: "Copy email address", hint: email, action: "copy", value: email },
   { label: "Write an email in Gmail", hint: "New tab", action: "open", value: composeLinks({ to: email, subject: "Hello from your portfolio" }).gmail },
