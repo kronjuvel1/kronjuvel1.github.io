@@ -5,7 +5,6 @@ main: true
 button: See the Sentimo project
 tagline: A small ledger API, shipped the way a bank would run it. The name is Filipino for centavo, since every amount is stored in centavos. The app is deliberately simple. The platform around it is the point.
 headline: From git push to a hardened Kubernetes node
-summary: A ledger API that never moves money twice, shipped from git push to a hardened Kubernetes node.
 repo: https://github.com/kronjuvel1/sentimo
 showcase: https://sentimo-ledger.vercel.app
 diagram: sentimo

@@ -27,8 +27,6 @@ date: 2027-03-01
 main: true                         # makes it a main project
 tagline: One sentence under the section heading.
 headline: Optional bold line above the description
-summary: One line for the hero's featured-project card  # optional
-status: In use at work             # optional badge on that card
 repo: https://github.com/kronjuvel1/my-new-platform
 live: https://example.com          # optional
 showcase: https://example.vercel.app  # optional interactive walkthrough ("See how it works")
@@ -45,7 +43,7 @@ decisions:                         # optional
 What it does, in a short paragraph.
 ```
 
-The newest project with `main: true` (by `date`) drives the featured-project card in the hero and the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the hero card.
+The newest project with `main: true` (by `date`) drives the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the featured section.
 
 In the featured section a project shows its `video` if it has one, otherwise its `image`. Under "More work" each project card shows its `image` (or video `poster`) at the top. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
 
@@ -62,5 +60,6 @@ In the featured section a project shows its `video` if it has one, otherwise its
 - `src/lib/availability.ts`: when people can book a call, meeting types, and an optional Cal.com/Calendly link
 - `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
 - `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app (a bare `mailto:` does nothing on computers with no mail app set up)
-- `public/media/roberto-santos.jpg`: the portrait in the hero and the booking section
+- `public/media/roberto-santos.jpg`: the portrait in the hero
+- `public/Roberto-Santos-Resume.pdf`: the résumé behind the hero and header download buttons; replace the file to update it
 - `.github/workflows/deploy.yml`: builds and publishes on every push to `main`

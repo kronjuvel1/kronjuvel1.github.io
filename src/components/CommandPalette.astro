@@ -18,6 +18,7 @@ const items = [
   ...(mainShowcase ? [{ label: `See how ${mainTitle} works`, hint: "Interactive walkthrough", action: "open", value: mainShowcase }] : []),
   ...(mainRepo ? [{ label: `Open ${mainTitle} repository`, hint: "GitHub", action: "open", value: mainRepo }] : []),
   { label: "Open LinkedIn", hint: "linkedin.com", action: "open", value: linkedin },
+  { label: "Download résumé", hint: "PDF", action: "open", value: "/Roberto-Santos-Resume.pdf" },
 ];
 ---
 <dialog data-palette data-lenis-prevent aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
