@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource-variable/figtree";
 @import "@fontsource-variable/ibm-plex-sans/standard-italic.css";
 @import "@fontsource/ibm-plex-sans-condensed/500.css";
 @import "@fontsource/ibm-plex-sans-condensed/600.css";
@@ -23,6 +24,7 @@
   --color-run: #f5a623;
   --color-ok: #45d483;
 
+  --font-hero: "Figtree Variable", "Figtree", system-ui, sans-serif;
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
   --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
