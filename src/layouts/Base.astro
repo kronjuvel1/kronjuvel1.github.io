@@ -26,6 +26,11 @@ const { main } = await getProjects();
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={new URL(path, SITE.url).href} />
+  <meta property="og:image" content={new URL("/og.png", SITE.url).href} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Roberto Santos, Systems Engineer: infrastructure and DevOps" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <script is:inline>
     // Apply a saved light/dark choice before first paint. With no choice, CSS follows the device.
@@ -53,13 +58,25 @@ const { main } = await getProjects();
         </div>
         <a href={SITE.resume} download="Roberto-Santos-Resume.pdf" class="btn btn-primary btn-sm">Résumé</a>
         <ThemeToggle />
-        <button type="button" data-palette-open aria-label="Jump to a section" class="icon-btn">
-          <svg viewBox="0 0 16 16" class="h-4 w-4 sm:hidden" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <kbd class="font-mono text-[0.75rem] max-sm:hidden" data-kbd>Ctrl K</kbd>
+        <button type="button" data-palette-open aria-label="Search the site" title="Search the site" class="icon-btn gap-2 max-lg:hidden">
+          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <kbd class="font-mono text-[0.75rem]" data-kbd>Ctrl K</kbd>
+        </button>
+        <button type="button" class="icon-btn lg:hidden" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
+          <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path class="nav-ico-open" d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="nav-ico-close" d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
       </nav>
       <span class="site-progress" data-progress aria-hidden="true"></span>
     </div>
+    <!-- Phones and tablets: the section links in a drop-down under the bar. -->
+    <nav id="mobile-nav" aria-label="Sections" class="mobile-nav lg:hidden" hidden data-mobile-nav>
+      <a href={to("#experience")} data-nav>Experience</a>
+      <a href={to("#projects")} data-nav>Projects</a>
+      <a href={to("#skills")} data-nav>Skills</a>
+      <a href={to("#education")} data-nav>Education</a>
+      <a href={to("#contact")} data-nav>Contact</a>
+      <button type="button" data-palette-open class="mobile-nav-search">Search the site</button>
+    </nav>
   </header>
 
   <main id="main" class="pt-16">
@@ -84,6 +101,20 @@ const { main } = await getProjects();
     import { initMotion } from "../scripts/motion";
     initSmoothScroll();
     initMotion();
+
+    // Phone menu: open and close the section list; close it after a link is chosen or on Escape.
+    const toggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+    const panel = document.querySelector<HTMLElement>("[data-mobile-nav]");
+    const setOpen = (open: boolean) => {
+      if (!toggle || !panel) return;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      document.querySelector("[data-header]")?.classList.toggle("nav-open", open);
+    };
+    toggle?.addEventListener("click", () => setOpen(panel?.hidden ?? false));
+    panel?.addEventListener("click", (e) => { if ((e.target as Element).closest("a, button")) setOpen(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setOpen(false));
   </script>
 </body>
 </html>

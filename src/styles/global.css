@@ -158,6 +158,24 @@
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     box-shadow: 0 12px 36px -18px rgb(0 0 0 / 0.45);
   }
+  /* Phone menu panel, under the bar. */
+  .mobile-nav {
+    pointer-events: auto; display: grid; gap: 0.15rem;
+    width: calc(100% - 1.5rem); max-width: 1000px; margin: 0.5rem auto 0; padding: 0.5rem;
+    border: 1px solid var(--color-line); border-radius: 16px;
+    background: var(--color-panel); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.5);
+  }
+  .mobile-nav[hidden] { display: none; }
+  .mobile-nav a, .mobile-nav-search { display: block; width: 100%; padding: 0.8rem 0.9rem; border-radius: 10px; text-align: left; font-size: 1.05rem; font-weight: 500; color: var(--color-ink); text-decoration: none; }
+  .mobile-nav a:hover, .mobile-nav-search:hover { background: var(--color-sunken); }
+  .mobile-nav a[aria-current] { color: var(--color-accent-ink); background: var(--color-sunken); }
+  .mobile-nav-search { margin-top: 0.25rem; border-top: 1px solid var(--color-line); border-radius: 0 0 10px 10px; color: var(--color-muted); font-weight: 400; }
+  [data-nav-toggle] .nav-ico-close { display: none; }
+  .nav-open [data-nav-toggle] .nav-ico-open { display: none; }
+  .nav-open [data-nav-toggle] .nav-ico-close { display: inline; }
+  /* At the top of the page the bar has no background; give it one while the menu is open. */
+  .site-header.nav-open:not(.is-scrolled) .site-bar { background: var(--color-rack); }
+
   /* Thin reading-progress line along the bottom edge of the floating bar. */
   .site-progress {
     position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px;

@@ -74,11 +74,12 @@ export function initSmoothScroll(): Lenis | null {
     if (sections.length) {
       // The active section is the last one whose top has passed a line a third of the way down the screen.
       const line = window.innerHeight / 3;
-      let current: HTMLAnchorElement | null = null;
-      for (const s of sections) if (s.el.getBoundingClientRect().top <= line) current = s.a;
-      if (y >= max - 2) current = sections[sections.length - 1].a; // reached the bottom: the last section
+      // The bar and the phone menu both link each section, so match by target, not by link.
+      let current: HTMLElement | null = null;
+      for (const s of sections) if (s.el.getBoundingClientRect().top <= line) current = s.el;
+      if (y >= max - 2) current = sections[sections.length - 1].el; // reached the bottom: the last section
       for (const s of sections) {
-        if (s.a === current) s.a.setAttribute("aria-current", "true");
+        if (s.el === current) s.a.setAttribute("aria-current", "true");
         else s.a.removeAttribute("aria-current");
       }
     }
