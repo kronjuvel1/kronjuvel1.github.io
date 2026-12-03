@@ -55,20 +55,37 @@ export function initSmoothScroll(): Lenis | null {
   // Other scripts (the Ctrl K palette) ask for a scroll with this event.
   window.addEventListener("site:scrollto", (e) => scrollToTarget((e as CustomEvent<string>).detail));
 
-  // Header: tucks away while scrolling down, comes back on the way up.
+  // Header: stays on screen. Past the first few pixels it turns into the floating bar,
+  // fills a thin progress line, and highlights the section in view.
   const header = document.querySelector<HTMLElement>("[data-header]");
-  let lastY = window.scrollY;
+  const progress = document.querySelector<HTMLElement>("[data-progress]");
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav][href^="#"]'));
+  const sections = navLinks
+    .map((a) => ({ a, el: document.querySelector<HTMLElement>(a.getAttribute("href")!) }))
+    .filter((s): s is { a: HTMLAnchorElement; el: HTMLElement } => !!s.el);
+
   const onScroll = () => {
     const y = window.scrollY;
-    if (header && y !== lastY) {
-      const down = y > lastY && y > 160;
-      const menuOpen = header.querySelector("[data-menu] .menu:not([hidden])");
-      header.classList.toggle("tucked", down && !menuOpen);
+    header?.classList.toggle("is-scrolled", y > 24);
+
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progress?.style.setProperty("--progress", String(max > 0 ? Math.min(1, y / max) : 0));
+
+    if (sections.length) {
+      // The active section is the last one whose top has passed a line a third of the way down the screen.
+      const line = window.innerHeight / 3;
+      let current: HTMLAnchorElement | null = null;
+      for (const s of sections) if (s.el.getBoundingClientRect().top <= line) current = s.a;
+      if (y >= max - 2) current = sections[sections.length - 1].a; // reached the bottom: the last section
+      for (const s of sections) {
+        if (s.a === current) s.a.setAttribute("aria-current", "true");
+        else s.a.removeAttribute("aria-current");
+      }
     }
-    lastY = y;
   };
   if (lenis) lenis.on("scroll", onScroll);
   else window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
   onScroll();
 
   // Islands hydrate and fonts swap in after first layout; re-measure every trigger once they settle.

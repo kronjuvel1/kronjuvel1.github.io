@@ -38,16 +38,18 @@ const { main } = await getProjects();
 <body>
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn">Skip to content</a>
 
-  <header data-header class="site-header fixed inset-x-0 top-0 z-40 border-b border-line bg-rack/85 backdrop-blur-md">
-    <div class="wrap flex h-16 items-center justify-between gap-4">
+  <!-- Header: flat and see-through over the hero; once the page scrolls it becomes a floating bar
+       that stays on screen and marks the section you are reading. -->
+  <header data-header class="site-header fixed inset-x-0 top-0 z-40">
+    <div class="site-bar flex h-16 items-center justify-between gap-4">
       <a href={home ? "#top" : "/"} class="whitespace-nowrap font-semibold text-ink no-underline">Roberto Santos</a>
       <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-3">
-        <div class="mr-3 hidden items-center gap-6 text-[0.94rem] lg:flex">
-          <a href={to("#experience")} class="nav-link">Experience</a>
-          <a href={to("#projects")} class="nav-link" aria-current={!home ? "page" : undefined}>Projects</a>
-          <a href={to("#skills")} class="nav-link">Skills</a>
-          <a href={to("#education")} class="nav-link">Education</a>
-          <a href={to("#contact")} class="nav-link">Contact</a>
+        <div class="mr-2 hidden items-center gap-1 text-[0.92rem] lg:flex">
+          <a href={to("#experience")} class="nav-link" data-nav>Experience</a>
+          <a href={to("#projects")} class="nav-link" data-nav aria-current={!home ? "page" : undefined}>Projects</a>
+          <a href={to("#skills")} class="nav-link" data-nav>Skills</a>
+          <a href={to("#education")} class="nav-link" data-nav>Education</a>
+          <a href={to("#contact")} class="nav-link" data-nav>Contact</a>
         </div>
         <a href={SITE.resume} download="Roberto-Santos-Resume.pdf" class="btn btn-primary btn-sm">Résumé</a>
         <ThemeToggle />
@@ -56,6 +58,7 @@ const { main } = await getProjects();
           <kbd class="font-mono text-[0.75rem] max-sm:hidden" data-kbd>Ctrl K</kbd>
         </button>
       </nav>
+      <span class="site-progress" data-progress aria-hidden="true"></span>
     </div>
   </header>
 
