@@ -9,7 +9,7 @@ import { render } from "astro:content";
 import { getProjects } from "../lib/projects";
 import { SITE } from "../lib/site";
 
-const { main, others } = await getProjects();
+const { featured, others } = await getProjects();
 const otherBodies = await Promise.all(others.map(async (p) => ({ p, Body: (await render(p)).Content })));
 
 // Facts from the résumé, sharpened but not added to.
@@ -116,25 +116,31 @@ const leadership = [
     <div class="section">
       <h2 class="h2">Projects</h2>
       <div>
-        <article class="featured" data-fade>
-          {main.data.image && (
-            <a href={main.data.detail ?? main.data.showcase ?? main.data.repo} class="frame block" aria-label={`${main.data.title} case study`}>
-              <img class:list={["block w-full", main.data.imageDark && "only-light"]} src={main.data.image} alt={main.data.imageAlt ?? ""} loading="lazy" width="1360" height="850" />
-              {main.data.imageDark && <img class="only-dark block w-full" src={main.data.imageDark} alt={main.data.imageAlt ?? ""} loading="lazy" width="1360" height="850" />}
-            </a>
-          )}
-          <p class="meta mt-6">Featured project</p>
-          <h3 class="h3 mt-1 text-[1.4rem]">{main.data.title}</h3>
-          <p class="mt-2 max-w-[62ch]">{main.data.summary ?? main.data.tagline}</p>
-          {main.data.highlights.length > 0 && (
-            <ul class="bullets mt-4">{main.data.highlights.map((h) => <li>{h}</li>)}</ul>
-          )}
-          <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {main.data.detail && <a class="btn btn-primary btn-sm" href={main.data.detail}>Read the case study</a>}
-            {main.data.showcase && <a class="link" href={main.data.showcase} target="_blank" rel="noopener">Live demo</a>}
-            {main.data.repo && <a class="link" href={main.data.repo} target="_blank" rel="noopener">GitHub</a>}
-          </p>
-        </article>
+        {featured.map((f, i) => {
+          const d = f.data;
+          const site = d.live ?? d.showcase;
+          return (
+            <article class:list={["featured", i > 0 && "mt-20"]} data-fade>
+              {d.image && (
+                <a href={d.detail ?? site ?? d.repo} class="frame block" aria-label={`${d.title} ${d.detail ? "case study" : "live site"}`}>
+                  <img class:list={["block w-full", d.imageDark && "only-light"]} src={d.image} alt={d.imageAlt ?? ""} loading="lazy" width="1360" height="850" />
+                  {d.imageDark && <img class="only-dark block w-full" src={d.imageDark} alt={d.imageAlt ?? ""} loading="lazy" width="1360" height="850" />}
+                </a>
+              )}
+              <p class="eyebrow mt-6">Featured project</p>
+              <h3 class="h3 mt-1 text-[1.5rem]">{d.title}</h3>
+              <p class="mt-2 max-w-[62ch]">{d.summary ?? d.tagline}</p>
+              {d.highlights.length > 0 && (
+                <ul class="bullets mt-4">{d.highlights.map((h) => <li>{h}</li>)}</ul>
+              )}
+              <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                {d.detail && <a class="btn btn-primary btn-sm" href={d.detail}>Read the case study</a>}
+                {site && <a class:list={[d.detail ? "link" : "btn btn-primary btn-sm"]} href={site} target="_blank" rel="noopener">Live site</a>}
+                {d.repo && <a class="link" href={d.repo} target="_blank" rel="noopener">GitHub</a>}
+              </p>
+            </article>
+          );
+        })}
 
         <ul class="mt-14 grid gap-x-8 gap-y-12 border-t border-line pt-10 sm:grid-cols-2">
           {otherBodies.map(({ p, Body }) => (
@@ -168,7 +174,7 @@ const leadership = [
         <div>
           <h3 class="h3">BTVTEd, Major in Computer Programming</h3>
           <p class="meta mt-0.5">Technological University of the Philippines, Manila · 2021 – 2025</p>
-          <p class="mt-3">Dean's List, GWA 1.71. Thesis: Webby, an AI tutor for web development.</p>
+          <p class="mt-3">Dean's List, GWA 1.71 (1.0 is the highest). Thesis: <a class="link font-normal" href="https://github.com/kronjuvel1/thesis-webby-chatbot" target="_blank" rel="noopener">Webby</a>, an AI tutor for web development.</p>
           <h3 class="h3 mt-8">Certification in progress</h3>
           <p class="mt-1">Red Hat Certified System Administrator (EX200, RHEL 10), studying with my own <a class="link font-normal" href="#projects">RHCSA practice lab</a>.</p>
         </div>
@@ -227,7 +233,9 @@ const leadership = [
   .portrait { display: block; flex-shrink: 0; width: clamp(7rem, 13vw, 9.5rem); aspect-ratio: 1; overflow: hidden; border-radius: 22px; border: 1px solid var(--color-line); background: var(--color-sunken); }
   .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 
-  .featured .frame img { transition: transform .8s var(--ease-out-expo); }
+  /* Featured screenshots are viewport captures cut at the bottom: fade them out so the edge reads as intentional. */
+  .featured .frame { border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .featured .frame img { transition: transform .8s var(--ease-out-expo); -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
   .featured .frame:hover img { transform: scale(1.015); }
 
   .contact-row { display: grid; gap: 0.25rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }

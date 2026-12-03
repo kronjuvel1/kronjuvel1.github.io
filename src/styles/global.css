@@ -17,6 +17,9 @@
   --color-on-power: #0a0a0a;
   --color-run: #f5a623;
   --color-ok: #45d483;
+  /* Akira Red: the one accent color. accent fills buttons; accent-ink is the readable text shade. */
+  --color-accent: #e12120;
+  --color-accent-ink: #ff5a50;
 
   /* One typeface across the whole site. */
   --font-sans: "Figtree Variable", "Figtree", system-ui, sans-serif;
@@ -32,14 +35,14 @@
   color-scheme: light;
   --color-rack: #ffffff; --color-panel: #fafafa; --color-sunken: #f6f6f6; --color-line: #e8e8e8; --color-line-strong: #cfcfcf;
   --color-ink: #171717; --color-muted: #5f5f5f; --color-power: #171717; --color-power-deep: #000000; --color-on-power: #ffffff;
-  --color-run: #9a4d00; --color-ok: #0a7a3e;
+  --color-run: #9a4d00; --color-ok: #0a7a3e; --color-accent-ink: #c41a19;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
     --color-rack: #ffffff; --color-panel: #fafafa; --color-sunken: #f6f6f6; --color-line: #e8e8e8; --color-line-strong: #cfcfcf;
     --color-ink: #171717; --color-muted: #5f5f5f; --color-power: #171717; --color-power-deep: #000000; --color-on-power: #ffffff;
-    --color-run: #9a4d00; --color-ok: #0a7a3e;
+    --color-run: #9a4d00; --color-ok: #0a7a3e; --color-accent-ink: #c41a19;
   }
 }
 
@@ -57,9 +60,9 @@
   }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-power); color: var(--color-on-power); }
+  ::selection { background: var(--color-accent); color: #ffffff; }
   :focus-visible {
-    outline: 3px solid var(--color-power);
+    outline: 3px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -70,8 +73,11 @@
   .wrap { @apply mx-auto w-full max-w-[1080px] px-5 sm:px-8; }
 
   /* Every section uses the same layout: the title in a narrow left column, the content on the right. */
-  .section { @apply grid gap-6 border-t border-line py-16 sm:py-20 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-12; }
-  .h2 { @apply text-[0.95rem] font-semibold text-ink md:pt-1; }
+  /* Every section: a large title with a short red rule above it, then the content underneath. */
+  .section { @apply grid gap-10 border-t border-line py-20 sm:py-24; }
+  .h2 { @apply text-[clamp(2rem,4.2vw,2.9rem)] font-bold leading-none tracking-[-0.04em] text-ink; }
+  .h2::before { content: ""; display: block; width: 2.25rem; height: 3px; margin-bottom: 1.1rem; border-radius: 2px; background: var(--color-accent); }
+  .eyebrow { @apply text-[0.8rem] font-semibold uppercase tracking-[0.12em]; color: var(--color-accent-ink); }
   .h3 { @apply text-[1.15rem] font-semibold leading-snug text-ink; }
   .meta { @apply text-[0.9rem] text-muted; }
 
@@ -81,13 +87,13 @@
     transition: border-color 0.2s, background-color 0.2s, color 0.2s;
   }
   .btn:hover { @apply border-ink; }
-  .btn-primary { @apply border-ink bg-ink text-rack; }
-  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary { @apply border-accent bg-accent text-white; }
+  .btn-primary:hover { @apply border-accent; filter: brightness(1.12); }
   .btn-sm { @apply px-3 py-1.5 text-[0.88rem]; }
 
   /* Plain underlined text link, used for every secondary link on the page. */
-  .link { @apply font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-4; transition: text-decoration-color .2s; }
-  .link:hover { @apply decoration-ink; }
+  .link { @apply font-medium text-ink underline decoration-accent/60 decoration-1 underline-offset-4; transition: text-decoration-color .2s, color .2s; }
+  .link:hover { @apply decoration-accent; color: var(--color-accent-ink); }
 
   /* Small dropdown menus (email apps). */
   .menu {
@@ -112,7 +118,7 @@
 @layer components {
   .nav-link { position: relative; padding: 0.35rem 0.7rem; border-radius: 999px; color: var(--color-muted); text-decoration: none; transition: color .25s, background-color .25s; }
   .nav-link:hover { color: var(--color-ink); }
-  .nav-link[aria-current] { color: var(--color-ink); background: var(--color-sunken); box-shadow: inset 0 0 0 1px var(--color-line); }
+  .nav-link[aria-current] { color: var(--color-accent-ink); background: var(--color-sunken); box-shadow: inset 0 0 0 1px var(--color-line); }
   .icon-btn { display: inline-flex; align-items: center; justify-content: center; height: 2.1rem; min-width: 2.1rem; padding: 0 0.6rem;
     border: 1px solid var(--color-line-strong); border-radius: 6px; color: var(--color-muted); transition: border-color .2s, color .2s; }
   .icon-btn:hover { border-color: var(--color-ink); color: var(--color-ink); }
@@ -125,7 +131,7 @@
 
   .bullets { display: grid; gap: 0.4rem; max-width: 64ch; }
   .bullets > li { position: relative; padding-left: 1rem; }
-  .bullets > li::before { content: ""; position: absolute; left: 0; top: 0.8em; width: 0.4rem; height: 1px; background: var(--color-muted); }
+  .bullets > li::before { content: ""; position: absolute; left: 0; top: calc(0.8em - 1px); width: 7px; height: 2px; background: var(--color-accent); }
 
   .more summary { cursor: pointer; width: fit-content; font-size: 0.92rem; color: var(--color-muted); list-style: none; }
   .more summary::-webkit-details-marker { display: none; }
@@ -155,16 +161,16 @@
   /* Thin reading-progress line along the bottom edge of the floating bar. */
   .site-progress {
     position: absolute; left: 14px; right: 14px; bottom: -1px; height: 2px; border-radius: 2px;
-    background: var(--color-ink); transform-origin: left; transform: scaleX(var(--progress, 0));
+    background: var(--color-accent); transform-origin: left; transform: scaleX(var(--progress, 0));
     opacity: 0; transition: opacity .35s;
   }
-  .site-header.is-scrolled .site-progress { opacity: .55; }
+  .site-header.is-scrolled .site-progress { opacity: 1; }
 
   /* Landing: fills the first screen and sits in the middle of it. */
   .hero { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .scroll-cue { display: inline-flex; flex-direction: column; align-items: center; gap: 0.6rem; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); text-decoration: none; }
   .scroll-cue:hover { color: var(--color-ink); }
-  .scroll-cue .line { width: 1px; height: 2.25rem; background: linear-gradient(var(--color-muted), transparent); animation: cue 2.2s var(--ease-out-expo) infinite; transform-origin: top; }
+  .scroll-cue .line { width: 1px; height: 2.25rem; background: linear-gradient(var(--color-accent), transparent); animation: cue 2.2s var(--ease-out-expo) infinite; transform-origin: top; }
   @keyframes cue { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 
   .js .hero-in { opacity: 0; transform: translateY(14px); }

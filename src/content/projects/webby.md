@@ -1,6 +1,7 @@
 ---
 title: "Webby: a learning buddy for web development"
 date: 2025-05-16
+archived: true
 tagline: An AI tutor for web development, built as my thesis project.
 repo: https://github.com/kronjuvel1/thesis-webby-chatbot
 image: /media/webby-logo-light.png

@@ -24,8 +24,7 @@ const short = data.title.split(":")[0];
     {data.stack.length > 0 && <p class="meta mt-3">Built with {data.stack.join(", ")}</p>}
   </details>
   <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-    {data.live && <a class="link" href={data.live} target="_blank" rel="noopener">Live site</a>}
-    {data.showcase && <a class="link" href={data.showcase} target="_blank" rel="noopener">How it works</a>}
+    {(data.live ?? data.showcase) && <a class="link" href={data.live ?? data.showcase} target="_blank" rel="noopener">Live site</a>}
     {data.repo && <a class="link" href={data.repo} target="_blank" rel="noopener">GitHub</a>}
   </p>
 </article>

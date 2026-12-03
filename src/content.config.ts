@@ -13,6 +13,8 @@ const projects = defineCollection({
     // Mark your headline projects with main: true. The newest main project drives the hero button
     // and the featured section; every other project is listed under "Other projects".
     main: z.boolean().default(false),
+    // Kept in the repo but not listed on the site.
+    archived: z.boolean().default(false),
     // Hero button text. Defaults to "See the <title> project".
     button: z.string().optional(),
     tagline: z.string(),
