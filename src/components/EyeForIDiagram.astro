@@ -1,9 +1,9 @@
 ---
-// Lookout's architecture, redrawn from the flowchart in the Lookout README.
+// Eye for i's architecture, redrawn from the flowchart in the project README.
 ---
 <figure class="diagram overflow-x-auto rounded-lg border border-line bg-sunken p-5 sm:p-7">
-  <svg viewBox="0 0 960 292" role="img" aria-labelledby="lookout-diagram-title" class="block h-auto w-full min-w-[760px]">
-    <title id="lookout-diagram-title">Lookout reads IBM i SQL services over ODBC every 15 seconds. Its engine keeps history, alert rules and SLOs, and serves the dashboard and JSON API, Prometheus metrics, and health probes. Prometheus keeps 30 days of history and feeds Grafana and Alertmanager, which notifies Slack, Teams, email or webhooks and sends firing alerts back to the dashboard.</title>
+  <svg viewBox="0 0 960 292" role="img" aria-labelledby="efi-diagram-title" class="block h-auto w-full min-w-[760px]">
+    <title id="efi-diagram-title">Eye for i reads IBM i SQL services over ODBC every 15 seconds. Its engine keeps history, alert rules and SLOs, and serves the dashboard and JSON API, Prometheus metrics, and health probes. Prometheus keeps 30 days of history and feeds Grafana and Alertmanager, which notifies Slack, Teams, email or webhooks and sends firing alerts back to the dashboard.</title>
     <defs>
       <marker id="lk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
         <path class="head" d="M0,0 L10,5 L0,10 z" />
@@ -21,9 +21,9 @@
     <text class="lbl" x="34" y="164">SYSDISKSTAT …</text>
     <text class="lbl" x="34" y="192">read-only: SELECT</text>
 
-    <!-- Lookout -->
+    <!-- Eye for i -->
     <rect class="zone inner" x="250" y="30" width="392" height="250" rx="8" />
-    <text class="lbl" x="264" y="50">Lookout (Node.js, one container)</text>
+    <text class="lbl" x="264" y="50">Eye for i (Node.js, one container)</text>
     <rect class="box" x="264" y="66" width="146" height="46" rx="5" /><text x="337" y="86" text-anchor="middle">Collector</text><text class="lbl" x="337" y="103" text-anchor="middle">every 15 s</text>
     <rect class="box hot" x="264" y="150" width="146" height="58" rx="5" /><text x="337" y="173" text-anchor="middle">Engine</text><text class="lbl" x="337" y="191" text-anchor="middle">history, alerts, SLOs</text>
     <rect class="box" x="444" y="62" width="182" height="40" rx="5" /><text x="535" y="87" text-anchor="middle">Dashboard + JSON API</text>

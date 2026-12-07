@@ -39,7 +39,7 @@ const projects = defineCollection({
     imageAlt: z.string().optional(),
     // "contain" shows a logo centered in the card tile instead of a cropped screenshot.
     imageFit: z.enum(["cover", "contain"]).default("cover"),
-    // Path of a project's own detail page, e.g. /projects/lookout/. Shown as "Read the case study".
+    // Path of a project's own detail page, e.g. /projects/eye-for-i/. Shown as "Read the case study".
     detail: z.string().optional(),
     // Up to three short, verified facts for the featured card.
     highlights: z.array(z.string()).default([]),

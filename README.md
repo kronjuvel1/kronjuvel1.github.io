@@ -57,7 +57,7 @@ In the featured section a project shows its `video` if it has one, otherwise its
 
 - `src/content/projects/`: one Markdown file per project
 - `src/pages/index.astro`: the homepage, with experience, skills and leadership as plain data at the top of the file. Six sections: Hero → Experience → Projects → Skills → Education → Contact. The newest `main: true` project is the featured card; the rest share one card style (`src/components/ProjectCard.astro`)
-- `src/pages/projects/lookout.astro`: the Lookout case study (overview, architecture, technology, decisions, challenges, deployment, screenshots, links). Its claims come from the Lookout repository's README and ADRs; screenshots are in `public/media/lookout/`
+- `src/pages/projects/eye-for-i.astro`: the Eye for i case study (overview, architecture, technology, decisions, challenges, deployment, screenshots, links). Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`, the project's name before December 2026); screenshots and the logo are in `public/media/eye-for-i/`. The old `/projects/lookout/` address redirects here (`astro.config.mjs`)
 - `src/layouts/Base.astro`: the shared head, header, footer and Ctrl K menu for every page; links and contact details are in `src/lib/site.ts`
 - Long content is folded with `<details>`: other projects' write-ups and stacks, the featured project's design decisions after the first three, and the call scheduler (it opens itself from any "Book a call" link)
 - `src/scripts/smooth-scroll.ts`: Lenis smooth scrolling, synced with GSAP ScrollTrigger; in-page links and the tucking header

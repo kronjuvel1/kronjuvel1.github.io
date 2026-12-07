@@ -5,7 +5,8 @@ export const MEETING_EMAIL = "robertsantos.dom@gmail.com";
 
 export const MEETING_TYPES = [
   { id: "intro", name: "Intro chat", minutes: 20, about: "Get to know each other and talk about the role." },
-  { id: "interview", name: "Technical interview", minutes: 45, about: "Go deep on infrastructure, Kubernetes or the Sentimo project." },
+  { id: "interview", name: "Technical interview", minutes: 45, about: "Go deep on infrastructure, Kubernetes, Eye for i or Sentimo." },
+  { id: "shopify", name: "Shopify project", minutes: 30, about: "Talk through a store build, a theme change or a custom section." },
 ] as const;
 
 // Start times, "HH:MM" in Manila time. 0 = Sunday … 6 = Saturday. Days left out are unavailable.

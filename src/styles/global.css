@@ -203,6 +203,11 @@
   :root:not([data-theme="light"]) .only-light { display: none !important; }
 }
 
+/* The Eye for i logo is drawn in black; turn it white on the dark theme. */
+.efi-logo { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.22em; vertical-align: -0.08em; }
+:root[data-theme="dark"] .efi-logo { filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .efi-logo { filter: invert(1); } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
