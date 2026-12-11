@@ -15,10 +15,11 @@ const jobs: Job[] = [
   {
     when: "Jun 2025 – present", title: "Systems Engineer", org: "Strategic Synergy, Inc.", place: "Makati City", current: true,
     points: [
-      "Deploy, upgrade, and configure IBM Power Systems running IBM i (AS/400), AIX, and RHEL for banking, retail, and manufacturing clients.",
-      "Carry out production cutovers across pre-sales, infrastructure implementation, and post-sales support.",
-      "Troubleshoot infrastructure, storage, networking, and security issues as L1/L2 support, with clients, cross-functional teams, and IBM Support.",
-      "Run Lookout for i, my IBM i monitoring tool, on an office RHEL 9 VM against a live IBM i 7.4 partition.",
+      "Deploy and upgrade IBM Power Systems for banking, retail, and manufacturing clients.",
+      "Administer IBM i (AS/400), AIX, and RHEL.",
+      "Carry out production cutovers and infrastructure implementation, from pre-sales to post-sales support.",
+      "Troubleshoot storage, networking, and security issues as L1/L2 infrastructure support.",
+      "Coordinate with clients, cross-functional teams, and IBM Support.",
     ],
   },
   {
@@ -32,16 +33,21 @@ const jobs: Job[] = [
 ];
 
 // Capabilities. The label says where the experience comes from; nothing here is a rating.
-type Cap = { area: string; tools: string; where: "Production experience" | "Hands-on projects" | "Projects and internship" };
+// A tool with a project id links to that project's case study: each link was checked against the
+// project's repository (kronjuvel1/lookout, kronjuvel1/sentimo, kronjuvel1/ex200-lab-reviewer, Sawsaw Co.).
+type Where = "Production experience" | "Hands-on projects" | "Projects and internship";
+type Tool = string | [name: string, project: "lookout" | "sentimo" | "ex200-lab" | "sawsaw"];
+type Cap = { area: string; where: Where; tools: Tool[] };
 const caps: Cap[] = [
-  { area: "Enterprise platforms", tools: "IBM Power Systems, IBM i (AS/400), AIX, Red Hat Enterprise Linux", where: "Production experience" },
-  { area: "Infrastructure operations", tools: "Deployments, upgrades, production cutovers, storage, networking, security, L1/L2 support", where: "Production experience" },
-  { area: "Containers and cloud-native", tools: "Docker, Docker Compose, Kubernetes (k3s, kind, EKS), Helm, Kustomize", where: "Hands-on projects" },
-  { area: "Infrastructure as code", tools: "Terraform (AWS), Ansible, Argo CD (GitOps)", where: "Hands-on projects" },
-  { area: "CI/CD and security", tools: "GitHub Actions, Trivy, kubeconform, Dependabot", where: "Hands-on projects" },
-  { area: "Observability", tools: "Prometheus, Alertmanager, Grafana, SLOs, and burn-rate alerts", where: "Hands-on projects" },
-  { area: "Programming", tools: "Python, FastAPI, JavaScript, TypeScript, Node.js, Next.js, SQL, PostgreSQL, Odoo ERP", where: "Projects and internship" },
-  { area: "Web and e-commerce", tools: "Shopify (Liquid, Admin GraphQL API, metafields), HTML, CSS, Astro", where: "Hands-on projects" },
+  { area: "Enterprise platforms", where: "Production experience", tools: ["IBM Power Systems", ["IBM i (AS/400)", "lookout"], "AIX", ["Red Hat Enterprise Linux", "lookout"]] },
+  { area: "Infrastructure operations", where: "Production experience", tools: ["Deployments", "upgrades", "production cutovers", "storage", "networking", "security", "L1/L2 support"] },
+  { area: "Containers and cloud-native", where: "Hands-on projects", tools: [["Docker", "lookout"], ["Docker Compose", "lookout"], ["Kubernetes (k3s, kind, EKS)", "sentimo"], ["Helm", "lookout"], ["Kustomize", "sentimo"]] },
+  { area: "Infrastructure as code", where: "Hands-on projects", tools: [["Terraform (AWS)", "sentimo"], ["Ansible", "sentimo"], ["Argo CD (GitOps)", "lookout"]] },
+  { area: "CI/CD and security", where: "Hands-on projects", tools: [["GitHub Actions", "sentimo"], ["Trivy", "sentimo"], ["kubeconform", "lookout"], ["Dependabot", "lookout"]] },
+  { area: "Observability", where: "Hands-on projects", tools: [["Prometheus", "lookout"], ["Alertmanager", "lookout"], ["Grafana", "sentimo"], ["SLOs and burn-rate alerts", "lookout"]] },
+  { area: "Programming and backend", where: "Hands-on projects", tools: [["Python", "sentimo"], ["FastAPI", "sentimo"], ["Node.js", "lookout"], ["JavaScript", "ex200-lab"], "TypeScript", "Next.js", ["Bash", "ex200-lab"]] },
+  { area: "Databases and ERP", where: "Projects and internship", tools: [["SQL and Db2 for i", "lookout"], ["PostgreSQL", "sentimo"], "Odoo ERP"] },
+  { area: "Web and e-commerce", where: "Hands-on projects", tools: [["Shopify (Liquid, Admin GraphQL API, metafields)", "sawsaw"], "HTML", "CSS", "Astro"] },
 ];
 
 const leadership: [role: string, org: string, when: string][] = [
@@ -71,6 +77,9 @@ const lookout = {
 // Sentimo's delivery pipeline, as it exists in the repository's GitHub Actions and Kubernetes setup.
 const pipeline = ["Push", "Lint and test", "Build", "Trivy scan", "End-to-end on kind", "Approve", "Deploy to k3s", "Smoke test or roll back", "Prometheus and Grafana"];
 
+const byId = Object.fromEntries(all.map((p) => [p.id, p]));
+const usedIn = (c: Cap) => [...new Set(c.tools.filter((t): t is [string, any] => Array.isArray(t)).map(([, id]) => id))].map((id) => byId[id]).filter(Boolean);
+
 const site = (p: Project) => p.data.live ?? p.data.showcase;
 const siteLabel = (p: Project) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Walkthrough");
 const year = (p: Project) => p.data.date.getFullYear();
@@ -88,11 +97,11 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
       <span class="portrait block w-full max-w-[15.5rem] flex-[0_1_15.5rem] self-start"><img src="/media/roberto-santos-720.webp" srcset="/media/roberto-santos-360.webp 360w, /media/roberto-santos-720.webp 720w" sizes="248px"
         alt="Portrait of Roberto Santos in a navy suit and tie" width="720" height="720" fetchpriority="high" class="block aspect-[4/5] w-full object-cover object-[50%_22%]" /></span>
       <div class="flex min-w-0 flex-[999_1_32rem] flex-col gap-7">
-        <p class="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2.125rem)] font-[450] leading-[1.22] tracking-[-0.025em]">I deploy and support IBM Power Systems running IBM i, AIX, and Red Hat Enterprise Linux for banking, retail, and manufacturing clients.</p>
-        <p class="max-w-[52ch] text-[1.19rem] leading-relaxed text-muted">In my own projects I build the cloud side with Kubernetes, Terraform, GitOps, and Prometheus, as well as custom Shopify stores.</p>
+        <p class="max-w-[24ch] text-[clamp(1.5rem,2.4vw,2.125rem)] font-[450] leading-[1.22] tracking-[-0.025em]">Systems Engineer building and operating enterprise infrastructure.</p>
+        <p class="max-w-[58ch] text-[1.125rem] leading-relaxed text-muted">I work with IBM Power Systems, IBM i, AIX, and Red Hat Enterprise Linux for banking, retail, and manufacturing clients. Outside work, I build infrastructure automation, observability platforms, and software projects with cloud-native tools.</p>
         <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a class="btn btn-primary !min-h-12" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-65">PDF</span></a>
-          <a class="btn !min-h-12" href="#contact">Contact me</a>
+          <a class="btn btn-primary !min-h-12" href="#work">View selected work <span aria-hidden="true">↓</span></a>
+          <a class="btn !min-h-12" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-70">PDF</span></a>
           <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
           <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
         </div>
@@ -227,16 +236,26 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
       <div>
         <p class="label">02 / Capabilities</p>
         <h2 id="cap-h" class="h2">What I work with</h2>
-        <p class="mt-4 max-w-[34ch] text-[0.9375rem] leading-normal text-muted"><span class="text-ink">Production experience</span> is what I use at work today. <span class="text-ink">Hands-on projects</span> are from my own projects. No ratings, just where it comes from.</p>
+        <p class="mt-4 max-w-[34ch] text-[0.9375rem] leading-normal text-muted"><span class="text-ink">Production experience</span> is what I use at work today. <span class="text-ink">Hands-on projects</span> are from my own projects; underlined names open the project that uses them.</p>
       </div>
       <dl class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-8" data-fade>
         {caps.map((c) => (
-          <div class="border-t border-line pb-8 pt-4">
+          <div class="flex flex-col border-t border-line pb-8 pt-4">
             <p class:list={["inline-flex items-center gap-2 font-mono text-[0.8125rem]", c.where === "Production experience" ? "text-ink" : "text-muted"]}>
               <span class:list={["size-2", c.where === "Production experience" ? "bg-ink" : "border border-current"]} aria-hidden="true"></span>{c.where}
             </p>
             <dt class="mt-3 text-[var(--step-card)] font-[550] tracking-[-0.01em]">{c.area}</dt>
-            <dd class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{c.tools}</dd>
+            <dd class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+              {c.tools.map((t, i) => {
+                const sep = i < c.tools.length - 1 ? ", " : "";
+                if (!Array.isArray(t)) return <>{t}{sep}</>;
+                const p = byId[t[1]];
+                return <><a class="evidence" href={p.data.detail} title={`See it in ${p.data.title}`}>{t[0]}<span class="sr-only"> (used in {p.data.title})</span></a>{sep}</>;
+              })}
+            </dd>
+            {usedIn(c).length > 0 && (
+              <dd class="meta mt-auto pt-3">Used in {usedIn(c).map((p, i) => <>{i > 0 && " · "}<a class="evidence" href={p.data.detail}>{p.data.title}</a></>)}</dd>
+            )}
           </div>
         ))}
       </dl>
@@ -260,7 +279,16 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
             <div class="min-w-0">
               <h3 class:list={["font-semibold tracking-[-0.02em]", j.current ? "text-[1.75rem] leading-tight" : "text-[1.25rem] leading-snug"]}>{j.title}</h3>
               <p class:list={["mt-1", j.current ? "text-[1.0625rem]" : "text-[0.9375rem] text-muted"]}>{j.org}</p>
-              <ul class:list={["bullets mt-4 max-w-[68ch] leading-normal", j.current ? "text-[1rem]" : "text-[0.9375rem] text-muted"]}>{j.points.map((pt) => <li>{pt}</li>)}</ul>
+              {j.current && <h4 class="label mt-5">Professional responsibilities</h4>}
+              <ul class:list={["bullets max-w-[68ch] leading-normal", j.current ? "mt-2.5 text-[1rem]" : "mt-4 text-[0.9375rem] text-muted"]}>{j.points.map((pt) => <li>{pt}</li>)}</ul>
+              {j.current && (
+                <div class="mt-6 max-w-[68ch] border border-dashed border-line-strong px-5 pb-5 pt-4">
+                  <h4 class="label">Independent engineering initiative</h4>
+                  <p class="mt-2.5 font-medium">Lookout for i <span class="font-normal text-muted">· IBM i monitoring and observability</span></p>
+                  <p class="mt-1.5 text-[0.9375rem] leading-normal text-muted">My own project, not a company product. I designed and built it, then deployed it in the office on a RHEL 9 VM, where it watches a live IBM i 7.4 partition, read-only.</p>
+                  <a class="link text-[0.9375rem]" href={m.detail}>Read the case study <span aria-hidden="true">→</span></a>
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -352,6 +380,10 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
     .contact-links { display: grid; }
   }
   [data-copy-email][data-state="copied"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+
+  /* Capabilities: a tool name that opens the project using it. Quiet until hovered. */
+  .evidence { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--color-muted); text-underline-offset: 4px; transition: color .15s ease, text-decoration-color .15s ease; }
+  .evidence:hover { color: var(--color-accent-ink); text-decoration-color: var(--color-accent); text-decoration-style: solid; }
 
   /* Sentimo's pipeline: one stage after another, joined by arrows. */
   .pipeline { display: flex; flex-wrap: wrap; gap: 0.375rem 0; font-family: var(--font-mono); font-size: var(--step-meta); }
