@@ -55,7 +55,7 @@ Projects are listed by `order`: 1 is the featured project on the homepage, the r
 
 - `src/content/projects/`: one Markdown file per project
 - `src/pages/index.astro`: the homepage, with experience, skills and leadership as plain data at the top of the file. Hero → 01 Capabilities → 02 Selected work (featured project, then the carousel) → 03 Experience → 04 Education → 05 Contact
-- `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/eye-for-i/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
+- `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/lookout/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
 - `src/pages/projects/[slug].astro`: case studies for the other projects, from their Markdown files
 - `src/components/case/`: the shared case study header, numbered section and "next case study" link
 - `src/layouts/Base.astro`: the shared head, sticky header (the name slides in once the headline has scrolled away), footer, back-to-top button, image viewer and Ctrl K menu; links and contact details are in `src/lib/site.ts`
@@ -66,6 +66,6 @@ Projects are listed by `order`: 1 is the featured project on the homepage, the r
 - `src/components/ThemeToggle.astro`: the light/dark switch. The page follows the device setting until a visitor picks one
 - `src/lib/availability.ts`, `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
 - `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app
-- `public/media/roberto-santos.jpg`: the portrait in the hero
+- `public/media/roberto-santos.webp`: the portrait in the hero, cut out from `roberto-santos.jpg` so it sits on either theme
 - `public/Roberto-Santos-Resume.pdf`: the résumé behind the download links; replace the file to update it
 - `.github/workflows/deploy.yml`: builds and publishes on every push to `main`

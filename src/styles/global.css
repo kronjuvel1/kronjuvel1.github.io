@@ -157,11 +157,8 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The studio portrait has a white background: on the light theme it melts into the paper
-   with a slightly warm tone; on the dark theme it sits in a quiet frame. */
-.portrait { filter: sepia(.08) saturate(.95); mix-blend-mode: multiply; }
-:root[data-theme="dark"] .portrait { mix-blend-mode: normal; filter: sepia(.08) saturate(.95) brightness(.92); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .portrait { mix-blend-mode: normal; filter: sepia(.08) saturate(.95) brightness(.92); } }
+/* The portrait is a cut-out (transparent background), so it sits on the page in both themes. */
+.portrait { filter: none; }
 
 /* Carousel: the right edge fades out while there is more to scroll. */
 .carousel-wrap { position: relative; }

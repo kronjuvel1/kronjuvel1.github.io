@@ -16,8 +16,8 @@ tagline: Observability for IBM i (AS/400), now running at work against a live IB
 headline: From an AS/400 SQL query to Prometheus, Grafana and GitOps
 repo: https://github.com/kronjuvel1/lookout
 showcase: https://lookout-one-pi.vercel.app
-image: /media/eye-for-i/dashboard-light.jpg
-imageDark: /media/eye-for-i/dashboard-dark.jpg
+image: /media/lookout/dashboard-light.jpg
+imageDark: /media/lookout/dashboard-dark.jpg
 imageAlt: The Lookout for i Overview — CPU, system ASP and active jobs beside what is blocked on a person, a Needs attention feed with a fix-it link per alert, and the jobs using the most CPU.
 stack:
   - Node.js
