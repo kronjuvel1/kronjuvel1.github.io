@@ -157,8 +157,9 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The portrait keeps its own background in both themes, framed by a thin ink border. */
-.portrait { border: 1px solid var(--color-line-strong); box-sizing: border-box; }
+/* The portrait is matted like the screenshot frames: a hairline mat around the photo,
+   inside the same 1px ink rule the page uses to frame images. */
+.portrait { padding: 0.5rem; background: var(--color-panel); border: 1px solid var(--color-line-strong); box-sizing: border-box; outline: 1px solid var(--color-line); outline-offset: -0.5rem; }
 
 /* Carousel: the right edge fades out while there is more to scroll. */
 .carousel-wrap { position: relative; }
