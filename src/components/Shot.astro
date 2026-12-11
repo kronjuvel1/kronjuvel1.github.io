@@ -1,7 +1,7 @@
 ---
 // One screenshot: responsive WebP (640px and 1280px versions sit next to the original in public/),
 // an optional dark-theme version, and a button that opens it in the image viewer.
-// Pass the original path (".jpg" or ".png"); the "-640.webp" and "-1280.webp" files are used.
+// Pass the original path (".jpg" or ".png"); the "-640.webp", "-960.webp", and "-1280.webp" files are used.
 interface Props {
   src: string;
   dark?: string;
@@ -17,7 +17,7 @@ interface Props {
 }
 const { src, dark, alt, caption, width = 1280, height = 800, sizes = "(min-width: 1024px) 60vw, 100vw", eager = false, ratio = "16 / 10", class: cls, group } = Astro.props;
 const base = (p: string) => p.replace(/\.(jpe?g|png)$/i, "");
-const set = (p: string) => `${base(p)}-640.webp 640w, ${base(p)}-1280.webp 1280w`;
+const set = (p: string) => `${base(p)}-640.webp 640w, ${base(p)}-960.webp 960w, ${base(p)}-1280.webp 1280w`;
 const big = (p: string) => `${base(p)}-1280.webp`;
 const imgStyle = `aspect-ratio: ${ratio}`;
 ---

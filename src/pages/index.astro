@@ -238,27 +238,27 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
         <h2 id="cap-h" class="h2">What I work with</h2>
         <p class="mt-4 max-w-[34ch] text-[0.9375rem] leading-normal text-muted"><span class="text-ink">Production experience</span> is what I use at work today. <span class="text-ink">Hands-on projects</span> are from my own projects; underlined names open the project that uses them.</p>
       </div>
-      <dl class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-8" data-fade>
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-8" data-fade>
         {caps.map((c) => (
-          <div class="flex flex-col border-t border-line pb-8 pt-4">
+          <li class="flex flex-col border-t border-line pb-8 pt-4">
             <p class:list={["inline-flex items-center gap-2 font-mono text-[0.8125rem]", c.where === "Production experience" ? "text-ink" : "text-muted"]}>
               <span class:list={["size-2", c.where === "Production experience" ? "bg-ink" : "border border-current"]} aria-hidden="true"></span>{c.where}
             </p>
-            <dt class="mt-3 text-[var(--step-card)] font-[550] tracking-[-0.01em]">{c.area}</dt>
-            <dd class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+            <h3 class="mt-3 text-[var(--step-card)] font-[550] tracking-[-0.01em]">{c.area}</h3>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
               {c.tools.map((t, i) => {
                 const sep = i < c.tools.length - 1 ? ", " : "";
                 if (!Array.isArray(t)) return <>{t}{sep}</>;
                 const p = byId[t[1]];
                 return <><a class="evidence" href={p.data.detail} title={`See it in ${p.data.title}`}>{t[0]}<span class="sr-only"> (used in {p.data.title})</span></a>{sep}</>;
               })}
-            </dd>
+            </p>
             {usedIn(c).length > 0 && (
-              <dd class="meta mt-auto pt-3">Used in {usedIn(c).map((p, i) => <>{i > 0 && " · "}<a class="evidence" href={p.data.detail}>{p.data.title}</a></>)}</dd>
+              <p class="meta mt-auto pt-3">Used in {usedIn(c).map((p, i) => <>{i > 0 && " · "}<a class="evidence" href={p.data.detail}>{p.data.title}</a></>)}</p>
             )}
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </div>
   </section>
 

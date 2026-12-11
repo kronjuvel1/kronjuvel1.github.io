@@ -107,8 +107,9 @@ function buildScheduler(root: HTMLElement): void {
       b.type = "button";
       b.className = "day";
       b.setAttribute("aria-pressed", String(k === day));
-      b.setAttribute("aria-label", `${longDate.format(d)}, ${slots.length} time${slots.length > 1 ? "s" : ""} open`);
-      b.innerHTML = `<span class="wd">${wdFmt.format(d)}</span><span class="dn">${dnFmt.format(d)}</span><span class="mo">${monFmt.format(d)}</span>`;
+      // The accessible name starts with the visible text (WCAG 2.5.3), then adds how many times are open.
+      b.title = longDate.format(d);
+      b.innerHTML = `<span class="wd">${wdFmt.format(d)}</span><span class="dn">${dnFmt.format(d)}</span><span class="mo">${monFmt.format(d)}</span><span class="sr-only">, ${slots.length} time${slots.length > 1 ? "s" : ""} open</span>`;
       b.addEventListener("click", () => { day = k; slot = undefined; renderDays(); renderTimes(); renderSummary(); });
       daysEl.append(b);
     }

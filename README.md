@@ -18,7 +18,7 @@ npm run build    # static site in dist/
 
 ## Adding a project
 
-Each project is one Markdown file in `src/content/projects/`. Screenshots live in `public/media/`; next to each one, add `-640.webp` and `-1280.webp` versions (the site uses those). Copy an existing file, rename it, and edit the frontmatter. The body text becomes the description.
+Each project is one Markdown file in `src/content/projects/`. Screenshots live in `public/media/`; next to each one, add `-640.webp`, `-960.webp`, and `-1280.webp` versions (the site uses those). Copy an existing file, rename it, and edit the frontmatter. The body text becomes the description.
 
 ```md
 ---
