@@ -3,7 +3,7 @@
 // the repository is still kronjuvel1/lookout. Every claim here is backed by the project repository
 // (README, docs/adr, CI workflows), except where noted as how I run it at work.
 import Base from "../../layouts/Base.astro";
-import LookoutDiagram from "../../components/LookoutDiagram.astro";
+import LookoutArchitecture from "../../components/LookoutArchitecture.astro";
 import CaseHead from "../../components/case/CaseHead.astro";
 import CaseSection from "../../components/case/CaseSection.astro";
 import CaseNext from "../../components/case/CaseNext.astro";
@@ -71,19 +71,53 @@ const links: [string, string][] = [
   ["Security controls", doc("docs/security-controls.md")],
   ["Free demo environment", doc("docs/lite.md")],
 ];
+// What is live, what is simulated, and what is planned. Planned items are the "next step" lines in
+// the project README and docs/cloud.md.
+const status: { state: string; mark: "live" | "demo" | "planned"; items: string[] }[] = [
+  { state: "Live", mark: "live", items: [
+    "In use at work on an office RHEL 9 VM: Docker Compose, HTTPS through Caddy, sign-in required",
+    "Reads a live IBM i 7.4 partition every 15 seconds, read-only",
+  ] },
+  { state: "Simulated", mark: "demo", items: [
+    "The public demo runs in the browser on simulated data for a five-partition fleet",
+    "Every screenshot on this page is from demo data",
+  ] },
+  { state: "Planned", mark: "planned", items: [
+    "A per-system collector, so one server can watch several partitions (today a server watches the one it is configured for)",
+    "OpenTelemetry traces from the collector, to see which IBM i query is slow",
+  ] },
+];
+
+// From docs/security-controls.md. SOC 2-aligned design, not an audited report.
+const security: [string, string][] = [
+  ["IBM i access", "A monitor profile with *JOBCTL and *USE on QSYSOPR, never *ALLOBJ. Lookout for i only ever runs SELECT."],
+  ["Sign-in", "scrypt-hashed passwords, signed HttpOnly cookies, and a lockout after 10 failed attempts. Every sign-in is logged as JSON."],
+  ["Browser", "A hash-locked Content-Security-Policy with no unsafe-inline scripts, plus COOP, CORP, nosniff, and frame-ancestors 'none' on every response."],
+  ["Transport", "HTTPS through Caddy for the office deployment."],
+  ["Supply chain", "Trivy fails the build on fixable critical CVEs, checkov scans Terraform, Dependabot keeps dependencies current, and actions are pinned to commit SHAs."],
+  ["Containers", "Non-root, read-only root filesystem, all capabilities dropped, and seccomp RuntimeDefault in the Kubernetes chart."],
+];
+
+// What running it against a real partition changed. From the project notes and ADRs.
+const lessons: { title: string; body: string }[] = [
+  { title: "Real partitions differ from the documentation", body: "Running it against a live IBM i drove release-aware query fallbacks: a query that a release or a profile refuses now leaves one panel empty and says why, instead of stopping the collector." },
+  { title: "Normal isn't always green", body: "Install-media subsystems are inactive on purpose. The alert rules now ignore them, so operators only see subsystems that should be running and aren't." },
+  { title: "Monitoring must outlive what it monitors", body: "Tying readiness to the IBM i would take the dashboard down exactly when operators need it. Readiness only checks that Lookout for i can serve; IBM i reachability is an alert instead." },
+];
+
 ---
 <Base
   title="Lookout for i · Roberto Santos"
-  description="Lookout for i: an open-source observability stack for IBM i (AS/400). Architecture, engineering decisions, deployment, and screenshots."
+  description="Lookout for i: bringing modern observability practices to enterprise IBM i environments. Architecture, engineering decisions, deployment, security, and lessons from running it against a live partition."
   ogTitle="Lookout for i: observability for IBM i"
   path="/projects/lookout/"
 >
   <CaseHead
     project={p}
     n={projectNumber(all, p)}
-    lead="Observability for IBM i (AS/400). Read-only by design, deployed from one container image to a laptop, a RHEL office server, k3s, or AWS EKS."
+    lead="Bringing modern observability practices to enterprise IBM i environments. Read-only by design, deployed from one container image to a laptop, a RHEL office server, k3s, or AWS EKS."
     caption="Overview dashboard"
-    facts={[["Year", String(p.data.date.getFullYear())], ["Type", "Independent project"], ["At work", "Office RHEL 9 VM, watching a live IBM i 7.4 partition"], ["Repo", "kronjuvel1/lookout"]]}
+    facts={[["Year", String(p.data.date.getFullYear())], ["Type", "Independent engineering initiative"], ["Status", "In use at work against a live IBM i 7.4 partition"], ["Repo", "kronjuvel1/lookout"]]}
     links={[
       { label: "Live demo (simulated data)", href: showcase!, primary: true },
       { label: "Source code", href: repo! },
@@ -92,90 +126,130 @@ const links: [string, string][] = [
   />
 
   <nav aria-label="On this page" class="wrap mt-14">
-    <p class="flex flex-wrap gap-x-7 gap-y-2 border-b border-line border-t-0 py-3.5 font-mono text-[0.8125rem] text-muted">
-      {[["overview", "01 Overview"], ["architecture", "02 Architecture"], ["stack", "03 Technology"], ["decisions", "04 Decisions"], ["challenges", "05 Challenges"], ["deploy", "06 Deployment"], ["screens", "07 Screens"], ["links", "08 Links"]].map(([id, label]) => (
+    <p class="flex flex-wrap gap-x-6 gap-y-0 border-b border-line py-1.5 font-mono text-[0.8125rem] text-muted">
+      {[["overview", "01 Challenge"], ["architecture", "02 Architecture"], ["stack", "03 Technology"], ["decisions", "04 Decisions"], ["challenges", "05 Problems"], ["deploy", "06 Deployment"], ["security", "07 Security"], ["lessons", "08 Lessons"], ["screens", "09 Screens"], ["links", "10 Links"]].map(([id, label]) => (
         <a class="nav-link" href={`#${id}`}>{label}</a>
       ))}
     </p>
   </nav>
 
   <div class="mt-14">
-    <CaseSection id="overview" n="01" label="Overview" title="What it does">
-      <p class="max-w-[64ch] text-[1.06rem]">Checking an IBM i usually means opening a 5250 session and running commands like WRKACTJOB and WRKMSG QSYSOPR, one at a time. Lookout for i reads the same information through IBM i SQL services every 15 seconds and puts it where the rest of IT already looks.</p>
-      <dl class="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] gap-x-8">
-        {does.map(([t, d]) => <div class="border-t border-line pb-6 pt-4"><dt class="text-[1.06rem] font-[550]">{t}</dt><dd class="mt-2 text-[0.94rem] leading-normal text-muted">{d}</dd></div>)}
+    <CaseSection id="overview" n="01" label="Overview" title="The engineering challenge">
+      <p class="lead max-w-[38ch]">Bringing modern observability practices to enterprise IBM i environments.</p>
+      <p class="mt-4 max-w-[64ch]">Checking an IBM i usually means opening a 5250 session and running commands like WRKACTJOB and WRKMSG QSYSOPR, one at a time. Lookout for i reads the same information through IBM i SQL services every 15 seconds, read-only, and puts it where the rest of IT already looks: a dashboard, Prometheus metrics, alerts, and reports.</p>
+      <dl class="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-x-8">
+        {does.map(([t, d]) => <div class="border-t border-line pb-6 pt-4"><dt class="text-[1.0625rem] font-[550]">{t}</dt><dd class="mt-2 text-[0.9375rem] leading-normal text-muted">{d}</dd></div>)}
       </dl>
-      <p class="text-muted">At work it runs on an office RHEL 9 VM with Docker Compose, watching a live IBM i 7.4 partition.</p>
+      <h3 class="label mt-4">Implementation status</h3>
+      <dl class="mt-3 grid gap-x-8 gap-y-6 md:grid-cols-3">
+        {status.map((st) => (
+          <div class="border-t border-line pt-4">
+            <dt class="flex items-center gap-2 font-medium">
+              <span class:list={["size-2.5", st.mark === "live" ? "bg-ink" : st.mark === "demo" ? "border border-ink" : "border border-dashed border-muted"]} aria-hidden="true"></span>{st.state}
+            </dt>
+            {st.items.map((it) => <dd class="mt-2 text-[0.9375rem] leading-normal text-muted">{it}</dd>)}
+          </div>
+        ))}
+      </dl>
     </CaseSection>
 
-    <CaseSection id="architecture" n="02" label="Architecture" title="How data flows">
-      <LookoutDiagram />
+    <CaseSection id="architecture" n="02" label="Architecture" title="How a reading travels">
+      <p class="mb-6 max-w-[64ch] text-muted">One container does the collecting, the evaluating, and the serving. Everything outside it is standard Prometheus tooling, which only reads what Lookout for i exposes on /metrics.</p>
+      <LookoutArchitecture />
     </CaseSection>
 
     <CaseSection id="stack" n="03" label="Technology" title="What it's built with">
+      <p class="mb-5 max-w-[64ch] text-muted">No runtime dependencies in the collector, and no build step for the dashboard. The platform around it is where the tooling lives.</p>
       <dl class="grid border-b border-line">
         {stack.map(([area, tools]) => (
           <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-            <dt class="meta pt-0.5">{area}</dt><dd class="text-[0.94rem]">{tools}</dd>
+            <dt class="meta pt-0.5">{area}</dt><dd class="text-[0.9375rem]">{tools}</dd>
           </div>
         ))}
       </dl>
     </CaseSection>
 
     <CaseSection id="decisions" n="04" label="Decisions" title="Engineering decisions">
+      <p class="mb-5 max-w-[64ch] text-muted">Each decision is written up as an architecture decision record in the repository.</p>
       <ol class="border-b border-line">
         {decisions.map((d, i) => (
           <li class="flex flex-wrap gap-x-6 gap-y-2 border-t border-line py-5">
             <span class="meta w-12 flex-none pt-1">D.{String(i + 1).padStart(2, "0")}</span>
-            <div class="flex-[1_1_28rem]">
+            <div class="min-w-0 flex-[1_1_24rem]">
               <h3 class="text-[1.125rem] font-[550]">{d.title}</h3>
-              <p class="mt-2 max-w-[72ch] text-[0.94rem] leading-normal text-muted">{d.body}</p>
+              <p class="mt-2 max-w-[72ch] text-[0.9375rem] leading-normal text-muted">{d.body}</p>
             </div>
-            {d.adr && <a class="link self-start font-mono text-[0.8125rem] font-normal" href={doc(d.adr)} target="_blank" rel="noopener">ADR {d.adr.match(/(\d{4})/)?.[1]} ↗</a>}
+            {d.adr && <a class="link self-start font-mono text-[0.8125rem] font-normal" href={doc(d.adr)} target="_blank" rel="noopener">ADR {d.adr.match(/(\d{4})/)?.[1]} <span aria-hidden="true">↗</span></a>}
           </li>
         ))}
       </ol>
     </CaseSection>
 
-    <CaseSection id="challenges" n="05" label="Challenges" title="Problems and fixes">
-      <div class="hidden grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 pb-2 font-mono text-[0.8125rem] uppercase tracking-[0.05em] text-muted sm:grid"><span>Problem</span><span>What I did</span></div>
+    <CaseSection id="challenges" n="05" label="Problems" title="Problems and fixes">
+      <div class="hidden grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 pb-2 font-mono text-[0.8125rem] uppercase tracking-[0.05em] text-muted sm:grid" aria-hidden="true"><span>Problem</span><span>What I did</span></div>
       <ol class="border-b border-line">
         {challenges.map((c) => (
           <li class="grid gap-2 border-t border-line py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
             <h3 class="text-[1rem] font-medium">{c.problem}</h3>
-            <p class="text-[0.94rem] leading-normal text-muted">{c.solution}{c.adr && <> <a class="link font-normal" href={doc(c.adr)} target="_blank" rel="noopener">Read the ADR</a></>}</p>
+            <p class="text-[0.9375rem] leading-normal text-muted">{c.solution}{c.adr && <> <a class="link link-inline font-normal" href={doc(c.adr)} target="_blank" rel="noopener">Read the ADR</a></>}</p>
           </li>
         ))}
       </ol>
     </CaseSection>
 
     <CaseSection id="deploy" n="06" label="Deployment" title="One image, four ways to run it">
+      <p class="mb-5 max-w-[64ch] text-muted">The same multi-arch container image runs everywhere. The office server is the one in daily use; the others are tested in CI.</p>
       <dl class="grid border-b border-line">
         {deployments.map(([where, how]) => (
           <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
-            <dt class="font-medium">{where}</dt><dd class="text-[0.94rem] text-muted">{how}</dd>
+            <dt class="font-medium">{where}</dt><dd class="text-[0.9375rem] text-muted">{how}</dd>
           </div>
         ))}
       </dl>
     </CaseSection>
 
-    <section id="screens" class="wrap">
+    <CaseSection id="security" n="07" label="Security" title="Locked down by default">
+      <p class="mb-5 max-w-[64ch] text-muted">A monitoring tool is still a way into production, so it is built to be harmless if compromised. This is SOC 2-aligned design, not an audited report.</p>
+      <dl class="grid border-b border-line">
+        {security.map(([area, what]) => (
+          <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <dt class="meta pt-0.5">{area}</dt><dd class="text-[0.9375rem]">{what}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-4 text-[0.9375rem] text-muted">Known gaps, such as manual secret rotation, are listed in the <a class="link link-inline font-normal" href={doc("docs/security-controls.md")} target="_blank" rel="noopener">security controls</a>.</p>
+    </CaseSection>
+
+    <CaseSection id="lessons" n="08" label="Lessons" title="What running it live taught me">
+      <ol class="grid gap-x-8 gap-y-6 md:grid-cols-3">
+        {lessons.map((l, i) => (
+          <li class="border-t border-line pt-4">
+            <p class="meta">L.{String(i + 1).padStart(2, "0")}</p>
+            <h3 class="mt-2 text-[1.0625rem] font-[550]">{l.title}</h3>
+            <p class="mt-2 text-[0.9375rem] leading-normal text-muted">{l.body}</p>
+          </li>
+        ))}
+      </ol>
+    </CaseSection>
+
+    <section id="screens" class="wrap" aria-labelledby="screens-h">
       <div class="section">
-        <p class="label">07 / Screens</p>
-        <div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-6">
+        <p class="label">09 / Screens</p>
+        <h2 id="screens-h" class="h2">Screens <span class="font-normal text-muted">· demo data</span></h2>
+        <div class="mt-[var(--space-head)] grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-6">
           {shots.map((s, i) => (
-            <figure data-fade class:list={[s.w / s.h > 2 && "sm:col-span-full"]}>
-              <Shot src={s.light} dark={s.dark} alt={s.caption} caption={`Fig. ${i + 2} — ${s.caption}`} class="shot" width={s.w} height={s.h} ratio={`${s.w} / ${s.h}`} sizes="(min-width: 768px) 46vw, 92vw" group="case" />
-              <figcaption class="meta mt-2.5 leading-normal">Fig. {i + 2} — {s.caption}</figcaption>
+            <figure data-fade class:list={["min-w-0", s.w / s.h > 2 && "sm:col-span-full"]}>
+              <Shot src={s.light} dark={s.dark} alt={s.caption} caption={`Fig. ${i + 3} — ${s.caption}`} class="shot" width={s.w} height={s.h} ratio={`${s.w} / ${s.h}`} sizes="(min-width: 768px) 46vw, 92vw" group="case" />
+              <figcaption class="caption">Fig. {i + 3} — {s.caption}</figcaption>
             </figure>
           ))}
         </div>
       </div>
     </section>
 
-    <CaseSection id="links" n="08" label="Links" title="Read more">
+    <CaseSection id="links" n="10" label="Links" title="Read more">
       <ul class="border-b border-line">
-        {links.map(([label, href]) => <li class="border-t border-line py-3"><a class="link" href={href} target="_blank" rel="noopener">{label} ↗</a></li>)}
+        {links.map(([label, href]) => <li class="border-t border-line"><a class="link" href={href} target="_blank" rel="noopener">{label} <span aria-hidden="true">↗</span></a></li>)}
       </ul>
     </CaseSection>
   </div>

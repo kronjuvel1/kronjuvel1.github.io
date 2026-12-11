@@ -1,0 +1,89 @@
+---
+// Lookout for i's architecture, from the flowchart in the project README (kronjuvel1/lookout).
+// Three lanes, left to right on wide screens and top to bottom on phones:
+//   IBM i partition  →  Lookout for i (one Node.js container)  →  monitoring stack.
+// Only the connections that exist are drawn: the collector reads the IBM i over ODBC; the engine
+// serves the dashboard, /metrics, and health probes; Prometheus scrapes /metrics and feeds both
+// Alertmanager and Grafana; Alertmanager notifies people and sends firing alerts back to the dashboard.
+---
+<figure class="arch" aria-labelledby="arch-cap">
+  <ol class="arch-lanes">
+    <li class="arch-lane">
+      <p class="arch-lane-h"><span class="arch-n">1</span>IBM i partition</p>
+      <div class="arch-box">
+        <p class="arch-t">SQL services</p>
+        <p class="arch-d">QSYS2.SYSTEM_STATUS, ACTIVE_JOB_INFO, MESSAGE_QUEUE_INFO, SYSDISKSTAT, and more</p>
+        <p class="arch-tag">read-only: SELECT</p>
+      </div>
+    </li>
+
+    <li class="arch-link" aria-hidden="true"><span class="arch-arrow"></span><span class="arch-l">ODBC · every 15 s</span></li>
+
+    <li class="arch-lane">
+      <p class="arch-lane-h"><span class="arch-n">2</span><span>Lookout for i<span class="arch-sub">one Node.js container</span></span></p>
+      <div class="arch-box">
+        <p class="arch-t">Collector</p>
+        <p class="arch-d">Runs the queries on a 15-second cycle</p>
+      </div>
+      <p class="arch-down" aria-hidden="true">↓</p>
+      <div class="arch-box arch-box-ink">
+        <p class="arch-t">Engine</p>
+        <p class="arch-d">Keeps history, evaluates alert rules and SLOs</p>
+      </div>
+      <p class="arch-down" aria-hidden="true">↓</p>
+      <div class="arch-outs">
+        <div class="arch-box"><p class="arch-t">Dashboard + JSON API</p><p class="arch-d">For operators, with reports</p></div>
+        <div class="arch-box"><p class="arch-t">/metrics</p><p class="arch-d">Prometheus format</p></div>
+        <div class="arch-box"><p class="arch-t">/healthz · /readyz</p><p class="arch-d">Liveness and readiness</p></div>
+      </div>
+    </li>
+
+    <li class="arch-link" aria-hidden="true"><span class="arch-arrow"></span><span class="arch-l">/metrics, scraped</span></li>
+
+    <li class="arch-lane">
+      <p class="arch-lane-h"><span class="arch-n">3</span>Monitoring stack</p>
+      <div class="arch-box">
+        <p class="arch-t">Prometheus</p>
+        <p class="arch-d">30 days of history, alert rules</p>
+      </div>
+      <p class="arch-down" aria-hidden="true">↓</p>
+      <div class="arch-outs arch-outs-2">
+        <div class="arch-box"><p class="arch-t">Alertmanager</p><p class="arch-d">Routing, grouping, inhibition → Slack, Teams, email, webhooks</p></div>
+        <div class="arch-box"><p class="arch-t">Grafana</p><p class="arch-d">Provisioned dashboard</p></div>
+      </div>
+      <p class="arch-back"><span aria-hidden="true">↺</span> Alertmanager also sends firing alerts back to the dashboard</p>
+    </li>
+  </ol>
+  <figcaption id="arch-cap" class="caption">
+    Fig. 2 — How a reading travels: the collector reads the IBM i over ODBC (1), the engine serves the dashboard and /metrics (2), and Prometheus scrapes /metrics and feeds Alertmanager and Grafana (3). The same engine runs in the browser against demo data, which is how the public demo works with no server.
+  </figcaption>
+</figure>
+
+<style>
+  .arch-lanes { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+  @media (min-width: 900px) {
+    .arch-lanes { grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1.25fr) 6.5rem minmax(0, 1fr); align-items: start; gap: 0; }
+  }
+  .arch-lane { min-width: 0; border: 1px solid var(--color-line-strong); padding: 1rem; background: var(--color-panel); }
+  .arch-lane-h { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.875rem; font-weight: 600; font-size: 0.9375rem; }
+  .arch-sub { display: block; font-weight: 400; font-size: 0.875rem; color: var(--color-muted); }
+  .arch-n { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--color-ink); font-family: var(--font-mono); font-size: var(--step-meta); font-weight: 400; flex: none; }
+  .arch-box { border: 1px solid var(--color-line); padding: 0.625rem 0.75rem; background: var(--color-rack); }
+  .arch-box-ink { border-color: var(--color-ink); }
+  .arch-t { font-family: var(--font-mono); font-size: 0.875rem; color: var(--color-ink); }
+  .arch-d { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); }
+  .arch-tag { margin-top: 0.5rem; display: inline-block; border: 1px solid var(--color-ink); padding: 0.1rem 0.4rem; font-family: var(--font-mono); font-size: var(--step-meta); }
+  .arch-down { text-align: center; font-family: var(--font-mono); color: var(--color-muted); line-height: 1.6; }
+  .arch-outs { display: grid; gap: 0.5rem; }
+  .arch-back { margin-top: 0.875rem; padding-top: 0.75rem; border-top: 1px dashed var(--color-line); font-size: 0.875rem; color: var(--color-muted); }
+
+  /* The link between lanes: a down arrow with its label on phones, a right arrow on wide screens. */
+  .arch-link { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.25rem 0; font-family: var(--font-mono); font-size: var(--step-meta); color: var(--color-muted); }
+  .arch-arrow { position: relative; width: 1px; height: 1.75rem; background: var(--color-ink); }
+  .arch-arrow::after { content: ""; position: absolute; left: -4px; bottom: -1px; border: 4.5px solid transparent; border-top: 6px solid var(--color-ink); border-bottom: 0; }
+  @media (min-width: 900px) {
+    .arch-link { flex-direction: column-reverse; gap: 0.4rem; padding: 0 0.5rem; margin-top: 4.25rem; text-align: center; }
+    .arch-arrow { width: 100%; height: 1px; }
+    .arch-arrow::after { left: auto; right: -1px; bottom: -4px; border: 4.5px solid transparent; border-left: 6px solid var(--color-ink); border-right: 0; }
+  }
+</style>

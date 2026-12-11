@@ -52,8 +52,9 @@ const leadership: [role: string, org: string, when: string][] = [
 
 // Lookout for i, the featured project. Every line comes from the project's README and case study.
 const lookout = {
-  problem: "Checking an IBM i usually means a 5250 session and one command at a time.",
-  overview: "Lookout for i reads the same information through IBM i SQL services every 15 seconds and puts it where the rest of IT already looks: a live dashboard, Prometheus alerts, and Excel reports.",
+  purpose: "Bringing modern observability practices to enterprise IBM i environments.",
+  challenge: "Checking an IBM i usually means a 5250 session and one command at a time. Lookout for i gives operations the same visibility the rest of IT has: it reads IBM i SQL services every 15 seconds, read-only, and turns them into a live dashboard, Prometheus metrics, alerting, and reports.",
+  flow: ["IBM i SQL services", "ODBC, every 15 s", "Collector", "Engine", "Dashboard and /metrics", "Prometheus", "Alertmanager and Grafana"],
   does: [
     "A live operator dashboard: CPU, active jobs, QSYSOPR messages, storage, subsystems, and alerts",
     "Prometheus metrics with alert rules, SLO burn-rate alerts, and a Grafana dashboard",
@@ -114,14 +115,15 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
           <div class="min-w-0">
             <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <span class="font-mono text-[3.5rem] leading-[0.85] tracking-[-0.06em]" aria-hidden="true">{projectNumber(all, main)}</span>
-              <span class="label uppercase tracking-[0.06em]">Flagship · {m.kind}</span>
+              <span class="label uppercase tracking-[0.06em]">Flagship · Independent engineering initiative</span>
             </p>
             <h3 id="lookout-h" class="mt-5 font-semibold leading-none tracking-[-0.045em]" style="font-size: var(--step-project)">{m.title}</h3>
             <p class="mt-2.5 text-[1.0625rem] text-muted">{m.category}</p>
           </div>
           <div class="min-w-0 lg:pt-2">
-            <p class="lead">{lookout.problem}</p>
-            <p class="mt-3 max-w-[60ch] text-muted">{lookout.overview}</p>
+            <p class="lead">{lookout.purpose}</p>
+            <h4 class="label mt-6">The engineering challenge</h4>
+            <p class="mt-2 max-w-[62ch] text-muted">{lookout.challenge}</p>
           </div>
         </div>
 
@@ -141,8 +143,15 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
           ))}
         </div>
 
-        <!-- What it does · Built with · Where it runs -->
-        <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+        <!-- The real data flow, in one line; the full diagram is in the case study. -->
+        <div class="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-line pt-4">
+          <h4 class="label">Architecture</h4>
+          <a class="link text-[0.9375rem]" href={`${m.detail}#architecture`}>See the full diagram <span aria-hidden="true">→</span></a>
+          <ol class="pipeline basis-full" aria-label="How a reading travels">{lookout.flow.map((s, i) => <li class:list={[i === 1 && "text-muted"]}>{s}</li>)}</ol>
+        </div>
+
+        <!-- What it does · Built with · Status -->
+        <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
           <div class="min-w-0 border-t border-line pt-4">
             <h4 class="label">What it does</h4>
             <ul class="bullets mt-3 text-[0.9375rem] leading-normal">{lookout.does.map((d) => <li>{d}</li>)}</ul>
@@ -152,11 +161,11 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
             <ul class="mt-3 flex flex-wrap gap-2" aria-label="Technology stack">{lookout.stack.map((s) => <li class="tag">{s}</li>)}</ul>
           </div>
           <div class="min-w-0 border-t border-line pt-4 md:col-span-2 lg:col-span-1">
-            <h4 class="label">Where it runs</h4>
+            <h4 class="label">Status</h4>
             <dl class="mt-3 grid gap-3 text-[0.9375rem] leading-normal">
-              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2 bg-ink" aria-hidden="true"></span>In use at work</dt><dd class="mt-0.5 text-muted">Docker Compose on an office RHEL 9 VM, reading a live IBM i 7.4 partition.</dd></div>
-              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2 border border-ink" aria-hidden="true"></span>Public demo</dt><dd class="mt-0.5 text-muted">Runs in your browser on simulated data. The screenshots above are demo data too.</dd></div>
-              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2 border border-muted" aria-hidden="true"></span>Also runs on</dt><dd class="mt-0.5 text-muted">A laptop, k3s, or AWS EKS: the same container image, with Helm, Terraform, and Argo CD.</dd></div>
+              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2.5 bg-ink" aria-hidden="true"></span>Live</dt><dd class="mt-0.5 text-muted">In use at work: Docker Compose on an office RHEL 9 VM, behind Caddy TLS, reading a live IBM i 7.4 partition.</dd></div>
+              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2.5 border border-ink" aria-hidden="true"></span>Simulated</dt><dd class="mt-0.5 text-muted">The public demo and these screenshots run on demo data.</dd></div>
+              <div><dt class="flex items-center gap-2 font-medium"><span class="size-2.5 border border-dashed border-muted" aria-hidden="true"></span>Planned</dt><dd class="mt-0.5 text-muted">A per-system collector for several partitions per server, and OpenTelemetry traces.</dd></div>
             </dl>
           </div>
         </div>
