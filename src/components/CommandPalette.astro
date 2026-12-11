@@ -4,10 +4,10 @@ interface Props { github: string; linkedin: string; email: string; mainTitle: st
 const { github, linkedin, email, mainTitle, mainRepo, mainShowcase, mainDetail } = Astro.props;
 
 const items = [
-  { label: "Experience", hint: "Section", action: "goto", value: "#experience" },
-  { label: "Projects", hint: "Section", action: "goto", value: "#projects" },
+  { label: "Work", hint: "Section", action: "goto", value: "#work" },
   ...(mainDetail ? [{ label: `${mainTitle} case study`, hint: "Project page", action: "nav", value: mainDetail }] : []),
-  { label: "Skills", hint: "Section", action: "goto", value: "#skills" },
+  { label: "Capabilities", hint: "Section", action: "goto", value: "#capabilities" },
+  { label: "Experience", hint: "Section", action: "goto", value: "#experience" },
   { label: "Education", hint: "Section", action: "goto", value: "#education" },
   { label: "Contact", hint: "Section", action: "goto", value: "#contact" },
   { label: "Book a call", hint: "Pick a time", action: "goto", value: "#meet" },
@@ -21,26 +21,26 @@ const items = [
   { label: "Download résumé", hint: "PDF", action: "open", value: "/Roberto-Santos-Resume.pdf" },
 ];
 ---
-<dialog data-palette data-lenis-prevent aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
-  <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line-strong bg-panel shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)]">
+<dialog data-palette aria-label="Jump to" class="palette m-0 w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-rack/70 backdrop:backdrop-blur-sm">
+  <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden border border-line-strong bg-panel">
     <div class="flex items-center gap-3 border-b border-line px-4">
       <span class="font-mono text-muted" aria-hidden="true">/</span>
       <input data-palette-input type="text" placeholder="Search sections and links" autocomplete="off" spellcheck="false"
         role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
         class="h-14 w-full bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted" />
-      <kbd class="rounded bg-sunken px-1.5 py-0.5 font-mono text-[0.72rem] text-muted ring-1 ring-line">Esc</kbd>
+      <kbd class="bg-sunken px-1.5 py-0.5 font-mono text-[0.8125rem] text-muted ring-1 ring-line">Esc</kbd>
     </div>
     <ul id="palette-list" role="listbox" data-palette-list class="max-h-[50vh] overflow-y-auto p-2">
       {items.map((it) => (
         <li role="option" aria-selected="false" data-action={it.action} data-value={it.value}
-          class="flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 aria-selected:bg-sunken">
+          class="flex cursor-pointer items-center justify-between gap-4 px-3 py-2.5 aria-selected:bg-sunken">
           <span>{it.label}</span>
           <span class="truncate text-[0.85rem] text-muted">{it.hint}</span>
         </li>
       ))}
     </ul>
-    <p data-palette-empty hidden class="px-5 pb-5 pt-1 text-[0.95rem] text-muted">Nothing matches. Try “skills” or “email”.</p>
-    <p data-palette-status role="status" class="border-t border-line px-4 py-2.5 text-[0.82rem] text-muted">↑ ↓ to move, Enter to open</p>
+    <p data-palette-empty hidden class="px-5 pb-5 pt-1 text-[0.95rem] text-muted">Nothing matches. Try “work” or “email”.</p>
+    <p data-palette-status role="status" class="border-t border-line px-4 py-2.5 text-[0.8125rem] text-muted">↑ ↓ to move, Enter to open</p>
   </div>
 </dialog>
 

@@ -4,9 +4,9 @@ Portfolio site for Roberto Santos — an IT professional working across the stac
 
 **Live:** https://kronjuvel1.github.io
 
-Built with Astro, Tailwind CSS v4, GSAP, Lenis and React Bits; deployed to GitHub Pages by GitHub Actions on every push to `main`.
+Built with Astro, Tailwind CSS v4 and GSAP, set in Geist and Geist Mono; deployed to GitHub Pages by GitHub Actions on every push to `main`.
 
-All motion is skipped for visitors who ask for reduced motion: Lenis stays off and every element renders in its final state.
+All motion is skipped for visitors who ask for reduced motion: every element renders in its final state.
 
 ## Run locally
 
@@ -49,25 +49,23 @@ decisions:                         # optional
 What it does, in a short paragraph.
 ```
 
-The newest project with `main: true` (by `date`) drives the featured section. Every other project, including older main projects, is listed under "Other projects". A new project without `main: true` never takes over the featured section.
-
-In the featured section a project shows its `video` if it has one, otherwise its `image`. Under "More work" each project card shows its `image` (or video `poster`) at the top. Media is optional — a featured project renders cleanly from its headline, links, stack and decisions alone.
+Projects are listed by `order`: 1 is the featured project on the homepage, the rest go in the "More work" carousel. `kind` is the short label ("Personal project"), and `short` is the one line on the carousel card. A project with `detail: /projects/<slug>/` gets a case study page built from its Markdown file (`src/pages/projects/[slug].astro`); Lookout for i has its own hand-written page.
 
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the homepage, with experience, skills and leadership as plain data at the top of the file. Six sections: Hero → Experience → Projects → Skills → Education → Contact. The newest `main: true` project is the featured card; the rest share one card style (`src/components/ProjectCard.astro`)
-- `src/pages/projects/eye-for-i.astro`: the Eye for i case study (overview, architecture, technology, decisions, challenges, deployment, screenshots, links). Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`, the project's name before December 2026); screenshots and the logo are in `public/media/eye-for-i/`. The old `/projects/lookout/` address redirects here (`astro.config.mjs`)
-- `src/layouts/Base.astro`: the shared head, header, footer and Ctrl K menu for every page; links and contact details are in `src/lib/site.ts`
-- Long content is folded with `<details>`: other projects' write-ups and stacks, the featured project's design decisions after the first three, and the call scheduler (it opens itself from any "Book a call" link)
-- `src/scripts/smooth-scroll.ts`: Lenis smooth scrolling, synced with GSAP ScrollTrigger; in-page links and the tucking header
-- `src/scripts/motion.ts`: GSAP motion, one kind only: a short fade-up for the hero on load and for every `data-fade` block as it scrolls in (the name in the hero is animated by React Bits SplitText)
-- `src/components/react-bits/`: the React Bits SplitText component that animates the hero name, rendered as a React island
-- `src/components/CommandPalette.astro`: the Ctrl/⌘ K jump menu
-- `src/components/ThemeToggle.astro`: the light/dark switch. The page follows the device setting until a visitor picks one; the colors for both themes are in `src/styles/global.css`
-- `src/lib/availability.ts`: when people can book a call, meeting types, and an optional Cal.com/Calendly link
-- `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
-- `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app (a bare `mailto:` does nothing on computers with no mail app set up)
+- `src/pages/index.astro`: the homepage, with experience, skills and leadership as plain data at the top of the file. Hero → 01 Capabilities → 02 Selected work (featured project, then the carousel) → 03 Experience → 04 Education → 05 Contact
+- `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/eye-for-i/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
+- `src/pages/projects/[slug].astro`: case studies for the other projects, from their Markdown files
+- `src/components/case/`: the shared case study header, numbered section and "next case study" link
+- `src/layouts/Base.astro`: the shared head, sticky header (the name slides in once the headline has scrolled away), footer, back-to-top button, image viewer and Ctrl K menu; links and contact details are in `src/lib/site.ts`
+- `src/components/Lightbox.astro`: the image viewer. Any element with `data-zoom-src` opens it; Esc, the × button or a click outside closes it
+- `src/styles/global.css`: colours for both themes, type and the shared components (buttons, links, frames, facts)
+- `src/scripts/smooth-scroll.ts`: native smooth scrolling, the header behaviour and the active section link
+- `src/scripts/motion.ts`: GSAP fade-up for every `data-fade` block as it scrolls in
+- `src/components/ThemeToggle.astro`: the light/dark switch. The page follows the device setting until a visitor picks one
+- `src/lib/availability.ts`, `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
+- `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app
 - `public/media/roberto-santos.jpg`: the portrait in the hero
-- `public/Roberto-Santos-Resume.pdf`: the résumé behind the hero and header download buttons; replace the file to update it
+- `public/Roberto-Santos-Resume.pdf`: the résumé behind the download links; replace the file to update it
 - `.github/workflows/deploy.yml`: builds and publishes on every push to `main`

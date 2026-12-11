@@ -38,7 +38,7 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
 
   <form class="panel-hard flex flex-col p-6 sm:p-8" data-form novalidate>
     <h3 class="step-h"><span class="step-n" aria-hidden="true">4</span>Send the invite</h3>
-    <p class="summary mt-4 rounded-md border border-line bg-sunken px-4 py-3 leading-snug" data-summary aria-live="polite"></p>
+    <p class="summary mt-4 border border-line bg-sunken px-4 py-3 leading-snug" data-summary aria-live="polite"></p>
 
     <div class="mt-5 grid gap-4">
       <label class="grid gap-1.5 text-[0.92rem]">Your name
@@ -80,22 +80,22 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
 </div>
 
 <style>
-  .panel-hard { border: 1px solid var(--color-line); border-radius: 8px; }
+  .panel-hard { border: 1px solid var(--color-line); }
   .step-h { display: flex; align-items: baseline; gap: 0.6rem; font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
   .step-n { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 400; color: var(--color-muted); }
 
-  .type-opt { display: block; cursor: pointer; border: 1px solid var(--color-line-strong); border-radius: 6px; padding: 0.8rem 1rem; transition: border-color .2s, background-color .2s, color .2s; }
-  .type-opt:hover { border-color: var(--color-ink); }
+  .type-opt { display: block; cursor: pointer; border: 1px solid var(--color-line-strong); padding: 0.8rem 1rem; transition: border-color .2s, background-color .2s, color .2s; }
+  .type-opt:hover { border-color: var(--color-accent); }
   .type-opt:has(input:checked) { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-rack); }
   .type-opt:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 
-  .scheduler :global(.day) { display: grid; justify-items: center; min-width: 4.2rem; padding: 0.55rem 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 6px; line-height: 1.15; transition: border-color .2s, background-color .2s, color .2s; }
-  .scheduler :global(.day .wd), .scheduler :global(.day .mo) { font-size: 0.78rem; opacity: 0.75; }
+  .scheduler :global(.day) { display: grid; justify-items: center; min-width: 4.2rem; padding: 0.55rem 0.5rem; border: 1px solid var(--color-line-strong); line-height: 1.15; transition: border-color .2s, background-color .2s, color .2s; }
+  .scheduler :global(.day .wd), .scheduler :global(.day .mo) { font-size: 0.8125rem; opacity: 0.8; }
   .scheduler :global(.day .dn) { font-weight: 600; font-size: 1.25rem; margin: 0.1rem 0; }
-  .scheduler :global(.time) { display: grid; gap: 0.1rem; padding: 0.65rem 0.8rem; text-align: left; border: 1px solid var(--color-line-strong); border-radius: 6px; transition: border-color .2s, background-color .2s, color .2s; }
+  .scheduler :global(.time) { display: grid; gap: 0.1rem; padding: 0.65rem 0.8rem; text-align: left; border: 1px solid var(--color-line-strong); transition: border-color .2s, background-color .2s, color .2s; }
   .scheduler :global(.time .t) { font-weight: 600; }
-  .scheduler :global(.time .m) { font-size: 0.78rem; opacity: 0.75; }
-  .scheduler :global(.day:hover), .scheduler :global(.time:hover) { border-color: var(--color-ink); }
+  .scheduler :global(.time .m) { font-size: 0.8125rem; opacity: 0.8; }
+  .scheduler :global(.day:hover), .scheduler :global(.time:hover) { border-color: var(--color-accent); }
   .scheduler :global(.day[aria-pressed="true"]), .scheduler :global(.time[aria-pressed="true"]) { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-rack); }
   .days { scrollbar-width: thin; }
 </style>

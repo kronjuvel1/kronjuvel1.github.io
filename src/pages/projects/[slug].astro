@@ -1,0 +1,95 @@
+---
+// Case study pages for every project whose `detail` is /projects/<slug>/, except Lookout for i,
+// which has its own hand-written page. Everything here comes from the project's Markdown file.
+import Base from "../../layouts/Base.astro";
+import SentimoDiagram from "../../components/SentimoDiagram.astro";
+import CaseHead from "../../components/case/CaseHead.astro";
+import CaseSection from "../../components/case/CaseSection.astro";
+import CaseNext from "../../components/case/CaseNext.astro";
+import { render } from "astro:content";
+import { getProjects, projectNumber, type Project } from "../../lib/projects";
+
+export async function getStaticPaths() {
+  const { all } = await getProjects();
+  return all
+    .filter((p) => p.data.detail?.startsWith("/projects/") && p.id !== "lookout")
+    .map((p) => ({ params: { slug: p.data.detail!.split("/").filter(Boolean)[1] }, props: { project: p } }));
+}
+
+const { project } = Astro.props as { project: Project };
+const { all } = await getProjects();
+const { Content } = await render(project);
+const d = project.data;
+const site = d.live ?? d.showcase;
+const siteLabel = d.live ? (d.stack.includes("Shopify") ? "Live store" : "Live site") : "Interactive walkthrough";
+const repoName = d.repo?.replace("https://github.com/", "");
+
+const facts: [string, string][] = [["Year", String(d.date.getFullYear())]];
+if (d.kind) facts.push(["Type", d.kind]);
+if (repoName) facts.push(["Repo", repoName]);
+
+const links = [
+  ...(site ? [{ label: siteLabel, href: site, primary: true }] : []),
+  ...(d.repo ? [{ label: "Source code", href: d.repo, primary: !site }] : []),
+];
+
+let n = 0;
+const next = () => String(++n).padStart(2, "0");
+const sections = {
+  overview: next(),
+  ...(d.diagram ? { how: next() } : {}),
+  ...(d.decisions.length ? { decisions: next() } : {}),
+  stack: next(),
+} as Record<string, string>;
+---
+<Base
+  title={`${d.title} · Roberto Santos`}
+  description={`${d.title}: ${d.summary ?? d.tagline}`}
+  ogTitle={d.title}
+  path={d.detail}
+>
+  <CaseHead project={project} n={projectNumber(all, project)} lead={d.summary ?? d.tagline} facts={facts} links={links} caption={d.video ? "Demo" : d.title} />
+
+  <div class="mt-16">
+    <CaseSection id="overview" n={sections.overview} label="Overview" title="What it is">
+      {d.summary && <p class="max-w-[64ch] text-[1.06rem]">{d.tagline}</p>}
+      {d.headline && <p class="mt-6 text-[1.25rem] font-[550] tracking-[-0.015em]">{d.headline}</p>}
+      <div class="prose-body mt-4 max-w-[64ch] text-[1rem] text-muted"><Content /></div>
+      {d.highlights.length > 0 && <ul class="bullets mt-6 max-w-[64ch] text-[0.94rem] leading-normal">{d.highlights.map((h) => <li>{h}</li>)}</ul>}
+    </CaseSection>
+
+    {d.diagram === "sentimo" && (
+      <CaseSection id="how" n={sections.how} label="How it ships" title="From git push to production">
+        <SentimoDiagram />
+      </CaseSection>
+    )}
+
+    {d.decisions.length > 0 && (
+      <CaseSection id="decisions" n={sections.decisions} label="Decisions" title="Engineering decisions">
+        <ol class="border-b border-line">
+          {d.decisions.map((x, i) => (
+            <li class="flex flex-wrap gap-x-6 gap-y-2 border-t border-line py-5">
+              <span class="meta w-12 flex-none pt-1">D.{String(i + 1).padStart(2, "0")}</span>
+              <div class="flex-[1_1_28rem]">
+                <h3 class="text-[1.125rem] font-[550]">{x.title}</h3>
+                <p class="mt-2 max-w-[72ch] text-[0.94rem] leading-normal text-muted">{x.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </CaseSection>
+    )}
+
+    <CaseSection id="stack" n={sections.stack} label="Technology" title="What it's built with">
+      <ul class="flex flex-wrap gap-2">
+        {d.stack.map((s) => <li class="border border-line px-3 py-1.5 font-mono text-[0.8125rem]">{s}</li>)}
+      </ul>
+    </CaseSection>
+  </div>
+
+  <CaseNext current={project} />
+</Base>
+
+<style is:global>
+  .prose-body p + p { margin-top: 0.9em; }
+</style>

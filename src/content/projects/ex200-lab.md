@@ -1,4 +1,8 @@
 ---
+order: 3
+kind: "Personal study tool"
+short: "A browser practice lab for the RHCSA exam (EX200) on RHEL 10, graded on the machine's real state."
+detail: /projects/rhcsa-10-lab/
 title: RHCSA 10 Lab
 date: 2026-12-02
 tagline: A browser-based practice lab for the Red Hat Certified System Administrator exam (EX200) on RHEL 10. You type real commands into a simulated server, and a grader checks the machine's state, so any valid method passes.

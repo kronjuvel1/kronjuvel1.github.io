@@ -8,6 +8,12 @@ const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
   schema: z.object({
     title: z.string(),
+    // Position on the homepage: 1 is the featured project, the rest go in the "More work" carousel.
+    order: z.number().int().positive().optional(),
+    // Short label for what kind of project it is, e.g. "Personal project".
+    kind: z.string().optional(),
+    // One short line for the carousel card. Falls back to the summary or tagline.
+    short: z.string().optional(),
     // When the project started or shipped. Among main projects, the newest one is featured.
     date: z.coerce.date(),
     // Mark your headline projects with main: true. The newest main project drives the hero button
@@ -39,7 +45,7 @@ const projects = defineCollection({
     imageAlt: z.string().optional(),
     // "contain" shows a logo centered in the card tile instead of a cropped screenshot.
     imageFit: z.enum(["cover", "contain"]).default("cover"),
-    // Path of a project's own detail page, e.g. /projects/eye-for-i/. Shown as "Read the case study".
+    // Path of a project's own detail page, e.g. /projects/lookout/. Shown as "Read the case study".
     detail: z.string().optional(),
     // Up to three short, verified facts for the featured card.
     highlights: z.array(z.string()).default([]),

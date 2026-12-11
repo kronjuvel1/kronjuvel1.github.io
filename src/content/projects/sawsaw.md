@@ -1,4 +1,8 @@
 ---
+order: 4
+kind: "Portfolio store · fictional brand"
+short: "A Shopify store for a fictional Filipino food brand, built end to end."
+detail: /projects/sawsaw/
 title: Sawsaw Co.
 date: 2026-12-01
 tagline: A Shopify store for a fictional Filipino food brand, built end to end, from brand guidelines and product art to a custom theme and store setup.

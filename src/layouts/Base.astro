@@ -1,8 +1,9 @@
 ---
-// The frame every page shares: head, header, footer, theme, Ctrl K menu, smooth scroll and motion.
+// The frame every page shares: head, sticky header, footer, theme, image viewer, Ctrl K menu and motion.
 import "../styles/global.css";
 import CommandPalette from "../components/CommandPalette.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import Lightbox from "../components/Lightbox.astro";
 import { getProjects } from "../lib/projects";
 import { SITE } from "../lib/site";
 
@@ -12,6 +13,7 @@ const home = path === "/";
 // On the homepage, section links scroll; elsewhere they go back to the homepage section.
 const to = (hash: string) => (home ? hash : `/${hash}`);
 const { main } = await getProjects();
+const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capabilities"], ["#experience", "Experience"], ["#education", "Education"], ["#contact", "Contact"]];
 ---
 <!doctype html>
 <html lang="en">
@@ -20,8 +22,9 @@ const { main } = await getProjects();
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <link rel="canonical" href={new URL(path, SITE.url).href} />
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)" />
   <meta property="og:title" content={ogTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
@@ -41,59 +44,41 @@ const { main } = await getProjects();
   </script>
 </head>
 <body>
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-primary">Skip to content</a>
 
-  <!-- Header: flat and see-through over the hero; once the page scrolls it becomes a floating bar
-       that stays on screen and marks the section you are reading. -->
-  <header data-header class="site-header fixed inset-x-0 top-0 z-40">
-    <div class="site-bar flex h-16 items-center justify-between gap-4">
-      <a href={home ? "#top" : "/"} class="whitespace-nowrap font-semibold text-ink no-underline">Roberto Santos</a>
-      <nav aria-label="Sections" class="flex items-center gap-2 sm:gap-3">
-        <div class="mr-2 hidden items-center gap-1 text-[0.92rem] lg:flex">
-          <a href={to("#experience")} class="nav-link" data-nav>Experience</a>
-          <a href={to("#projects")} class="nav-link" data-nav aria-current={!home ? "page" : undefined}>Projects</a>
-          <a href={to("#skills")} class="nav-link" data-nav>Skills</a>
-          <a href={to("#education")} class="nav-link" data-nav>Education</a>
-          <a href={to("#contact")} class="nav-link" data-nav>Contact</a>
-        </div>
-        <a href={SITE.resume} download="Roberto-Santos-Resume.pdf" class="btn btn-primary btn-sm">Résumé</a>
-        <ThemeToggle />
-        <button type="button" data-palette-open aria-label="Search the site" title="Search the site" class="icon-btn gap-2 max-lg:hidden">
-          <svg viewBox="0 0 16 16" class="h-3.5 w-3.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <kbd class="font-mono text-[0.75rem]" data-kbd>Ctrl K</kbd>
-        </button>
-        <button type="button" class="icon-btn lg:hidden" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
-          <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path class="nav-ico-open" d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="nav-ico-close" d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        </button>
+  <header data-header data-pinned={home ? undefined : ""} class:list={["site-header", !home && "is-scrolled"]}>
+    <div class="wrap flex min-h-[4.5rem] items-center justify-between gap-6">
+      <a href={home ? "#top" : "/"} class="text-ink no-underline" aria-label={home ? "Roberto Santos, back to the top" : "Roberto Santos, home"}>
+        <span class="nav-name">Roberto Santos</span>
+      </a>
+      <nav aria-label="Sections" class="hidden items-center gap-7 font-mono text-[0.8rem] lg:flex">
+        {sections.map(([hash, label]) => <a href={to(hash)} class="nav-link" data-nav>{label}</a>)}
       </nav>
-      <span class="site-progress" data-progress aria-hidden="true"></span>
+      <div class="flex items-center gap-2">
+        <ThemeToggle />
+        <button type="button" class="icon-btn lg:hidden" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
+          <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><path class="nav-ico-open" d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.5" /><path class="nav-ico-close" d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+      </div>
     </div>
-    <!-- Phones and tablets: the section links in a drop-down under the bar. -->
-    <nav id="mobile-nav" aria-label="Sections" class="mobile-nav lg:hidden" hidden data-mobile-nav>
-      <a href={to("#experience")} data-nav>Experience</a>
-      <a href={to("#projects")} data-nav>Projects</a>
-      <a href={to("#skills")} data-nav>Skills</a>
-      <a href={to("#education")} data-nav>Education</a>
-      <a href={to("#contact")} data-nav>Contact</a>
-      <button type="button" data-palette-open class="mobile-nav-search">Search the site</button>
+    <nav id="mobile-nav" aria-label="Sections" class="mobile-nav wrap lg:hidden" hidden data-mobile-nav>
+      {sections.map(([hash, label]) => <a href={to(hash)} data-nav>{label}</a>)}
     </nav>
   </header>
 
-  <main id="main" class="pt-16">
+  <main id="main">
     <slot />
   </main>
 
   <footer class="wrap">
-    <p class="flex flex-wrap justify-between gap-3 border-t border-line py-7 text-[0.88rem] text-muted">
-      <span>© 2026 Roberto Maluya Santos</span>
-      <span class="flex gap-5">
-        <a class="link font-normal text-muted" href={`mailto:${SITE.email}`}>Email</a>
-        <a class="link font-normal text-muted" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-        <a class="link font-normal text-muted" href={SITE.github} target="_blank" rel="noopener">GitHub</a>
-      </span>
-    </p>
+    <p class="border-t border-line py-7 text-center font-mono text-[0.8125rem] text-muted">© 2026 Roberto Maluya Santos</p>
   </footer>
 
+  <a href={home ? "#top" : "#main"} class="to-top btn btn-quiet !min-h-12 !w-12 !p-0 !border-ink" aria-label="Back to top">
+    <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+  </a>
+
+  <Lightbox />
   <CommandPalette github={SITE.github} linkedin={SITE.linkedin} email={SITE.email} mainTitle={main.data.title} mainRepo={main.data.repo} mainShowcase={main.data.showcase} mainDetail={main.data.detail} />
 
   <script>
@@ -112,7 +97,7 @@ const { main } = await getProjects();
       document.querySelector("[data-header]")?.classList.toggle("nav-open", open);
     };
     toggle?.addEventListener("click", () => setOpen(panel?.hidden ?? false));
-    panel?.addEventListener("click", (e) => { if ((e.target as Element).closest("a, button")) setOpen(false); });
+    panel?.addEventListener("click", (e) => { if ((e.target as Element).closest("a")) setOpen(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
     window.matchMedia("(min-width: 1024px)").addEventListener("change", () => setOpen(false));
   </script>

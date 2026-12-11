@@ -2,15 +2,11 @@
 import Base from "../layouts/Base.astro";
 import EmailMenu from "../components/EmailMenu.astro";
 import Scheduler from "../components/Scheduler.astro";
-// React Bits component (copied in from reactbits.dev, see src/components/react-bits/README.md)
-import SplitText from "../components/react-bits/SplitText";
-import ProjectCard from "../components/ProjectCard.astro";
-import { render } from "astro:content";
-import { getProjects } from "../lib/projects";
+import { getProjects, projectNumber } from "../lib/projects";
 import { SITE } from "../lib/site";
 
-const { featured, others } = await getProjects();
-const otherBodies = await Promise.all(others.map(async (p) => ({ p, Body: (await render(p)).Content })));
+const { main, others, all } = await getProjects();
+const m = main.data;
 
 // Facts from the résumé, sharpened but not added to.
 type Job = { when: string; title: string; org: string; place: string; points: string[] };
@@ -21,7 +17,7 @@ const jobs: Job[] = [
       "Deploy, upgrade and configure IBM Power Systems running IBM i (AS/400), AIX and RHEL for the country's largest core banking initiative.",
       "Execute production cutovers, with work spanning pre-sales, infrastructure implementation and post-sales support.",
       "Provide L1/L2 support for infrastructure, storage, networking and security issues, working with clients, cross-functional teams and IBM Support.",
-      "Deployed Eye for i, my IBM i monitoring tool, on an office RHEL 9 VM to watch a live IBM i 7.4 partition.",
+      "Deployed Lookout for i, my IBM i monitoring tool, on an office RHEL 9 VM to watch a live IBM i 7.4 partition.",
     ],
   },
   {
@@ -37,10 +33,10 @@ const jobs: Job[] = [
   },
 ];
 
-// Grouped by discipline. "Used in production" marks what I use at work today; the rest is from my own projects.
+// Grouped by discipline. `production` marks what I use at work today; the rest is from my own projects.
 const skills: [area: string, tools: string, production?: boolean][] = [
   ["Platforms and OS", "IBM Power Systems, IBM i (AS/400), AIX, Red Hat Enterprise Linux", true],
-  ["Infrastructure operations", "Deployments, Upgrades, Production cutovers, Storage, Networking, Security, L1/L2 support", true],
+  ["Infrastructure operations", "Deployments, upgrades, production cutovers, storage, networking, security, L1/L2 support", true],
   ["Containers and Kubernetes", "Docker, Docker Compose, Kubernetes (k3s, kind, EKS), Helm, Kustomize"],
   ["Infrastructure as code", "Terraform (AWS), Ansible, Argo CD (GitOps)"],
   ["CI/CD and security", "GitHub Actions, Trivy, kubeconform, Dependabot"],
@@ -54,201 +50,242 @@ const leadership: [role: string, org: string, when: string][] = [
   ["Co-Head of Creatives", "DEVCON Manila", "2024 – 2025"],
   ["Lead Technical Officer", "College of Industrial Education, TUP Manila", "2023 – 2024"],
 ];
+
+const site = (p: typeof main) => p.data.live ?? p.data.showcase;
+const siteLabel = (p: typeof main) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Walkthrough");
+const year = (p: typeof main) => p.data.date.getFullYear();
+const shortStack = (p: typeof main) => p.data.stack.slice(0, 5).map((s) => s.replace(/ \(.*\)$/, "")).join(", ");
+// Lookout for i's two extra screens, beside the main dashboard.
+const extraShots = [
+  { src: "/media/eye-for-i/summary-light.jpg", dark: "/media/eye-for-i/summary-dark.jpg", alt: "Lookout for i summary report", caption: "Fig. 1.2 — Summary report: a verdict and only the exceptions" },
+  { src: "/media/eye-for-i/reports-light.jpg", dark: "/media/eye-for-i/reports-dark.jpg", alt: "Lookout for i data export screen", caption: "Fig. 1.3 — Export: any period, as Excel or CSV" },
+];
 ---
 <Base
   title="Roberto Santos · Systems Engineer"
-  description="Roberto Santos: systems engineer in Metro Manila. IBM Power Systems (IBM i, AIX, RHEL) for a core banking program, plus Kubernetes, Terraform and monitoring in my own projects, and custom Shopify stores."
+  description="Roberto Santos: systems engineer in Metro Manila. IBM Power Systems (IBM i, AIX, RHEL) for banking, retail and manufacturing clients, plus Kubernetes, Terraform and monitoring in my own projects, and custom Shopify stores."
   ogTitle="Roberto Santos: systems engineer in Manila"
 >
-  <!-- 1. Hero: who, what, where. Only the name is set large on the whole site. -->
-  <section id="top" class="wrap hero relative py-14 sm:py-16">
-    <span class="portrait hero-in" aria-hidden="true"><img src="/media/roberto-santos.jpg" alt="" width="720" height="720" fetchpriority="high" /></span>
-
-
-    <div class="mt-8">
-      <h1>
-        <span class="block font-hero text-[clamp(3.1rem,8.6vw,6.4rem)] font-bold leading-[0.95] tracking-[-0.045em]">
-          <SplitText client:load text="Roberto Santos" tag="span" textAlign="center" splitType="chars" mask effect="rise" trigger="load" delay={35} duration={1.1} hoverEffect="none" className="hero-name" />
-        </span>
-        <span class="hero-in mt-5 block font-hero text-[1.25rem] font-semibold leading-snug tracking-[-0.01em] sm:text-[1.45rem]">
-          Systems Engineer at Strategic Synergy
-        </span>
-        <span class="hero-in mt-1.5 block font-hero text-[1.05rem] font-normal text-muted sm:text-[1.15rem]">
-          IBM Power · DevOps · Shopify development
-        </span>
-      </h1>
-    </div>
-
-    <p class="hero-in mx-auto mt-7 max-w-[52ch] font-hero text-[1.12rem] leading-relaxed text-ink/85 sm:text-[1.2rem]">
-      I deploy and support IBM Power Systems for the Philippines' largest core banking initiative. In my own projects I build the cloud side, with Kubernetes, Terraform, GitOps and Prometheus, and custom Shopify stores.
-    </p>
-
-    <div class="hero-in mt-9 flex flex-wrap items-center justify-center gap-x-3 gap-y-4">
-      <a class="btn btn-primary" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-normal opacity-70">PDF</span></a>
-      <a class="btn" href="#contact">Contact me</a>
-    </div>
-    <p class="hero-in mt-5 flex justify-center gap-6 text-[0.95rem]">
-      <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-      <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub</a>
-    </p>
-
-    <a href="#experience" class="scroll-cue hero-in mt-14" aria-label="Scroll to experience">Scroll<span class="line" aria-hidden="true"></span></a>
-  </section>
-
-  <!-- 2. Experience -->
-  <section id="experience" class="wrap">
-    <div class="section">
-      <h2 class="h2">Experience</h2>
-      <ol class="grid gap-10">
-        {jobs.map((j) => (
-          <li data-fade>
-            <h3 class="h3">{j.title} <span class="font-normal text-muted">· {j.org}</span></h3>
-            <p class="meta mt-0.5">{j.when} · {j.place}</p>
-            <ul class="bullets mt-3">{j.points.map((pt) => <li>{pt}</li>)}</ul>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- 3. Projects: the flagship as a featured card (details live on its own page), then the rest as equal cards -->
-  <section id="projects" class="wrap">
-    <div class="section">
-      <h2 class="h2">Projects</h2>
-      <div>
-        {featured.map((f, i) => {
-          const d = f.data;
-          const site = d.live ?? d.showcase;
-          return (
-            <article class:list={["featured", i > 0 && "mt-20"]} data-fade>
-              {d.image && (
-                <a href={d.detail ?? site ?? d.repo} class="frame block" aria-label={`${d.title} ${d.detail ? "case study" : "live site"}`}>
-                  <img class:list={["block w-full", d.imageDark && "only-light"]} src={d.image} alt={d.imageAlt ?? ""} loading="lazy" width="1360" height="850" />
-                  {d.imageDark && <img class="only-dark block w-full" src={d.imageDark} alt={d.imageAlt ?? ""} loading="lazy" width="1360" height="850" />}
-                </a>
-              )}
-              <p class="eyebrow mt-6">Featured project</p>
-              <h3 class="h3 mt-1 text-[1.5rem]">{d.title}</h3>
-              <p class="mt-2 max-w-[62ch]">{d.summary ?? d.tagline}</p>
-              {d.highlights.length > 0 && (
-                <ul class="bullets mt-4">{d.highlights.map((h) => <li>{h}</li>)}</ul>
-              )}
-              <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                {d.detail && <a class="btn btn-primary btn-sm" href={d.detail}>Read the case study</a>}
-                {site && <a class:list={[d.detail ? "link" : "btn btn-primary btn-sm"]} href={site} target="_blank" rel="noopener">Live site</a>}
-                {d.repo && <a class="link" href={d.repo} target="_blank" rel="noopener">GitHub</a>}
-              </p>
-            </article>
-          );
-        })}
-
-        <ul class="mt-14 grid gap-x-8 gap-y-12 border-t border-line pt-10 sm:grid-cols-2">
-          {otherBodies.map(({ p, Body }) => (
-            <li data-fade><ProjectCard project={p}><Body /></ProjectCard></li>
-          ))}
-        </ul>
+  <!-- Hero -->
+  <section id="top" class="wrap pb-24 pt-10">
+    <h1 data-hero-name class="hero-name mt-10 text-[clamp(3.5rem,10.6vw,9.5rem)] font-semibold leading-[0.9] tracking-[-0.055em]">Roberto Santos</h1>
+    <div class="mt-14 flex flex-wrap gap-x-12 gap-y-10 border-t border-line-strong pt-6">
+      <img src="/media/roberto-santos.jpg" alt="Roberto Santos" width="720" height="720" fetchpriority="high"
+        class="portrait block aspect-[4/5] w-full max-w-[15.5rem] flex-[0_1_15.5rem] object-cover object-[50%_22%]" />
+      <div class="flex min-w-0 flex-[999_1_32rem] flex-col gap-7">
+        <p class="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2.125rem)] font-[450] leading-[1.22] tracking-[-0.025em]">I deploy and support IBM Power Systems running IBM i, AIX and Red Hat Enterprise Linux for banking, retail and manufacturing clients.</p>
+        <p class="max-w-[52ch] text-[1.19rem] leading-relaxed text-muted">In my own projects I build the cloud side, with Kubernetes, Terraform, GitOps and Prometheus, and custom Shopify stores.</p>
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a class="btn btn-primary !min-h-12" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-65">PDF</span></a>
+          <a class="btn !min-h-12" href="#contact">Contact me</a>
+          <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Skills -->
-  <section id="skills" class="wrap">
-    <div class="section">
-      <h2 class="h2">Skills</h2>
-      <dl class="grid" data-fade>
-        {skills.map(([area, tools, production]) => (
-          <div class="grid gap-2.5 border-b border-line py-5 first:pt-0 last:border-0 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
-            <dt class="text-muted sm:pt-1">{area}{production && <span class="eyebrow mt-1 block text-[0.7rem]">Used in production</span>}</dt>
-            <dd class="flex flex-wrap content-start items-start gap-2">{tools.split(/, (?![^(]*\))/).map((t) => <span class:list={["tag", production && "tag-prod"]}>{t}</span>)}</dd>
+  <!-- 01 Capabilities -->
+  <section id="capabilities" class="wrap">
+    <div class="section split">
+      <div class="side">
+        <p class="label">01 / Capabilities</p>
+        <h2 class="h2">What I work with</h2>
+        <p class="mt-4 max-w-[30ch] text-[0.9375rem] leading-normal text-muted"><span class="font-mono text-ink">■ Production&nbsp;</span>marks what I use at work today; the rest is from my own projects.</p>
+      </div>
+      <dl class="main grid grid-cols-[repeat(auto-fit,minmax(min(14.5rem,100%),1fr))] gap-x-6" data-fade>
+        {skills.map(([area, tools, production], i) => (
+          <div class="border-t border-line pb-7 pt-4">
+            <p class="flex justify-between gap-2 font-mono text-[0.8125rem] text-muted" aria-hidden="true"><span>C.{String(i + 1).padStart(2, "0")}</span>{production && <span class="text-ink">■ Production</span>}</p>
+            <dt class="mt-3 text-[1.06rem] font-[550] tracking-[-0.01em]">{area}{production && <span class="sr-only"> (used in production)</span>}</dt>
+            <dd class="mt-2 text-[0.9375rem] leading-relaxed text-muted">{tools}</dd>
           </div>
         ))}
       </dl>
     </div>
   </section>
 
-  <!-- 5. Education, certification in progress, and campus leadership -->
-  <section id="education" class="wrap">
-    <div class="section">
-      <h2 class="h2">Education</h2>
-      <div class="grid gap-10 sm:grid-cols-2" data-fade>
-        <div>
-          <h3 class="h3">BTVTEd, Major in Computer Programming</h3>
-          <p class="meta mt-0.5">Technological University of the Philippines, Manila · 2021 – 2025</p>
-          <p class="mt-3">Dean's List, GWA 1.71 (1.0 is the highest). Thesis: <a class="link font-normal" href="https://github.com/kronjuvel1/thesis-webby-chatbot" target="_blank" rel="noopener">Webby</a>, an AI tutor for web development.</p>
-          <h3 class="h3 mt-8">Certification in progress</h3>
-          <p class="mt-1">Red Hat Certified System Administrator (EX200, RHEL 10), studying with my own <a class="link font-normal" href="#projects">RHCSA practice lab</a>.</p>
+  <!-- 02 Selected work: the featured project, then the rest in a carousel -->
+  <section id="work" class="wrap">
+    <div class="section !pb-16">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <p class="label">02 / Selected work</p>
+        <p class="label">{all.length} projects · personal and independent work</p>
+      </div>
+
+      <article class="mt-10 flex flex-wrap gap-x-12 gap-y-10" data-fade>
+        <div class="flex flex-[1_1_21rem] flex-col">
+          <p class="font-mono text-[5.5rem] leading-[0.85] tracking-[-0.06em]" aria-hidden="true">{projectNumber(all, main)}</p>
+          <p class="mt-8 font-mono text-[0.8125rem] uppercase tracking-[0.06em] text-muted">Featured · {m.kind}</p>
+          <h3 class="mt-2.5 text-[clamp(2.4rem,4vw,3.25rem)] font-semibold leading-none tracking-[-0.045em]">{m.title}</h3>
+          <p class="mt-4 max-w-[40ch] text-[1.125rem] leading-normal">{m.summary ?? m.tagline}</p>
+          {m.highlights.length > 0 && <ul class="bullets mt-5 text-[0.94rem] leading-normal text-muted">{m.highlights.map((h) => <li>{h}</li>)}</ul>}
+          <dl class="facts mt-7">
+            <dt>Year</dt><dd>{year(main)}</dd>
+            <dt>Runs on</dt><dd>Office RHEL 9 VM · Docker Compose · Caddy TLS</dd>
+            <dt>Stack</dt><dd>Node.js, Db2 for i SQL, Prometheus, Grafana, Helm, Terraform, Argo CD</dd>
+          </dl>
+          <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {m.detail && <a class="btn btn-primary" href={m.detail}>Read the case study →</a>}
+            {m.showcase && <a class="link text-[0.9rem]" href={m.showcase} target="_blank" rel="noopener">Live demo (simulated data) ↗</a>}
+            {m.repo && <a class="link text-[0.9rem]" href={m.repo} target="_blank" rel="noopener">GitHub ↗</a>}
+          </div>
         </div>
-        <div>
-          <h3 class="h3">Leadership</h3>
-          <ul class="mt-3 grid gap-4">{leadership.map(([role, org, when]) => (
-            <li><span class="font-medium">{role}</span><span class="block text-muted">{org}</span><span class="meta block">{when}</span></li>
-          ))}</ul>
+        <div class="min-w-0 flex-[999_1_40rem]">
+          {m.image && (
+            <figure class="frame">
+              <div class="frame-bar"><span>lookout / overview</span><span class="max-sm:hidden">live IBM i 7.4 partition · 15 s interval</span></div>
+              <button type="button" class="zoom" data-zoom-src={m.image} data-zoom-dark={m.imageDark} data-zoom-alt={m.imageAlt} data-zoom-caption={`${projectNumber(all, main)} — ${m.title} · Overview`} aria-label={`Enlarge the ${m.title} Overview screenshot`}>
+                <img class:list={["block aspect-[16/10] w-full object-cover object-top", m.imageDark && "only-light"]} src={m.image} alt={m.imageAlt ?? ""} width="1280" height="800" loading="lazy" />
+                {m.imageDark && <img class="only-dark aspect-[16/10] w-full object-cover object-top" src={m.imageDark} alt={m.imageAlt ?? ""} width="1280" height="800" loading="lazy" />}
+              </button>
+            </figure>
+          )}
+          <div class="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+            {extraShots.map((s) => (
+              <figure>
+                <button type="button" class="zoom" data-zoom-src={s.src} data-zoom-dark={s.dark} data-zoom-alt={s.alt} data-zoom-caption={s.caption} aria-label={`Enlarge: ${s.alt}`}>
+                  <img class="shot only-light aspect-[16/10] object-cover object-top" src={s.src} alt={s.alt} width="1280" height="800" loading="lazy" />
+                  <img class="shot only-dark aspect-[16/10] object-cover object-top" src={s.dark} alt={s.alt} width="1280" height="800" loading="lazy" />
+                </button>
+                <figcaption class="meta mt-2 !text-[0.8125rem]">{s.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <div class="mt-24 border-t border-line-strong pt-5" data-carousel>
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p class="label">More work <span class="text-ink" data-carousel-count aria-live="polite"></span></p>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-primary !w-12 !min-h-12 !px-0" data-carousel-prev aria-label="Previous project"><svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
+            <button type="button" class="btn btn-primary !w-12 !min-h-12 !px-0" data-carousel-next aria-label="Next project"><svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>
+          </div>
+        </div>
+        <div class="carousel-wrap mt-6" data-carousel-wrap>
+        <ul class="carousel" data-carousel-track aria-label="More projects">
+          {others.map((p) => {
+            const d = p.data;
+            const n = projectNumber(all, p);
+            const src = d.image ?? d.poster;
+            return (
+              <li class="carousel-item" data-carousel-item data-n={n}>
+                {src && (
+                  <button type="button" class="zoom" data-zoom-src={src} data-zoom-alt={d.imageAlt ?? `${d.title} preview`} data-zoom-caption={`${n} — ${d.title}`} aria-label={`Enlarge the ${d.title} screenshot`}>
+                    <img class="shot aspect-[16/10] object-cover object-top" src={src} alt={d.imageAlt ?? `${d.title} preview`} width="1280" height="800" loading="lazy" />
+                  </button>
+                )}
+                <p class="mt-4 flex flex-wrap gap-x-3 font-mono text-[0.8125rem] text-muted"><span class="text-ink">{n}</span><span>{d.kind}</span><span>{year(p)}</span></p>
+                <h3 class="mt-2 text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.03em]">{d.title}</h3>
+                <p class="mt-2 text-[0.94rem] leading-normal text-muted">{d.short ?? d.summary ?? d.tagline}</p>
+                <p class="meta mt-3">{shortStack(p)}</p>
+                <p class="mt-3.5 flex flex-wrap gap-x-4 gap-y-2 text-[0.88rem]">
+                  {d.detail && <a class="link" href={d.detail}>Case study →</a>}
+                  {site(p) && <a class="link font-normal" href={site(p)} target="_blank" rel="noopener">{siteLabel(p)} ↗</a>}
+                  {d.repo && <a class="link font-normal" href={d.repo} target="_blank" rel="noopener">GitHub ↗</a>}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. Contact: email, LinkedIn, GitHub, and the folded call scheduler -->
+  <!-- 03 Experience -->
+  <section id="experience" class="wrap">
+    <div class="section split">
+      <div class="side">
+        <p class="label">03 / Experience</p>
+        <h2 class="h2">Where I've worked</h2>
+      </div>
+      <ol class="main">
+        {jobs.map((j) => (
+          <li class="flex flex-wrap gap-x-8 gap-y-2 border-t border-line pb-8 pt-5" data-fade>
+            <p class="meta flex-[1_1_12.5rem] leading-relaxed">{j.when}<br />{j.place}</p>
+            <div class="flex-[999_1_28rem]">
+              <h3 class="h3">{j.title} <span class="font-normal text-muted">· {j.org}</span></h3>
+              <ul class="bullets mt-3 max-w-[70ch] text-[0.94rem] leading-normal text-muted">{j.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 04 Education -->
+  <section id="education" class="wrap">
+    <div class="section split">
+      <div class="side">
+        <p class="label">04 / Education</p>
+        <h2 class="h2">Education and background</h2>
+      </div>
+      <div class="main grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-x-12 gap-y-8" data-fade>
+        <div class="border-t border-line pt-5">
+          <p class="meta">2021 – 2025 · Technological University of the Philippines, Manila</p>
+          <h3 class="h3 mt-2.5">BTVTEd, Major in Computer Programming</h3>
+          <p class="mt-2.5 text-[0.94rem] leading-normal text-muted">Dean's List, GWA 1.71 (1.0 is the highest).</p>
+          <div class="mt-8 border border-dashed border-line-strong px-4.5 pb-4.5 pt-4">
+            <p class="font-mono text-[0.8125rem] uppercase tracking-[0.05em] text-muted">Working toward</p>
+            <h3 class="mt-3 text-[1.125rem] font-[550] tracking-[-0.015em]">Red Hat Certified System Administrator (RHCSA)</h3>
+            <p class="mt-2 text-[0.94rem] leading-normal text-muted">Studying for the EX200 exam on RHEL 10 with my own <a class="link font-normal" href="/projects/rhcsa-10-lab/">RHCSA practice lab</a>.</p>
+          </div>
+        </div>
+        <div class="border-t border-line pt-5">
+          <p class="meta">Leadership</p>
+          <ul class="mt-1.5">
+            {leadership.map(([role, org, when]) => (
+              <li class="flex flex-wrap justify-between gap-x-4 gap-y-1 border-b border-line py-3">
+                <span><span class="block text-[0.94rem] font-medium">{role}</span><span class="block text-[0.9375rem] text-muted">{org}</span></span>
+                <span class="meta">{when}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Contact -->
   <section id="contact" class="wrap">
     <div class="section">
-      <h2 class="h2">Contact</h2>
-      <div>
-        <p class="max-w-[60ch]" data-fade>I'm looking for DevOps and infrastructure roles, remote or in Metro Manila, and I take on freelance Shopify work. Email is the fastest way to reach me.</p>
-        <dl class="mt-8 border-b border-line" data-fade>
-          <div class="contact-row">
-            <dt class="text-muted">Email</dt>
-            <dd class="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <span class="select-all break-all" id="email">{SITE.email}</span>
-              <span class="flex flex-wrap items-center gap-3">
-                <button class="btn btn-sm" type="button" data-copy-email>Copy</button>
-                <EmailMenu email={SITE.email} subject="Hello from your portfolio" small />
-                <span class="text-[0.9rem] text-muted" role="status" data-copy-status></span>
-              </span>
-            </dd>
-          </div>
-          <div class="contact-row">
-            <dt class="text-muted">LinkedIn</dt>
-            <dd><a class="link" href={SITE.linkedin} target="_blank" rel="noopener">linkedin.com/in/roberto-santos1</a></dd>
-          </div>
-          <div class="contact-row">
-            <dt class="text-muted">GitHub</dt>
-            <dd><a class="link" href={SITE.github} target="_blank" rel="noopener">github.com/kronjuvel1</a></dd>
-          </div>
-        </dl>
-
-        <details id="meet" class="booking mt-8" data-booking>
-          <summary class="booking-summary">
-            <span>
-              <span class="h3 block">Book a call</span>
-              <span class="meta mt-1 block max-w-[56ch]">Pick a time, then send the invite from your own calendar or email. Nothing you type is stored on this site.</span>
-            </span>
-            <span class="link shrink-0 text-[0.95rem]" aria-hidden="true"><span class="booking-label">Pick a time</span></span>
-          </summary>
-          <Scheduler />
-        </details>
+      <p class="label">05 / Contact</p>
+      <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4" data-fade>
+        <span id="email" class="select-all break-words text-[clamp(1.75rem,4vw,3.5rem)] font-medium leading-[1.05] tracking-[-0.04em]">{SITE.email}</span>
+        <span class="flex flex-wrap items-center gap-2">
+          <button class="btn btn-primary btn-sm" type="button" data-copy-email>Copy email</button>
+          <EmailMenu email={SITE.email} subject="Hello from your portfolio" label="Open in…" small />
+          <span class="text-[0.88rem] text-muted" role="status" data-copy-status></span>
+        </span>
       </div>
+      <p class="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-line pt-5 text-[1rem]">
+        <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="link" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Résumé ↓</a>
+        <a class="link" href="#meet">Book a call →</a>
+      </p>
+
+      <details id="meet" class="booking mt-10 border-t border-line pt-5" data-booking>
+        <summary class="booking-summary">
+          <span>
+            <span class="h3 block">Book a call</span>
+            <span class="mt-1 block max-w-[56ch] text-[0.9rem] text-muted">Pick a time, then send the invite from your own calendar or email. Nothing you type is stored on this site.</span>
+          </span>
+          <span class="btn btn-sm shrink-0" aria-hidden="true"><span class="booking-label">Pick a time</span></span>
+        </summary>
+        <Scheduler />
+      </details>
     </div>
   </section>
 </Base>
 
 <style is:global>
-  .portrait { display: block; flex-shrink: 0; width: clamp(7rem, 13vw, 9.5rem); aspect-ratio: 1; overflow: hidden; border-radius: 22px; border: 1px solid var(--color-line); background: var(--color-sunken); }
-  .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-
-  /* Featured screenshots are viewport captures cut at the bottom: fade them out so the edge reads as intentional. */
-  .featured .frame { border-bottom-color: transparent; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-  .featured .frame img { transition: transform .8s var(--ease-out-expo); -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
-  .featured .frame:hover img { transform: scale(1.015); }
-
-  .tag { display: inline-flex; align-items: center; padding: 0.3rem 0.7rem; border: 1px solid var(--color-line-strong); border-radius: 999px; font-size: 0.92rem; line-height: 1.3; background: var(--color-sunken); }
-  .tag-prod { border-color: color-mix(in srgb, var(--color-accent) 55%, transparent); background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
-
-  .contact-row { display: grid; gap: 0.25rem; padding: 1rem 0; border-top: 1px solid var(--color-line); }
-  @media (min-width: 640px) { .contact-row { grid-template-columns: 7rem minmax(0, 1fr); gap: 1.5rem; align-items: center; } }
-
-  .hero-name { padding-block: 0.08em; margin-block: -0.08em; }
-  /* Masks clip at the line box; give descenders (g, y, p) room to show. */
-  .split-char-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  .carousel { position: relative; display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 0.25rem; }
+  .carousel::-webkit-scrollbar { display: none; }
+  .carousel-item { flex: 0 0 calc((100% - 3rem) / 2.4); min-width: 16.25rem; scroll-snap-align: start; }
+  @media (max-width: 640px) { .carousel-item { flex-basis: 85%; } }
 
   .booking-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
   .booking-summary::-webkit-details-marker { display: none; }
@@ -258,7 +295,6 @@ const leadership: [role: string, org: string, when: string][] = [
 </style>
 
 <script>
-  import { getLenis } from "../scripts/smooth-scroll";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { initCopy } from "../scripts/copy";
   import { initMenus } from "../scripts/menu";
@@ -266,16 +302,36 @@ const leadership: [role: string, org: string, when: string][] = [
 
   // "Book a call" links (and the Ctrl K entry) open the folded scheduler on the way there.
   const booking = document.querySelector<HTMLDetailsElement>("[data-booking]");
-  const openBooking = () => {
-    if (!booking || booking.open) return;
-    booking.open = true;
-    getLenis()?.resize(); // the page just grew; let the smooth scroller reach the new bottom
-  };
+  const openBooking = () => { if (booking && !booking.open) booking.open = true; };
   document.addEventListener("click", (e) => { if ((e.target as Element).closest('a[href="#meet"]')) openBooking(); }, true);
   window.addEventListener("site:scrollto", (e) => { if ((e as CustomEvent<string>).detail === "#meet") openBooking(); });
   if (location.hash === "#meet") openBooking();
-  // Opening or closing it changes the page height, so re-measure.
-  booking?.addEventListener("toggle", () => { getLenis()?.resize(); ScrollTrigger.refresh(); });
+  booking?.addEventListener("toggle", () => ScrollTrigger.refresh());
+
+  // Carousel: native horizontal scroll (swipe on phones), with arrow buttons and a counter.
+  document.querySelectorAll<HTMLElement>("[data-carousel]").forEach((root) => {
+    const track = root.querySelector<HTMLElement>("[data-carousel-track]")!;
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-carousel-item]"));
+    const prev = root.querySelector<HTMLButtonElement>("[data-carousel-prev]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-carousel-next]")!;
+    const count = root.querySelector<HTMLElement>("[data-carousel-count]")!;
+    const wrap = root.querySelector<HTMLElement>("[data-carousel-wrap]");
+    const total = String(items.length + 1).padStart(2, "0");
+    const step = () => (items[1] ? items[1].offsetLeft - items[0].offsetLeft : track.clientWidth);
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max - 2;
+      wrap?.classList.toggle("at-end", next.disabled);
+      const first = items.findIndex((it) => it.offsetLeft >= track.scrollLeft - 2);
+      count.textContent = `${items[Math.max(0, first)]?.dataset.n ?? ""} / ${total}`;
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -step() }));
+    next.addEventListener("click", () => track.scrollBy({ left: step() }));
+    track.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
 
   initCopy();
   initMenus();

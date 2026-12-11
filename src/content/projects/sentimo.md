@@ -1,4 +1,8 @@
 ---
+order: 2
+kind: "Personal project"
+short: "A small ledger API, shipped the way a bank would run it."
+detail: /projects/sentimo/
 title: Sentimo
 date: 2026-11-01
 main: true

@@ -1,0 +1,14 @@
+---
+// One numbered section of a case study: label column on the left, content on the right.
+interface Props { id: string; n: string; label: string; title: string }
+const { id, n, label, title } = Astro.props;
+---
+<section id={id} class="wrap">
+  <div class="section split">
+    <div class="side">
+      <p class="label">{n} / {label}</p>
+      <h2 class="h2">{title}</h2>
+    </div>
+    <div class="main" data-fade><slot /></div>
+  </div>
+</section>

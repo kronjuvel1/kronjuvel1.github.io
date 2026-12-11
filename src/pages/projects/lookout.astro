@@ -1,0 +1,186 @@
+---
+// Lookout for i case study. The project was called Lookout, then Eye for i, and is now Lookout for i;
+// the repository is still kronjuvel1/lookout. Every claim here is backed by the project repository
+// (README, docs/adr, CI workflows), except where noted as how I run it at work.
+import Base from "../../layouts/Base.astro";
+import LookoutDiagram from "../../components/LookoutDiagram.astro";
+import CaseHead from "../../components/case/CaseHead.astro";
+import CaseSection from "../../components/case/CaseSection.astro";
+import CaseNext from "../../components/case/CaseNext.astro";
+import { getEntry } from "astro:content";
+import { getProjects, projectNumber } from "../../lib/projects";
+
+const p = await getEntry("projects", "lookout");
+if (!p) throw new Error("src/content/projects/lookout.md is missing");
+const { all } = await getProjects();
+const { repo, showcase } = p.data;
+const doc = (path: string) => `${repo}/blob/main/${path}`;
+const tree = (path: string) => `${repo}/tree/main/${path}`;
+
+const does = [
+  ["Shows it", "A browser dashboard for operators: CPU, active jobs, QSYSOPR messages, storage, subsystems, job queues, alerts and trends."],
+  ["Reports it", "Excel workbooks with native charts, CSV, and a print-ready summary for any period."],
+  ["Exports it", "Prometheus metrics with alert rules, Alertmanager routing and a provisioned Grafana dashboard."],
+  ["Watches itself", "Measures its own collections against SLOs and exposes liveness and readiness probes."],
+];
+
+const stack: [string, string][] = [
+  ["Collector and API", "Node.js with no runtime dependencies, IBM i Access ODBC driver, Db2 for i SQL services"],
+  ["Dashboard", "Vanilla ES modules with no build step, charts and gauges drawn as inline SVG, light and dark"],
+  ["Monitoring", "Prometheus exposition written from scratch, Alertmanager, Grafana"],
+  ["Delivery", "Multi-arch Docker image (amd64, arm64), Docker Compose, Caddy, Helm, Argo CD"],
+  ["Infrastructure", "Terraform (AWS VPC, EKS, IRSA, Secrets Manager), Ansible (RHEL 9), k3s"],
+  ["CI", "GitHub Actions: unit tests, promtool and amtool, Helm lint, kubeconform, tflint, checkov, ansible-lint, Trivy, an install on kind"],
+];
+
+const decisions: { title: string; body: string; adr?: string }[] = [
+  { title: "Read-only by design", body: "Lookout for i only runs SELECT against IBM i SQL services, with a monitor profile that has *JOBCTL and *USE on QSYSOPR and never *ALLOBJ. It can watch production without being able to change it." },
+  { title: "One collector, with Prometheus as the durable store", body: "Two replicas would double the load on the IBM i and disagree about which alerts are firing. One replica with the Recreate strategy restarts in seconds, and history lives in Prometheus.", adr: "docs/adr/0001-single-replica-collector.md" },
+  { title: "GitOps instead of CI deploys", body: "CI builds and scans the image, then commits its immutable sha tag. Argo CD syncs from Git, so CI never holds cluster credentials and a rollback is a git revert.", adr: "docs/adr/0004-gitops-argocd.md" },
+  { title: "Secrets never in Git or Terraform state", body: "Terraform creates the secrets empty, values are written separately to AWS Secrets Manager, and External Secrets syncs them with its own narrowly scoped IAM role.", adr: "docs/adr/0005-secrets.md" },
+  { title: "CI can plan, people apply", body: "GitHub Actions reaches AWS through OIDC with a read-only role and an explicit deny on secret values. terraform apply stays a deliberate human step.", adr: "docs/adr/0007-github-oidc.md" },
+];
+
+const challenges: { problem: string; solution: string; adr?: string }[] = [
+  { problem: "The dashboard has to stay up when the IBM i is down.", solution: "A readiness probe tied to the IBM i would pull the pod out of service exactly when operators need it. Both probes check that Lookout for i can serve; IBM i reachability is an alert instead.", adr: "docs/adr/0002-probes.md" },
+  { problem: "Excel reports with real charts and no dependencies.", solution: "Free spreadsheet libraries could not write native Excel charts, so Lookout for i has its own XLSX writer shared by the browser and the server. CI opens the generated workbooks with openpyxl and checks them.", adr: "docs/adr/0010-reports.md" },
+  { problem: "Profiles without full authority, and older IBM i releases.", solution: "If a query is refused or a column is missing, Lookout for i keeps running, leaves that panel empty and says why. npm run check-ibmi reports which queries work before go-live." },
+  { problem: "A demo link that stays up for free.", solution: "EKS costs money every hour, so a single-node k3s environment boots from one cloud-init script on free compute, and CI boots it on every push. The ODBC driver has no arm64 build, so on Arm it runs on demo data.", adr: "docs/adr/0009-lite-environment.md" },
+  { problem: "Per-job metrics can explode in cardinality.", solution: "Job CPU is exported only for the 20 busiest jobs, so the number of series stays bounded." },
+];
+
+const deployments: [where: string, how: string][] = [
+  ["Laptop", "npm start, or Docker Compose with Prometheus, Alertmanager and Grafana. Demo data with no IBM i."],
+  ["Office server", "One RHEL 9 server with Docker Compose, HTTPS through Caddy and sign-in required, provisioned by Ansible with secrets in Ansible Vault. This is how I run it at work."],
+  ["Free demo environment", "A single VM running k3s and Argo CD with Let's Encrypt, on Oracle Cloud Always Free or the AWS free plan."],
+  ["AWS", "EKS built by Terraform, deployed by Argo CD with External Secrets and kube-prometheus-stack."],
+];
+
+const shots = [
+  { light: "/media/eye-for-i/summary-light.jpg", dark: "/media/eye-for-i/summary-dark.jpg", caption: "Summary report: a verdict, a status tile per partition, and only the exceptions that need attention.", w: 1280, h: 800 },
+  { light: "/media/eye-for-i/reports-light.jpg", dark: "/media/eye-for-i/reports-dark.jpg", caption: "Export data: any period and interval, as an Excel workbook or CSV.", w: 1280, h: 800 },
+  { light: "/media/eye-for-i/report-day-sheet.png", caption: "A day sheet in the generated Excel workbook, with native charts.", w: 1400, h: 514 },
+];
+
+const links: [string, string][] = [
+  ["Source code", repo!],
+  ["Live demo (simulated data)", showcase!],
+  ["Lookout for i on AWS: the EKS walkthrough", doc("docs/cloud.md")],
+  ["Architecture decision records", tree("docs/adr")],
+  ["Security controls", doc("docs/security-controls.md")],
+  ["Free demo environment", doc("docs/lite.md")],
+];
+---
+<Base
+  title="Lookout for i · Roberto Santos"
+  description="Lookout for i: an open-source observability stack for IBM i (AS/400). Architecture, engineering decisions, deployment and screenshots."
+  ogTitle="Lookout for i: observability for IBM i"
+  path="/projects/lookout/"
+>
+  <CaseHead
+    project={p}
+    n={projectNumber(all, p)}
+    lead="Observability for IBM i (AS/400). Read-only by design, deployed from one container image to a laptop, a RHEL office server, k3s or AWS EKS."
+    caption="Overview dashboard"
+    facts={[["Year", String(p.data.date.getFullYear())], ["Type", "Independent project"], ["At work", "Office RHEL 9 VM, watching a live IBM i 7.4 partition"], ["Repo", "kronjuvel1/lookout"]]}
+    links={[
+      { label: "Live demo (simulated data)", href: showcase!, primary: true },
+      { label: "Source code", href: repo! },
+      { label: "Documentation", href: tree("docs") },
+    ]}
+  />
+
+  <nav aria-label="On this page" class="wrap mt-14">
+    <p class="flex flex-wrap gap-x-7 gap-y-2 border-b border-line border-t-0 py-3.5 font-mono text-[0.8125rem] text-muted">
+      {[["overview", "01 Overview"], ["architecture", "02 Architecture"], ["stack", "03 Technology"], ["decisions", "04 Decisions"], ["challenges", "05 Challenges"], ["deploy", "06 Deployment"], ["screens", "07 Screens"], ["links", "08 Links"]].map(([id, label]) => (
+        <a class="nav-link" href={`#${id}`}>{label}</a>
+      ))}
+    </p>
+  </nav>
+
+  <div class="mt-14">
+    <CaseSection id="overview" n="01" label="Overview" title="What it does">
+      <p class="max-w-[64ch] text-[1.06rem]">Checking an IBM i usually means opening a 5250 session and running commands like WRKACTJOB and WRKMSG QSYSOPR, one at a time. Lookout for i reads the same information through IBM i SQL services every 15 seconds and puts it where the rest of IT already looks.</p>
+      <dl class="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(18rem,100%),1fr))] gap-x-8">
+        {does.map(([t, d]) => <div class="border-t border-line pb-6 pt-4"><dt class="text-[1.06rem] font-[550]">{t}</dt><dd class="mt-2 text-[0.94rem] leading-normal text-muted">{d}</dd></div>)}
+      </dl>
+      <p class="text-muted">At work it runs on an office RHEL 9 VM with Docker Compose, watching a live IBM i 7.4 partition.</p>
+    </CaseSection>
+
+    <CaseSection id="architecture" n="02" label="Architecture" title="How data flows">
+      <LookoutDiagram />
+    </CaseSection>
+
+    <CaseSection id="stack" n="03" label="Technology" title="What it's built with">
+      <dl class="grid border-b border-line">
+        {stack.map(([area, tools]) => (
+          <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <dt class="meta pt-0.5">{area}</dt><dd class="text-[0.94rem]">{tools}</dd>
+          </div>
+        ))}
+      </dl>
+    </CaseSection>
+
+    <CaseSection id="decisions" n="04" label="Decisions" title="Engineering decisions">
+      <ol class="border-b border-line">
+        {decisions.map((d, i) => (
+          <li class="flex flex-wrap gap-x-6 gap-y-2 border-t border-line py-5">
+            <span class="meta w-12 flex-none pt-1">D.{String(i + 1).padStart(2, "0")}</span>
+            <div class="flex-[1_1_28rem]">
+              <h3 class="text-[1.125rem] font-[550]">{d.title}</h3>
+              <p class="mt-2 max-w-[72ch] text-[0.94rem] leading-normal text-muted">{d.body}</p>
+            </div>
+            {d.adr && <a class="link self-start font-mono text-[0.8125rem] font-normal" href={doc(d.adr)} target="_blank" rel="noopener">ADR {d.adr.match(/(\d{4})/)?.[1]} ↗</a>}
+          </li>
+        ))}
+      </ol>
+    </CaseSection>
+
+    <CaseSection id="challenges" n="05" label="Challenges" title="Problems and fixes">
+      <div class="hidden grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-8 pb-2 font-mono text-[0.8125rem] uppercase tracking-[0.05em] text-muted sm:grid"><span>Problem</span><span>What I did</span></div>
+      <ol class="border-b border-line">
+        {challenges.map((c) => (
+          <li class="grid gap-2 border-t border-line py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-8">
+            <h3 class="text-[1rem] font-medium">{c.problem}</h3>
+            <p class="text-[0.94rem] leading-normal text-muted">{c.solution}{c.adr && <> <a class="link font-normal" href={doc(c.adr)} target="_blank" rel="noopener">Read the ADR</a></>}</p>
+          </li>
+        ))}
+      </ol>
+    </CaseSection>
+
+    <CaseSection id="deploy" n="06" label="Deployment" title="One image, four ways to run it">
+      <dl class="grid border-b border-line">
+        {deployments.map(([where, how]) => (
+          <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+            <dt class="font-medium">{where}</dt><dd class="text-[0.94rem] text-muted">{how}</dd>
+          </div>
+        ))}
+      </dl>
+    </CaseSection>
+
+    <section id="screens" class="wrap">
+      <div class="section">
+        <p class="label">07 / Screens</p>
+        <div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-6">
+          {shots.map((s, i) => (
+            <figure data-fade class:list={[s.w / s.h > 2 && "sm:col-span-full"]}>
+              <button type="button" class="zoom" data-zoom-src={s.light} data-zoom-dark={s.dark} data-zoom-alt={s.caption} data-zoom-caption={`Fig. ${i + 2} — ${s.caption}`} aria-label={`Enlarge: ${s.caption}`}>
+                <img class:list={["shot", s.dark && "only-light"]} src={s.light} alt={s.caption} loading="lazy" width={s.w} height={s.h} />
+                {s.dark && <img class="shot only-dark" src={s.dark} alt={s.caption} loading="lazy" width={s.w} height={s.h} />}
+              </button>
+              <figcaption class="meta mt-2.5 leading-normal">Fig. {i + 2} — {s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <CaseSection id="links" n="08" label="Links" title="Read more">
+      <ul class="border-b border-line">
+        {links.map(([label, href]) => <li class="border-t border-line py-3"><a class="link" href={href} target="_blank" rel="noopener">{label} ↗</a></li>)}
+      </ul>
+    </CaseSection>
+  </div>
+
+  <CaseNext current={p} />
+</Base>

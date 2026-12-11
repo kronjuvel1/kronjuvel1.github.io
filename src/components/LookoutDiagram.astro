@@ -1,0 +1,67 @@
+---
+// Lookout for i's architecture, redrawn from the flowchart in the project README.
+---
+<figure class="diagram overflow-x-auto border border-line-strong bg-panel p-5 sm:p-7">
+  <svg viewBox="0 0 960 292" role="img" aria-labelledby="lookout-diagram-title" class="block h-auto w-full min-w-[760px]">
+    <title id="lookout-diagram-title">Lookout for i reads IBM i SQL services over ODBC every 15 seconds. Its engine keeps history, alert rules and SLOs, and serves the dashboard and JSON API, Prometheus metrics, and health probes. Prometheus keeps 30 days of history and feeds Grafana and Alertmanager, which notifies Slack, Teams, email or webhooks and sends firing alerts back to the dashboard.</title>
+    <defs>
+      <marker id="lk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path class="head" d="M0,0 L10,5 L0,10 z" />
+      </marker>
+    </defs>
+
+    <!-- IBM i -->
+    <rect class="zone" x="6" y="30" width="192" height="250" />
+    <text class="lbl" x="20" y="50">IBM i partition</text>
+    <rect class="box" x="20" y="64" width="164" height="142" />
+    <text x="34" y="88">SQL services</text>
+    <text class="lbl" x="34" y="110">QSYS2.SYSTEM_STATUS</text>
+    <text class="lbl" x="34" y="128">ACTIVE_JOB_INFO</text>
+    <text class="lbl" x="34" y="146">MESSAGE_QUEUE_INFO</text>
+    <text class="lbl" x="34" y="164">SYSDISKSTAT …</text>
+    <text class="lbl" x="34" y="192">read-only: SELECT</text>
+
+    <!-- Lookout for i -->
+    <rect class="zone inner" x="250" y="30" width="392" height="250" />
+    <text class="lbl" x="264" y="50">Lookout for i (Node.js, one container)</text>
+    <rect class="box" x="264" y="66" width="146" height="46" /><text x="337" y="86" text-anchor="middle">Collector</text><text class="lbl" x="337" y="103" text-anchor="middle">every 15 s</text>
+    <rect class="box hot" x="264" y="150" width="146" height="58" /><text x="337" y="173" text-anchor="middle">Engine</text><text class="lbl" x="337" y="191" text-anchor="middle">history, alerts, SLOs</text>
+    <rect class="box" x="444" y="62" width="182" height="40" /><text x="535" y="87" text-anchor="middle">Dashboard + JSON API</text>
+    <rect class="box" x="444" y="130" width="182" height="40" /><text x="535" y="155" text-anchor="middle">/metrics</text>
+    <rect class="box" x="444" y="198" width="182" height="40" /><text x="535" y="223" text-anchor="middle">/healthz  /readyz</text>
+
+    <path class="edge" d="M184 135 H228 V89 H262" marker-end="url(#lk-arr)" />
+    <text class="lbl" x="206" y="128" text-anchor="middle">ODBC</text>
+    <path class="edge" d="M337 112 V148" marker-end="url(#lk-arr)" />
+    <path class="edge" d="M410 179 H427 V82 H442" marker-end="url(#lk-arr)" />
+    <path class="edge" d="M427 150 H442" marker-end="url(#lk-arr)" />
+    <path class="edge" d="M427 179 V218 H442" marker-end="url(#lk-arr)" />
+
+    <!-- Monitoring stack -->
+    <rect class="box" x="684" y="128" width="128" height="46" /><text x="748" y="148" text-anchor="middle">Prometheus</text><text class="lbl" x="748" y="165" text-anchor="middle">30 days</text>
+    <rect class="box" x="684" y="222" width="128" height="40" /><text x="748" y="247" text-anchor="middle">Grafana</text>
+    <rect class="box" x="830" y="128" width="124" height="46" /><text x="892" y="148" text-anchor="middle">Alertmanager</text><text class="lbl" x="892" y="165" text-anchor="middle">route, inhibit</text>
+    <rect class="box" x="830" y="222" width="124" height="40" /><text x="892" y="241" text-anchor="middle" class="lbl">Slack, Teams,</text><text x="892" y="255" text-anchor="middle" class="lbl">email, webhooks</text>
+
+    <path class="edge" d="M626 150 H682" marker-end="url(#lk-arr)" />
+    <text class="lbl" x="654" y="142" text-anchor="middle">scrape</text>
+    <path class="edge" d="M748 174 V220" marker-end="url(#lk-arr)" />
+    <path class="edge" d="M812 151 H828" marker-end="url(#lk-arr)" />
+    <path class="edge" d="M892 174 V220" marker-end="url(#lk-arr)" />
+    <path class="edge dashed" d="M892 128 V14 H535 V60" marker-end="url(#lk-arr)" />
+    <text class="lbl" x="714" y="26" text-anchor="middle">firing alerts</text>
+  </svg>
+  <figcaption class="mt-4 text-[0.9rem] text-muted">The same engine runs in the server against a real IBM i and in the browser against demo data, which is how the live demo works with no server.</figcaption>
+</figure>
+
+<style>
+  .diagram svg text { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink); }
+  .diagram svg .lbl { fill: var(--color-muted); font-size: 11px; }
+  .diagram svg .box { fill: var(--color-rack); stroke: var(--color-line-strong); }
+  .diagram svg .box.hot { stroke: var(--color-ink); stroke-width: 1.4; }
+  .diagram svg .zone { fill: none; stroke: var(--color-line-strong); stroke-dasharray: 4 4; }
+  .diagram svg .zone.inner { fill: color-mix(in srgb, var(--color-ink) 3%, transparent); }
+  .diagram svg .edge { stroke: var(--color-muted); fill: none; stroke-width: 1.4; }
+  .diagram svg .edge.dashed { stroke-dasharray: 5 4; }
+  .diagram svg .head { fill: var(--color-muted); }
+</style>
