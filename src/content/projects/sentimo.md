@@ -9,9 +9,9 @@ main: true
 button: See the Sentimo project
 summary: A small ledger API, shipped the way a bank would run it. The app is deliberately simple; the platform around it is the point.
 highlights:
-  - Every change is linted, tested, scanned with Trivy and deployed to a throwaway cluster before it can ship
+  - Every change is linted, tested, scanned with Trivy, and deployed to a throwaway cluster before it can ship
   - Zero-downtime Kubernetes rollouts that roll back on their own if the smoke test fails
-  - Terraform builds the AWS node, Ansible hardens the OS, Prometheus and Grafana watch it
+  - Terraform builds the AWS node, Ansible hardens the OS, and Prometheus and Grafana watch it
 tagline: A small ledger API, shipped the way a bank would run it. The name is Filipino for centavo, since every amount is stored in centavos. The app is deliberately simple. The platform around it is the point.
 headline: From git push to a hardened Kubernetes node
 repo: https://github.com/kronjuvel1/sentimo
@@ -49,4 +49,4 @@ decisions:
     body: Four golden-signal alerts, each linked to on-call steps and a rollback procedure.
 ---
 
-Every change is linted, tested, scanned for vulnerabilities and deployed to a throwaway cluster before it can ship. Production deploys need approval and roll back on their own if the smoke test fails. Terraform builds the AWS node, Ansible hardens the RHEL-family OS, and Prometheus and Grafana watch it.
+Every change is linted, tested, scanned for vulnerabilities, and deployed to a throwaway cluster before it can ship. Production deploys need approval and roll back on their own if the smoke test fails. Terraform builds the AWS node, Ansible hardens the RHEL-family OS, and Prometheus and Grafana watch it.

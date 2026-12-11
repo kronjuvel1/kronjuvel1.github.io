@@ -9,8 +9,8 @@ detail: /projects/lookout/
 summary: A monitoring and observability stack for IBM i (AS/400), now running at work against a live IBM i 7.4 partition.
 highlights:
   - Read-only by design. It only runs SELECT against IBM i SQL services
-  - 30+ Prometheus metric families, 10 built-in alert rules and SLO burn-rate alerts
-  - One container image on a laptop, a RHEL office server, k3s and AWS EKS
+  - 30+ Prometheus metric families, 10 built-in alert rules, and SLO burn-rate alerts
+  - One container image on a laptop, a RHEL office server, k3s, and AWS EKS
 button: See the Lookout for i project
 tagline: Observability for IBM i (AS/400), now running at work against a live IBM i 7.4 partition. One container image, deployed from a laptop and an office VM to AWS EKS, and read-only by design so it can watch a partition without ever changing it.
 headline: From an AS/400 SQL query to Prometheus, Grafana and GitOps
@@ -18,7 +18,7 @@ repo: https://github.com/kronjuvel1/lookout
 showcase: https://lookout-one-pi.vercel.app
 image: /media/lookout/dashboard-light.jpg
 imageDark: /media/lookout/dashboard-dark.jpg
-imageAlt: The Lookout for i Overview — CPU, system ASP and active jobs beside what is blocked on a person, a Needs attention feed with a fix-it link per alert, and the jobs using the most CPU.
+imageAlt: The Lookout for i Overview — CPU, system ASP, and active jobs beside what is blocked on a person, a Needs attention feed with a fix-it link per alert, and the jobs using the most CPU.
 stack:
   - Node.js
   - IBM i / Db2 SQL services (ODBC)

@@ -18,9 +18,9 @@ const doc = (path: string) => `${repo}/blob/main/${path}`;
 const tree = (path: string) => `${repo}/tree/main/${path}`;
 
 const does = [
-  ["Shows it", "A browser dashboard for operators: CPU, active jobs, QSYSOPR messages, storage, subsystems, job queues, alerts and trends."],
+  ["Shows it", "A browser dashboard for operators: CPU, active jobs, QSYSOPR messages, storage, subsystems, job queues, alerts, and trends."],
   ["Reports it", "Excel workbooks with native charts, CSV, and a print-ready summary for any period."],
-  ["Exports it", "Prometheus metrics with alert rules, Alertmanager routing and a provisioned Grafana dashboard."],
+  ["Exports it", "Prometheus metrics with alert rules, Alertmanager routing, and a provisioned Grafana dashboard."],
   ["Watches itself", "Measures its own collections against SLOs and exposes liveness and readiness probes."],
 ];
 
@@ -44,14 +44,14 @@ const decisions: { title: string; body: string; adr?: string }[] = [
 const challenges: { problem: string; solution: string; adr?: string }[] = [
   { problem: "The dashboard has to stay up when the IBM i is down.", solution: "A readiness probe tied to the IBM i would pull the pod out of service exactly when operators need it. Both probes check that Lookout for i can serve; IBM i reachability is an alert instead.", adr: "docs/adr/0002-probes.md" },
   { problem: "Excel reports with real charts and no dependencies.", solution: "Free spreadsheet libraries could not write native Excel charts, so Lookout for i has its own XLSX writer shared by the browser and the server. CI opens the generated workbooks with openpyxl and checks them.", adr: "docs/adr/0010-reports.md" },
-  { problem: "Profiles without full authority, and older IBM i releases.", solution: "If a query is refused or a column is missing, Lookout for i keeps running, leaves that panel empty and says why. npm run check-ibmi reports which queries work before go-live." },
+  { problem: "Profiles without full authority, and older IBM i releases.", solution: "If a query is refused or a column is missing, Lookout for i keeps running, leaves that panel empty, and says why. npm run check-ibmi reports which queries work before go-live." },
   { problem: "A demo link that stays up for free.", solution: "EKS costs money every hour, so a single-node k3s environment boots from one cloud-init script on free compute, and CI boots it on every push. The ODBC driver has no arm64 build, so on Arm it runs on demo data.", adr: "docs/adr/0009-lite-environment.md" },
   { problem: "Per-job metrics can explode in cardinality.", solution: "Job CPU is exported only for the 20 busiest jobs, so the number of series stays bounded." },
 ];
 
 const deployments: [where: string, how: string][] = [
-  ["Laptop", "npm start, or Docker Compose with Prometheus, Alertmanager and Grafana. Demo data with no IBM i."],
-  ["Office server", "One RHEL 9 server with Docker Compose, HTTPS through Caddy and sign-in required, provisioned by Ansible with secrets in Ansible Vault. This is how I run it at work."],
+  ["Laptop", "npm start, or Docker Compose with Prometheus, Alertmanager, and Grafana. Demo data with no IBM i."],
+  ["Office server", "One RHEL 9 server with Docker Compose, HTTPS through Caddy, and sign-in required, provisioned by Ansible with secrets in Ansible Vault. This is how I run it at work."],
   ["Free demo environment", "A single VM running k3s and Argo CD with Let's Encrypt, on Oracle Cloud Always Free or the AWS free plan."],
   ["AWS", "EKS built by Terraform, deployed by Argo CD with External Secrets and kube-prometheus-stack."],
 ];
@@ -73,14 +73,14 @@ const links: [string, string][] = [
 ---
 <Base
   title="Lookout for i · Roberto Santos"
-  description="Lookout for i: an open-source observability stack for IBM i (AS/400). Architecture, engineering decisions, deployment and screenshots."
+  description="Lookout for i: an open-source observability stack for IBM i (AS/400). Architecture, engineering decisions, deployment, and screenshots."
   ogTitle="Lookout for i: observability for IBM i"
   path="/projects/lookout/"
 >
   <CaseHead
     project={p}
     n={projectNumber(all, p)}
-    lead="Observability for IBM i (AS/400). Read-only by design, deployed from one container image to a laptop, a RHEL office server, k3s or AWS EKS."
+    lead="Observability for IBM i (AS/400). Read-only by design, deployed from one container image to a laptop, a RHEL office server, k3s, or AWS EKS."
     caption="Overview dashboard"
     facts={[["Year", String(p.data.date.getFullYear())], ["Type", "Independent project"], ["At work", "Office RHEL 9 VM, watching a live IBM i 7.4 partition"], ["Repo", "kronjuvel1/lookout"]]}
     links={[
