@@ -80,26 +80,23 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
   description="Roberto Santos, systems engineer in Metro Manila: IBM Power Systems (IBM i, AIX, and RHEL) for banking, retail, and manufacturing clients, plus Kubernetes, Terraform, and monitoring in my own projects, and custom Shopify stores."
   ogTitle="Roberto Santos: Systems Engineer building reliable infrastructure and software"
 >
-  <!-- Hero: who, what, and where to look first. -->
-  <section id="top" class="wrap hero pb-16 pt-10 sm:pb-20 sm:pt-14">
-    <p class="hero-meta label">Strategic Synergy, Inc. · Metro Manila, PH</p>
-    <h1 data-hero-name class="hero-name hero-h1 font-semibold leading-[0.92] tracking-[-0.05em]">Roberto Santos</h1>
-    <p class="hero-lead lead font-medium">Systems Engineer building reliable infrastructure and software.</p>
-    <p class="hero-desc max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted">I work across enterprise infrastructure, IBM Power Systems (IBM i, AIX, and RHEL), and Linux environments for banking, retail, and manufacturing clients. Outside production, I build and deploy software, automate infrastructure, and explore cloud-native technologies.</p>
-    <div class="hero-cta actions">
-      <a class="btn btn-primary btn-lg" href="#work">View selected work <span aria-hidden="true">↓</span></a>
-      <a class="btn btn-lg" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-70">PDF</span></a>
-      <span class="flex gap-5">
-        <a class="link text-[0.9375rem] font-normal" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
-        <a class="link text-[0.9375rem] font-normal" href={SITE.github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
-      </span>
+  <!-- Hero: the name, then the photo beside what I do. -->
+  <section id="top" class="wrap pb-24 pt-10">
+    <h1 data-hero-name class="hero-name mt-10 text-[clamp(3.5rem,10.6vw,9.5rem)] font-semibold leading-[0.9] tracking-[-0.055em]">Roberto Santos</h1>
+    <div class="mt-14 flex flex-wrap gap-x-12 gap-y-10 border-t border-line-strong pt-6">
+      <span class="portrait block w-full max-w-[15.5rem] flex-[0_1_15.5rem] self-start"><img src="/media/roberto-santos-720.webp" srcset="/media/roberto-santos-360.webp 360w, /media/roberto-santos-720.webp 720w" sizes="248px"
+        alt="Portrait of Roberto Santos in a navy suit and tie" width="720" height="720" fetchpriority="high" class="block aspect-[4/5] w-full object-cover object-[50%_22%]" /></span>
+      <div class="flex min-w-0 flex-[999_1_32rem] flex-col gap-7">
+        <p class="max-w-[30ch] text-[clamp(1.5rem,2.4vw,2.125rem)] font-[450] leading-[1.22] tracking-[-0.025em]">I deploy and support IBM Power Systems running IBM i, AIX, and Red Hat Enterprise Linux for banking, retail, and manufacturing clients.</p>
+        <p class="max-w-[52ch] text-[1.19rem] leading-relaxed text-muted">In my own projects I build the cloud side with Kubernetes, Terraform, GitOps, and Prometheus, as well as custom Shopify stores.</p>
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a class="btn btn-primary !min-h-12" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-65">PDF</span></a>
+          <a class="btn !min-h-12" href="#contact">Contact me</a>
+          <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     </div>
-    <img class="hero-photo portrait aspect-[4/5] w-full object-cover object-[50%_22%]" src="/media/roberto-santos-720.webp" srcset="/media/roberto-santos-360.webp 360w, /media/roberto-santos-720.webp 720w" sizes="(min-width: 768px) 260px, 88px"
-      alt="Portrait of Roberto Santos in a navy suit and tie" width="720" height="720" fetchpriority="high" />
-    <a class="hero-feature group" href={m.detail}>
-      <span class="label">Featured project</span>
-      <span class="font-medium text-ink group-hover:text-accent-ink">{m.title} — {m.category}, in use at work <span aria-hidden="true">→</span></span>
-    </a>
   </section>
 
   <!-- 01 Selected work: Lookout for i first and largest, then the other three. -->
@@ -337,22 +334,6 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
 </Base>
 
 <style is:global>
-  /* Hero: name, positioning, and actions on the left; the photo on the right. On phones the photo
-     sits small beside the company line, so the hero stays shorter than one screen. */
-  .hero { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); grid-template-areas: "photo meta" "name name" "lead lead" "desc desc" "cta cta" "feat feat"; column-gap: 1rem; align-items: end; }
-  .hero-meta { grid-area: meta; align-self: end; }
-  .hero-h1 { grid-area: name; margin-top: 1.5rem; font-size: var(--step-hero); }
-  .hero-lead { grid-area: lead; margin-top: 1.25rem; max-width: 26ch; }
-  .hero-desc { grid-area: desc; margin-top: 0.875rem; }
-  .hero-cta { grid-area: cta; margin-top: 1.75rem; }
-  .hero-photo { grid-area: photo; align-self: start; }
-  .hero-feature { grid-area: feat; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--color-line); text-decoration: none; min-height: 2.75rem; }
-  @media (min-width: 768px) {
-    .hero { grid-template-columns: minmax(0, 1fr) clamp(11rem, 20vw, 16.25rem); grid-template-areas: "meta photo" "name photo" "lead photo" "desc photo" "cta photo" "feat feat"; column-gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-    .hero-meta { align-self: start; }
-    .hero-photo { grid-row: 1 / 6; align-self: end; }
-  }
-
   .contact-email { font-size: clamp(1.5rem, 5vw, 3.5rem); overflow-wrap: anywhere; }
   .contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .contact-links { display: flex; flex-wrap: wrap; gap: 0 2rem; font-size: 1rem; }

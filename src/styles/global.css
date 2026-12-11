@@ -180,8 +180,18 @@
 .fly-on .site-header .nav-name { opacity: 0 !important; }
 .fly-measure .site-header .nav-name { transform: none !important; transition: none !important; }
 
-/* The portrait: a plain hairline frame, no decoration. */
-.portrait { display: block; border: 1px solid var(--color-line); background: var(--color-panel); }
+/* The portrait: corner marks only, like crop marks on a print. Four L-shaped corners
+   in the ink colour, drawn as backgrounds on the wrapper, a little outside the photo. */
+.portrait {
+  --c: var(--color-line-strong); --l: 1.25rem; --t: 2px;
+  padding: 0.625rem;
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t), linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t), linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
 
 /* Back to top: appears once the headline is gone and follows the scroll. */
 /* Hidden (and out of the tab order) until the headline has scrolled away. */
