@@ -157,9 +157,18 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The portrait is matted like the screenshot frames: a hairline mat around the photo,
-   inside the same 1px ink rule the page uses to frame images. */
-.portrait { padding: 0.5rem; background: var(--color-panel); border: 1px solid var(--color-line-strong); box-sizing: border-box; outline: 1px solid var(--color-line); outline-offset: -0.5rem; }
+/* The portrait: corner marks only, like crop marks on a print. Four L-shaped corners
+   in the ink colour, drawn as backgrounds on the wrapper, a little outside the photo. */
+.portrait {
+  --c: var(--color-line-strong); --l: 1.25rem; --t: 2px;
+  padding: 0.625rem;
+  background:
+    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t), linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t), linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
+    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
 
 /* Carousel: the right edge fades out while there is more to scroll. */
 .carousel-wrap { position: relative; }
