@@ -134,7 +134,15 @@
 .nav-open [data-nav-toggle] .nav-ico-close { display: inline; }
 
 .hero-name { transition: opacity .35s ease; }
-.is-scrolled-page .hero-name { opacity: .12; }
+.is-scrolled-page:not(.fly-on) .hero-name { opacity: .12; }
+
+/* Homepage: a fixed copy of the headline shrinks into the bar as you scroll (headline.ts).
+   While it runs, the real headline keeps its space but is hidden, and so is the bar's own name. */
+.hero-flyer { display: none; }
+.fly-on .hero-flyer { display: block; position: fixed; left: 0; top: 0; z-index: 45; margin: 0; white-space: nowrap; color: var(--color-ink); transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.fly-on .hero-name { visibility: hidden; }
+.fly-on .site-header .nav-name { opacity: 0 !important; }
+.fly-measure .site-header .nav-name { transform: none !important; transition: none !important; }
 
 /* Back to top: appears once the headline is gone and follows the scroll. */
 .to-top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30; background: var(--color-rack); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .35s var(--ease-out-expo), background-color .15s, border-color .15s, color .15s; }
