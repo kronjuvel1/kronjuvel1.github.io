@@ -157,8 +157,8 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* The portrait is a cut-out (transparent background), so it sits on the page in both themes. */
-.portrait { filter: none; }
+/* The portrait keeps its own background in both themes, framed by a thin ink border. */
+.portrait { border: 1px solid var(--color-line-strong); box-sizing: border-box; }
 
 /* Carousel: the right edge fades out while there is more to scroll. */
 .carousel-wrap { position: relative; }

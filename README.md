@@ -66,6 +66,6 @@ Projects are listed by `order`: 1 is the featured project on the homepage, the r
 - `src/components/ThemeToggle.astro`: the light/dark switch. The page follows the device setting until a visitor picks one
 - `src/lib/availability.ts`, `src/components/Scheduler.astro`, `src/scripts/schedule.ts`: the "Book a call" section. There's no backend: visitors send the invite from Google Calendar, their email, or a downloaded .ics file
 - `src/scripts/mail.ts`: email links for Gmail, Outlook and the device's mail app
-- `public/media/roberto-santos.webp`: the portrait in the hero, cut out from `roberto-santos.jpg` so it sits on either theme
+- `public/media/roberto-santos.jpg`: the portrait in the hero
 - `public/Roberto-Santos-Resume.pdf`: the résumé behind the download links; replace the file to update it
 - `.github/workflows/deploy.yml`: builds and publishes on every push to `main`
