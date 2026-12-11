@@ -29,10 +29,37 @@ const icsDate = (d: Date) =>
   `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
 const icsText = (s: string) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
 
+// What to say when there is nothing to pick: a sentence and an email link, so nobody is stuck.
+const mailLink = () => {
+  const subject = encodeURIComponent("Meeting request");
+  return `<a class="link link-inline" href="mailto:${MEETING_EMAIL}?subject=${subject}">Email me</a>`;
+};
+
+/**
+ * Builds the scheduler. If anything goes wrong while building it (an old browser without the date
+ * APIs, say), it shows an error with a "Try again" button and the email fallback instead of
+ * leaving "Loading open days…" on screen. Scheduler.astro also shows the fallback if this script
+ * never runs at all.
+ */
 export function initScheduler(): void {
   const root = document.querySelector<HTMLElement>("[data-scheduler]");
   if (!root) return;
-  root.dataset.ready = "true";
+  try {
+    buildScheduler(root);
+    root.dataset.ready = "true";
+  } catch (err) {
+    console.warn("Scheduler could not load", err);
+    const days = root.querySelector<HTMLElement>("[data-days]");
+    if (!days) return;
+    days.innerHTML = `<p class="text-[0.9375rem]">The open times couldn't load. <button type="button" class="link link-inline" data-retry>Try again</button> or ${mailLink()} with a few times that work for you.</p>`;
+    days.querySelector("[data-retry]")?.addEventListener("click", () => {
+      days.innerHTML = `<p class="text-muted">Loading open days…</p>`;
+      setTimeout(initScheduler, 50);
+    });
+  }
+}
+
+function buildScheduler(root: HTMLElement): void {
 
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
   const inManila = tz === MANILA;
@@ -85,7 +112,7 @@ export function initScheduler(): void {
       b.addEventListener("click", () => { day = k; slot = undefined; renderDays(); renderTimes(); renderSummary(); });
       daysEl.append(b);
     }
-    if (!groups.size) daysEl.innerHTML = `<p class="text-muted">No open times in the next two weeks. Email me instead and we'll find one.</p>`;
+    if (!groups.size) daysEl.innerHTML = `<p class="text-[0.9375rem]">No open times in the next two weeks. ${mailLink()} and we'll find one.</p>`;
   }
 
   function renderTimes() {

@@ -24,7 +24,7 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
       </li>
       <li>
         <h3 class="step-h"><span class="step-n" aria-hidden="true">2</span>Pick a day</h3>
-        <div class="days mt-4 flex gap-2 overflow-x-auto pb-2" data-days role="group" aria-label="Days with open times">
+        <div class="days mt-4 flex gap-2 overflow-x-auto pb-2" data-days role="group" aria-label="Days with open times" aria-live="polite">
           <p class="text-muted">Loading open days…</p>
         </div>
       </li>
@@ -73,6 +73,19 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
     </div>
     <p class="mt-4 min-h-[1.5em] text-[0.92rem] font-medium text-muted" role="status" data-status></p>
   </form>
+
+  <script is:inline define:vars={{ fallbackHref: fallback.mailto }}>
+    // If the scheduler script hasn't finished within 6 seconds (blocked, offline, an error before it
+    // could catch it), replace "Loading open days…" with the email fallback so it never spins forever.
+    setTimeout(() => {
+      const root = document.querySelector("[data-scheduler]");
+      if (!root || root.dataset.ready) return;
+      const days = root.querySelector("[data-days]");
+      if (days && days.textContent.includes("Loading")) {
+        days.innerHTML = '<p class="text-[0.9375rem]">The open times couldn\'t load. Reload the page, or <a class="link link-inline" href="' + fallbackHref + '">email me</a> with a few times that work for you.</p>';
+      }
+    }, 6000);
+  </script>
 
   <noscript>
     <p class="lg:col-span-2">The scheduler needs JavaScript. Email <a href={fallback.gmail}>{MEETING_EMAIL}</a> with a few times that work for you.</p>
