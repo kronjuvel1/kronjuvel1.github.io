@@ -128,12 +128,17 @@ export function initScheduler(): void {
       daysEl.querySelector<HTMLElement>("[aria-pressed=true]")?.focus();
       return null;
     }
-    if (!nameIn.value.trim()) {
+    // Mark the field that needs fixing, so screen readers and the red outline both say which one.
+    const nameBad = !nameIn.value.trim();
+    const emailBad = !!emailIn.value && !emailIn.checkValidity();
+    nameIn.setAttribute("aria-invalid", String(nameBad));
+    emailIn.setAttribute("aria-invalid", String(emailBad));
+    if (nameBad) {
       status.textContent = "Add your name so I know who the invite is from.";
       nameIn.focus();
       return null;
     }
-    if (emailIn.value && !emailIn.checkValidity()) {
+    if (emailBad) {
       status.textContent = "That email address looks incomplete. Check it or leave it empty.";
       emailIn.focus();
       return null;

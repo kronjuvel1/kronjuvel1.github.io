@@ -1,12 +1,12 @@
 ---
 import { composeLinks } from "../scripts/mail";
 
-interface Props { email: string; subject?: string; body?: string; label?: string; primary?: boolean; small?: boolean; id?: string }
-const { email, subject, body, label = "Write an email", primary = false, small = false, id } = Astro.props;
+interface Props { email: string; subject?: string; body?: string; label?: string; primary?: boolean; small?: boolean; large?: boolean; id?: string }
+const { email, subject, body, label = "Write an email", primary = false, small = false, large = false, id } = Astro.props;
 const links = composeLinks({ to: email, subject, body });
 ---
 <div class="relative inline-block" data-menu data-email-menu id={id}>
-  <button type="button" class:list={["btn", primary && "btn-primary", small && "btn-sm"]} data-menu-button>
+  <button type="button" class:list={["btn w-full", primary && "btn-primary", small && "btn-sm", large && "btn-lg"]} data-menu-button>
     {label}
     <svg viewBox="0 0 12 12" class="h-3 w-3" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>

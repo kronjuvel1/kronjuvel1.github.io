@@ -12,6 +12,8 @@ const projects = defineCollection({
     order: z.number().int().positive().optional(),
     // Short label for what kind of project it is, e.g. "Personal project".
     kind: z.string().optional(),
+    // What area the project shows, e.g. "Infrastructure automation · DevOps".
+    category: z.string().optional(),
     // One short line for the carousel card. Falls back to the summary or tagline.
     short: z.string().optional(),
     // When the project started or shipped. Among main projects, the newest one is featured.

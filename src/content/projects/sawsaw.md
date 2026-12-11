@@ -1,4 +1,9 @@
 ---
+category: "Web development · E-commerce"
+highlights:
+  - "Custom Liquid sections on Shopify's Horizon theme, all editable in the theme editor"
+  - "A pick-any-three bundle builder backed by an automatic 15% discount"
+  - "Heat meter and allergen details from product metafields, and a PHP/USD price toggle"
 order: 4
 kind: "Portfolio store · fictional brand"
 short: "A Shopify store for a fictional Filipino food brand, built end to end."

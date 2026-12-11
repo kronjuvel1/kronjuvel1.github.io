@@ -8,6 +8,7 @@ import CaseHead from "../../components/case/CaseHead.astro";
 import CaseSection from "../../components/case/CaseSection.astro";
 import CaseNext from "../../components/case/CaseNext.astro";
 import { getEntry } from "astro:content";
+import Shot from "../../components/Shot.astro";
 import { getProjects, projectNumber } from "../../lib/projects";
 
 const p = await getEntry("projects", "lookout");
@@ -164,10 +165,7 @@ const links: [string, string][] = [
         <div class="mt-6 grid grid-cols-[repeat(auto-fit,minmax(min(26rem,100%),1fr))] gap-6">
           {shots.map((s, i) => (
             <figure data-fade class:list={[s.w / s.h > 2 && "sm:col-span-full"]}>
-              <button type="button" class="zoom" data-zoom-src={s.light} data-zoom-dark={s.dark} data-zoom-alt={s.caption} data-zoom-caption={`Fig. ${i + 2} — ${s.caption}`} aria-label={`Enlarge: ${s.caption}`}>
-                <img class:list={["shot", s.dark && "only-light"]} src={s.light} alt={s.caption} loading="lazy" width={s.w} height={s.h} />
-                {s.dark && <img class="shot only-dark" src={s.dark} alt={s.caption} loading="lazy" width={s.w} height={s.h} />}
-              </button>
+              <Shot src={s.light} dark={s.dark} alt={s.caption} caption={`Fig. ${i + 2} — ${s.caption}`} class="shot" width={s.w} height={s.h} ratio={`${s.w} / ${s.h}`} sizes="(min-width: 768px) 46vw, 92vw" group="case" />
               <figcaption class="meta mt-2.5 leading-normal">Fig. {i + 2} — {s.caption}</figcaption>
             </figure>
           ))}

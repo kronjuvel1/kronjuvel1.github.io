@@ -1,4 +1,5 @@
 ---
+category: "Infrastructure automation · DevOps"
 order: 2
 kind: "Personal project"
 short: "A small ledger API, shipped the way a bank would run it."

@@ -18,7 +18,7 @@ npm run build    # static site in dist/
 
 ## Adding a project
 
-Each project is one Markdown file in `src/content/projects/`. Copy an existing file, rename it, and edit the frontmatter. The body text becomes the description.
+Each project is one Markdown file in `src/content/projects/`. Screenshots live in `public/media/`; next to each one, add `-640.webp` and `-1280.webp` versions (the site uses those). Copy an existing file, rename it, and edit the frontmatter. The body text becomes the description.
 
 ```md
 ---
@@ -49,17 +49,20 @@ decisions:                         # optional
 What it does, in a short paragraph.
 ```
 
-Projects are listed by `order`: 1 is the featured project on the homepage, the rest go in the "More work" carousel. `kind` is the short label ("Personal project"), and `short` is the one line on the carousel card. A project with `detail: /projects/<slug>/` gets a case study page built from its Markdown file (`src/pages/projects/[slug].astro`); Lookout for i has its own hand-written page.
+Projects are listed by `order`: 1 is the featured project on the homepage, the rest go in the "More work" carousel. `kind` is the short label ("Personal project"), `category` is the area it shows ("Infrastructure automation · DevOps"), `short` is the one line on its card, and `highlights` are up to three key points. A project with `detail: /projects/<slug>/` gets a case study page built from its Markdown file (`src/pages/projects/[slug].astro`); Lookout for i has its own hand-written page.
 
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the homepage, with experience, skills and leadership as plain data at the top of the file. Hero → 01 Capabilities → 02 Selected work (featured project, then the carousel) → 03 Experience → 04 Education → 05 Contact
+- `src/pages/index.astro`: the homepage, with experience, capabilities, and leadership as plain data at the top of the file. Hero → 01 Selected work (Lookout for i, then the other projects: three columns on wide screens, a swipeable strip with arrows below 1024px) → 02 Capabilities → 03 Experience → 04 Education → 05 Contact
 - `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/lookout/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
 - `src/pages/projects/[slug].astro`: case studies for the other projects, from their Markdown files
 - `src/components/case/`: the shared case study header, numbered section and "next case study" link
 - `src/layouts/Base.astro`: the shared head, sticky header (the name slides in once the headline has scrolled away), footer, back-to-top button, image viewer and Ctrl K menu; links and contact details are in `src/lib/site.ts`
-- `src/components/Lightbox.astro`: the image viewer. Any element with `data-zoom-src` opens it; Esc, the × button or a click outside closes it
+- `src/components/Shot.astro`: one screenshot: responsive WebP, an optional dark-theme version, lazy loading, and a button that opens the image viewer
+- `src/components/Lightbox.astro`: the image viewer. Any element with `data-zoom-src` opens it; images with the same `data-zoom-group` can be paged with ← → or the arrow buttons; Esc, the × button, or a click outside closes it
+- `src/pages/sitemap.xml.ts`, `public/robots.txt`: the sitemap (every page) and robots file
+- `public/og.png`: the link preview image (1200 × 630)
 - `src/styles/global.css`: colours for both themes, type and the shared components (buttons, links, frames, facts)
 - `src/scripts/smooth-scroll.ts`: native smooth scrolling, the header behaviour and the active section link
 - `src/scripts/motion.ts`: GSAP fade-up for every `data-fade` block as it scrolls in

@@ -14,6 +14,13 @@ const home = path === "/";
 const to = (hash: string) => (home ? hash : `/${hash}`);
 const { main } = await getProjects();
 const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capabilities"], ["#experience", "Experience"], ["#education", "Education"], ["#contact", "Contact"]];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+// Structured data so search engines know who the site is about.
+const person = {
+  "@context": "https://schema.org", "@type": "Person", name: "Roberto Santos", jobTitle: "Systems Engineer",
+  worksFor: { "@type": "Organization", name: "Strategic Synergy, Inc." }, address: { "@type": "PostalAddress", addressLocality: "Metro Manila", addressCountry: "PH" },
+  url: SITE.url, email: `mailto:${SITE.email}`, sameAs: [SITE.linkedin, SITE.github],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +42,8 @@ const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capa
   <meta property="og:image:alt" content="Roberto Santos, Systems Engineer: IBM Power, DevOps, and Shopify development" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="sitemap" href="/sitemap.xml" />
+  {home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
   <script is:inline>
     // Apply a saved light/dark choice before first paint. With no choice, CSS follows the device.
     try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
@@ -47,12 +56,12 @@ const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capa
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-primary">Skip to content</a>
 
   <header data-header data-pinned={home ? undefined : ""} class:list={["site-header", !home && "is-scrolled"]}>
-    <div class="wrap flex min-h-[4.5rem] items-center justify-between gap-6">
+    <div class="wrap flex min-h-16 items-center justify-between gap-6">
       <a href={home ? "#top" : "/"} class="text-ink no-underline" aria-label={home ? "Roberto Santos, back to the top" : "Roberto Santos, home"}>
         <span class="nav-name">Roberto Santos</span>
       </a>
-      <nav aria-label="Sections" class="hidden items-center gap-7 font-mono text-[0.8rem] lg:flex">
-        {sections.map(([hash, label]) => <a href={to(hash)} class="nav-link" data-nav>{label}</a>)}
+      <nav aria-label="Sections" class="hidden items-center gap-7 font-mono text-[0.8125rem] lg:flex">
+        {sections.map(([hash, label], i) => <a href={to(hash)} class="nav-link" data-nav><span class="n" aria-hidden="true">{num(i)}</span>{label}</a>)}
       </nav>
       <div class="flex items-center gap-2">
         <ThemeToggle />
@@ -62,7 +71,7 @@ const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capa
       </div>
     </div>
     <nav id="mobile-nav" aria-label="Sections" class="mobile-nav wrap lg:hidden" hidden data-mobile-nav>
-      {sections.map(([hash, label]) => <a href={to(hash)} data-nav>{label}</a>)}
+      {sections.map(([hash, label], i) => <a href={to(hash)} data-nav><span class="n" aria-hidden="true">{num(i)}</span>{label}</a>)}
     </nav>
   </header>
 

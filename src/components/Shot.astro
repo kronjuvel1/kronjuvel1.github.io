@@ -1,0 +1,28 @@
+---
+// One screenshot: responsive WebP (640px and 1280px versions sit next to the original in public/),
+// an optional dark-theme version, and a button that opens it in the image viewer.
+// Pass the original path (".jpg" or ".png"); the "-640.webp" and "-1280.webp" files are used.
+interface Props {
+  src: string;
+  dark?: string;
+  alt: string;
+  caption?: string;        // shown in the image viewer's bar
+  width?: number;
+  height?: number;
+  sizes?: string;          // how wide the image is on the page, for picking the right file
+  eager?: boolean;         // the first big image on a page
+  ratio?: string;          // CSS aspect-ratio for the visible crop, e.g. "16 / 10"
+  class?: string;
+  group?: string;          // images in one group can be paged with ← → in the viewer
+}
+const { src, dark, alt, caption, width = 1280, height = 800, sizes = "(min-width: 1024px) 60vw, 100vw", eager = false, ratio = "16 / 10", class: cls, group } = Astro.props;
+const base = (p: string) => p.replace(/\.(jpe?g|png)$/i, "");
+const set = (p: string) => `${base(p)}-640.webp 640w, ${base(p)}-1280.webp 1280w`;
+const big = (p: string) => `${base(p)}-1280.webp`;
+const imgStyle = `aspect-ratio: ${ratio}`;
+---
+<button type="button" class:list={["zoom", cls]} data-zoom-src={big(src)} data-zoom-dark={dark && big(dark)} data-zoom-alt={alt} data-zoom-caption={caption ?? alt} data-zoom-group={group} aria-label={`Enlarge screenshot: ${alt}`}>
+  <img class:list={["shot-img", dark && "only-light"]} src={big(src)} srcset={set(src)} sizes={sizes} alt={alt} width={width} height={height}
+    loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} decoding="async" style={imgStyle} />
+  {dark && <img class="shot-img only-dark" src={big(dark)} srcset={set(dark)} sizes={sizes} alt={alt} width={width} height={height} loading="lazy" decoding="async" style={imgStyle} />}
+</button>

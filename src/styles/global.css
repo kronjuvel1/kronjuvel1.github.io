@@ -2,20 +2,21 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* Editorial minimal: off-white paper, near-black ink, one red accent for interaction only.
-   Light values live in @theme; dark values override them below. The page follows the device
-   setting unless the visitor picks one with the toggle (saved as data-theme on <html>). */
+/* Editorial minimal: warm off-white paper, near-black ink, thin hairlines, one red accent used
+   only for interaction. Light values live in @theme; dark values override them below. The page
+   follows the device setting unless the visitor picks one with the toggle (data-theme on <html>).
+   Every text colour here passes WCAG AA (4.5:1) on its background. */
 @theme {
-  --color-rack: #f6f6f3;        /* page background */
+  --color-rack: #f5f5f2;        /* page background */
   --color-panel: #ffffff;       /* image frames, menus */
-  --color-sunken: #efefeb;      /* hover fills */
-  --color-line: #dcdcd6;        /* hairlines inside a section */
-  --color-line-strong: #0d0d0f; /* the rule that opens a section */
-  --color-ink: #0d0d0f;
-  --color-muted: #585d68;
+  --color-sunken: #ececE8;      /* hover fills */
+  --color-line: #d8d8d2;        /* hairlines inside a section */
+  --color-line-strong: #171717; /* the rule that opens a section */
+  --color-ink: #171717;         /* 16.4:1 */
+  --color-muted: #62625d;       /* 5.6:1 — secondary text, labels, metadata */
   --color-on-accent: #ffffff;
-  --color-accent: #d4201f;
-  --color-accent-ink: #c01c1b;  /* accent as text, passes 4.5:1 on the background */
+  --color-accent: #d4201f;      /* 4.8:1; white on it 5.2:1 */
+  --color-accent-ink: #c01c1b;  /* accent as text */
   --color-run: #9a4d00;
 
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -24,111 +25,146 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark theme */
+/* Dark theme: charcoal, not black, and off-white, not white, to avoid halation. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #202020; --color-line: #2c2c2c; --color-line-strong: #e5e5e5;
-  --color-ink: #e5e5e5; --color-muted: #a3a3a3; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
+  --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #222222; --color-line: #2e2e2c; --color-line-strong: #e5e5e5;
+  --color-ink: #e5e5e5; --color-muted: #a3a39e; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #202020; --color-line: #2c2c2c; --color-line-strong: #e5e5e5;
-    --color-ink: #e5e5e5; --color-muted: #a3a3a3; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
+    --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #222222; --color-line: #2e2e2c; --color-line-strong: #e5e5e5;
+    --color-ink: #e5e5e5; --color-muted: #a3a39e; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
   }
+}
+
+/* Type and spacing scale. Fluid sizes with clamp(); spacing on one rhythm. */
+:root {
+  --step-hero: clamp(3rem, 7.4vw, 6.25rem);        /* name: 48 → 100px */
+  --step-section: clamp(2rem, 3.6vw, 3rem);         /* section headings: 32 → 48px */
+  --step-project: clamp(2rem, 3.4vw, 2.75rem);      /* project headings: 32 → 44px */
+  --step-lead: clamp(1.25rem, 1.9vw, 1.625rem);     /* lead paragraphs: 20 → 26px */
+  --step-card: 1.125rem;                             /* card headings: 18px */
+  --step-body: 1rem;                                 /* body: 16px */
+  --step-small: 0.9375rem;                           /* secondary body: 15px */
+  --step-meta: 0.8125rem;                            /* metadata, labels: 13px */
+
+  --space-section: clamp(4.5rem, 8vw, 7rem);        /* 72 → 112px between sections */
+  --space-head: clamp(1.75rem, 3vw, 2.5rem);         /* section heading to content */
+  --space-block: 1.5rem;                             /* between related blocks */
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);             /* page side margin */
 }
 
 @layer base {
   html {
     color-scheme: light;
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
+    /* No sideways page scroll, ever; scrolling strips (the project gallery) scroll inside themselves. */
+    overflow-x: clip;
   }
   body {
     @apply bg-rack text-ink font-sans antialiased;
-    font-size: 1.0625rem;
+    font-size: var(--step-body);
     line-height: 1.6;
+    overflow-x: clip;
     transition: background-color 0.3s, color 0.3s;
   }
   h1, h2, h3 { text-wrap: balance; }
-  p, li { text-wrap: pretty; }
+  p, li, dd { text-wrap: pretty; }
   ::selection { background: var(--color-accent); color: var(--color-on-accent); }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
   a { text-underline-offset: 4px; }
+  img { max-width: 100%; height: auto; }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14; }
+  .wrap { @apply mx-auto w-full max-w-[1440px]; padding-inline: var(--gutter); }
 
-  /* A section: an ink rule across the top, a narrow label column, the content beside it. */
-  .section { @apply border-t border-line-strong pt-6 pb-20 sm:pb-24; }
-  .split { display: flex; flex-wrap: wrap; gap: 2rem 3rem; }
-  .split > .side { flex: 1 1 15.5rem; }
-  .split > .main { flex: 999 1 45rem; min-width: 0; }
+  /* A section: an ink rule across the top, a narrow label column, the content beside it.
+     Below 1024px the label column stacks above the content. */
+  .section { border-top: 1px solid var(--color-line-strong); padding-top: 1.5rem; padding-bottom: var(--space-section); }
+  .split { display: grid; gap: var(--space-head) 3rem; }
+  @media (min-width: 1024px) { .split { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); } .split .h2 { font-size: clamp(2rem, 2.7vw, 2.5rem); } }
+  .split > * { min-width: 0; }
 
-  .label { @apply font-mono text-[0.8125rem] text-muted; }
-  .h2 { @apply mt-3 text-[2rem] font-semibold leading-[1.05] tracking-[-0.035em] text-ink; }
-  .h3 { @apply text-[1.25rem] font-[550] leading-snug tracking-[-0.015em] text-ink; }
-  .meta { @apply font-mono text-[0.8125rem] text-muted; }
+  .label { @apply font-mono text-muted; font-size: var(--step-meta); letter-spacing: 0.01em; }
+  .h2 { @apply mt-3 font-semibold text-ink; font-size: var(--step-section); line-height: 1.02; letter-spacing: -0.035em; }
+  .h3 { @apply font-[550] leading-snug text-ink; font-size: var(--step-card); letter-spacing: -0.015em; }
+  .meta { @apply font-mono text-muted; font-size: var(--step-meta); }
+  .lead { font-size: var(--step-lead); line-height: 1.3; letter-spacing: -0.02em; }
 
-  /* Buttons: square, 1px, and a fast fill to the accent on hover. */
+  /* Buttons. Primary: solid ink. Secondary: ink outline. Both fill red on hover, fast.
+     Text links are the third level: ink text with a red hairline underline. */
   .btn {
     @apply inline-flex min-h-11 items-center justify-center gap-2.5 border border-ink bg-transparent px-5
-      text-[0.94rem] font-medium text-ink no-underline;
+      text-[0.9375rem] font-medium text-ink no-underline;
     transition: background-color .15s ease, border-color .15s ease, color .15s ease;
   }
   .btn-primary { @apply bg-ink text-rack; }
   .btn-quiet { @apply border-line; }
-  .btn-sm { @apply min-h-10 px-3.5 text-[0.88rem]; }
+  .btn-sm { @apply min-h-10 px-3.5 text-[0.875rem]; }
+  .btn-lg { @apply min-h-12 px-6; }
   .btn:hover:not(:disabled) { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .icon-btn { @apply inline-grid size-11 place-items-center border border-line bg-transparent p-0 text-ink; transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
   .icon-btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 
-  /* Text links: ink text, red underline, red on hover. */
-  .link { @apply font-medium text-ink underline decoration-accent decoration-1 underline-offset-[5px]; transition: color .15s ease; }
+  .link { @apply font-medium text-ink underline decoration-accent decoration-1 underline-offset-[5px]; transition: color .15s ease; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .link:hover { color: var(--color-accent-ink); }
+  .link-inline { min-height: 0; display: inline; }
 
   .bullets { display: grid; gap: 0.5rem; }
   .bullets > li { display: flex; gap: 0.75rem; }
-  .bullets > li::before { content: "—"; font-family: var(--font-mono); color: var(--color-ink); flex: none; }
+  .bullets > li::before { content: "—"; font-family: var(--font-mono); color: var(--color-muted); flex: none; }
 
   /* Key–value rows in mono, divided by hairlines. */
-  .facts { @apply grid border-t border-line font-mono text-[0.8125rem] leading-normal; grid-template-columns: 6rem minmax(0, 1fr); }
+  .facts { @apply grid border-t border-line font-mono leading-normal; font-size: var(--step-meta); grid-template-columns: 6rem minmax(0, 1fr); }
   .facts > dt, .facts > dd { @apply m-0 border-b border-line py-2.5; }
   .facts > dt { @apply text-muted; }
 
-  /* Screenshot frame with a mono caption bar. */
+  /* Screenshots: one frame, one caption style, one aspect ratio (16:10) everywhere. */
   .frame { @apply block border border-line-strong bg-panel; }
-  .frame-bar { @apply flex justify-between gap-3 border-b border-line-strong px-3.5 py-2 font-mono text-[0.8125rem] text-muted; }
-  .shot { @apply block w-full border border-line bg-panel; }
+  .frame-bar { @apply flex justify-between gap-3 border-b border-line-strong px-3.5 py-2 font-mono text-muted; font-size: var(--step-meta); }
+  .shot-img { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; }
+  .shot { @apply block border border-line bg-panel; }
+  .caption { @apply mt-2.5 font-mono text-muted leading-normal; font-size: var(--step-meta); }
 
   /* Images that open in the viewer. */
   .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
   .zoom img { transition: opacity .15s; }
-  .zoom:hover img { opacity: .88; }
+  .zoom:hover img { opacity: .9; }
+
+  /* Small mono tags (stack items, status). */
+  .tag { @apply inline-flex items-center border border-line px-2.5 py-1 font-mono leading-none text-ink; font-size: var(--step-meta); }
+  .tag-ink { @apply border-ink; }
 
   /* Small dropdown menus (email apps). */
   .menu { @apply absolute z-50 mt-2 min-w-[15rem] border border-line-strong bg-panel p-1.5 text-ink; }
   .menu[hidden] { display: none; }
-  .menu-item { @apply flex w-full items-center justify-between gap-4 px-3 py-2.5 text-left text-[0.95rem] text-ink no-underline; }
+  .menu-item { @apply flex min-h-11 w-full items-center justify-between gap-4 px-3 py-2.5 text-left text-[0.9375rem] text-ink no-underline; }
   .menu-item:hover, .menu-item:focus-visible { @apply bg-sunken; outline: none; }
-  .menu-item .hint { @apply text-[0.8125rem] text-muted; }
+  .menu-item .hint { @apply text-muted; font-size: var(--step-meta); }
 
-  .field { @apply w-full border border-line bg-rack px-3.5 py-2.5 text-ink placeholder:text-muted/70; transition: border-color 0.15s; }
+  .field { @apply w-full border border-line bg-rack px-3.5 py-2.5 text-ink placeholder:text-muted; transition: border-color 0.15s; }
   .field:focus { @apply border-ink; outline: none; }
+  .field[aria-invalid="true"] { border-color: var(--color-accent); }
 }
 
-/* Header: sticks to the top. The name slides in once the big headline has scrolled away. */
+/* Header: sticks to the top, 64px tall. The name slides in once the big headline has scrolled away. */
 .site-header { position: sticky; top: 0; z-index: 40; background: var(--color-rack); border-bottom: 1px solid var(--color-line); }
 .nav-name { display: inline-block; font-weight: 600; font-size: 1.06rem; letter-spacing: -0.02em; white-space: nowrap; opacity: 0; transform: translateY(12px); transition: opacity .3s ease, transform .45s var(--ease-out-expo); }
 .is-scrolled .nav-name { opacity: 1; transform: none; }
-.nav-link { color: var(--color-muted); text-decoration: none; transition: color .15s ease; }
-.nav-link:hover, .nav-link[aria-current] { color: var(--color-ink); }
+.nav-link { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; color: var(--color-muted); text-decoration: none; transition: color .15s ease; }
+.nav-link .n { color: var(--color-muted); }
+.nav-link[aria-current] { color: var(--color-ink); box-shadow: inset 0 -1px 0 var(--color-ink); }
 .nav-link:hover { color: var(--color-accent-ink); }
 .mobile-nav { display: grid; border-top: 1px solid var(--color-line); padding: 0.5rem 0 1rem; }
 .mobile-nav[hidden] { display: none; }
-.mobile-nav a { padding: 0.75rem 0; border-bottom: 1px solid var(--color-line); font-size: 1.1rem; font-weight: 500; text-decoration: none; }
+.mobile-nav a { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.8rem 0; border-bottom: 1px solid var(--color-line); font-size: 1.1rem; font-weight: 500; text-decoration: none; }
+.mobile-nav a .n { font-family: var(--font-mono); font-size: var(--step-meta); color: var(--color-muted); font-weight: 400; }
 [data-nav-toggle] .nav-ico-close { display: none; }
 .nav-open [data-nav-toggle] .nav-ico-open { display: none; }
 .nav-open [data-nav-toggle] .nav-ico-close { display: inline; }
@@ -144,9 +180,13 @@
 .fly-on .site-header .nav-name { opacity: 0 !important; }
 .fly-measure .site-header .nav-name { transform: none !important; transition: none !important; }
 
+/* The portrait: a plain hairline frame, no decoration. */
+.portrait { display: block; border: 1px solid var(--color-line); background: var(--color-panel); }
+
 /* Back to top: appears once the headline is gone and follows the scroll. */
-.to-top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30; background: var(--color-rack); opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .35s var(--ease-out-expo), background-color .15s, border-color .15s, color .15s; }
-.is-scrolled-page .to-top { opacity: 1; pointer-events: auto; transform: none; }
+/* Hidden (and out of the tab order) until the headline has scrolled away. */
+.to-top { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30; background: var(--color-rack); opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .35s var(--ease-out-expo), visibility 0s linear .25s, background-color .15s, border-color .15s, color .15s; }
+.is-scrolled-page .to-top { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
 
 /* Fade-up for content as it scrolls in (set by motion.ts only when motion is allowed). */
 .js [data-fade] { opacity: 0; transform: translateY(16px); }
@@ -164,21 +204,3 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
-
-/* The portrait: corner marks only, like crop marks on a print. Four L-shaped corners
-   in the ink colour, drawn as backgrounds on the wrapper, a little outside the photo. */
-.portrait {
-  --c: var(--color-line-strong); --l: 1.25rem; --t: 2px;
-  padding: 0.625rem;
-  background:
-    linear-gradient(var(--c) 0 0) top left / var(--l) var(--t), linear-gradient(var(--c) 0 0) top left / var(--t) var(--l),
-    linear-gradient(var(--c) 0 0) top right / var(--l) var(--t), linear-gradient(var(--c) 0 0) top right / var(--t) var(--l),
-    linear-gradient(var(--c) 0 0) bottom left / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom left / var(--t) var(--l),
-    linear-gradient(var(--c) 0 0) bottom right / var(--l) var(--t), linear-gradient(var(--c) 0 0) bottom right / var(--t) var(--l);
-  background-repeat: no-repeat;
-}
-
-/* Carousel: the right edge fades out while there is more to scroll. */
-.carousel-wrap { position: relative; }
-.carousel-wrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 6rem; pointer-events: none; background: linear-gradient(to right, transparent, var(--color-rack)); transition: opacity .2s; }
-.carousel-wrap.at-end::after { opacity: 0; }

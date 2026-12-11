@@ -1,6 +1,7 @@
 ---
 // Top of a case study page: label, big title, lead, links, facts and the main screenshot.
 import type { Project } from "../../lib/projects";
+import Shot from "../Shot.astro";
 interface Props { project: Project; n: string; lead: string; facts: [string, string][]; links: { label: string; href: string; primary?: boolean }[]; caption?: string }
 const { project, n, lead, facts, links, caption } = Astro.props;
 const d = project.data;
@@ -35,10 +36,7 @@ const d = project.data;
   <div class="wrap">
     <figure class="frame">
       <div class="frame-bar"><span>Fig. 1 — {caption ?? d.title}</span>{d.imageDark && <span class="max-sm:hidden">light and dark screenshots follow the theme</span>}</div>
-      <button type="button" class="zoom" data-zoom-src={d.image} data-zoom-dark={d.imageDark} data-zoom-alt={d.imageAlt} data-zoom-caption={`Fig. 1 — ${caption ?? d.title}`} aria-label={`Enlarge: ${d.imageAlt ?? d.title}`}>
-        <img class:list={["block w-full", d.imageDark && "only-light"]} src={d.image} alt={d.imageAlt ?? ""} width="1280" height="800" fetchpriority="high" />
-        {d.imageDark && <img class="only-dark w-full" src={d.imageDark} alt={d.imageAlt ?? ""} width="1280" height="800" />}
-      </button>
+      <Shot src={d.image} dark={d.imageDark} alt={d.imageAlt ?? d.title} caption={`Fig. 1 — ${caption ?? d.title}`} eager sizes="(min-width: 1440px) 1328px, 92vw" group="case" />
     </figure>
   </div>
 )}

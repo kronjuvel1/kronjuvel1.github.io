@@ -1,4 +1,5 @@
 ---
+category: "IBM i Monitoring & Observability Platform"
 title: Lookout for i
 order: 1
 kind: Independent project, in use at work

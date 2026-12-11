@@ -1,12 +1,18 @@
 ---
 // Image viewer. Any element with data-zoom-src opens it; Esc, the × button or a click outside closes it.
 ---
-<dialog class="lightbox" data-lightbox aria-label="Image viewer">
+<dialog class="lightbox" data-lightbox aria-label="Image viewer" aria-describedby="lightbox-caption">
   <figure class="lightbox-figure">
     <div class="lightbox-bar">
-      <figcaption class="font-mono text-[0.8125rem]" data-lightbox-caption></figcaption>
+      <figcaption id="lightbox-caption" class="font-mono text-[0.8125rem]" data-lightbox-caption></figcaption>
       <span class="flex items-center gap-3.5">
-        <span class="font-mono text-[0.8125rem] opacity-60 max-sm:hidden">Esc to close</span>
+        <span class="font-mono text-[0.8125rem] opacity-75 max-sm:hidden" data-lightbox-hint>Esc to close</span>
+        <button type="button" class="lightbox-close" data-lightbox-prev aria-label="Previous image" hidden>
+          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
+        <button type="button" class="lightbox-close" data-lightbox-next aria-label="Next image" hidden>
+          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+        </button>
         <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">
           <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
@@ -25,6 +31,7 @@
   .lightbox.closing, .lightbox.closing::backdrop { animation: lb-out .16s ease-in forwards; }
   .lightbox-figure { margin: 0; width: 100%; max-width: 75rem; cursor: default; }
   .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.75rem; color: #ededea; }
+  .lightbox-close[hidden] { display: none; }
   .lightbox-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #ededea; color: #ededea; background: transparent; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
   .lightbox-close:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
   @keyframes lb-in { from { opacity: 0; } }
@@ -38,19 +45,43 @@
   const caption = dlg.querySelector<HTMLElement>("[data-lightbox-caption]")!;
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let opener: HTMLElement | null = null;
+  let group: HTMLElement[] = [];
+  const prevBtn = dlg.querySelector<HTMLButtonElement>("[data-lightbox-prev]")!;
+  const nextBtn = dlg.querySelector<HTMLButtonElement>("[data-lightbox-next]")!;
+  const hint = dlg.querySelector<HTMLElement>("[data-lightbox-hint]")!;
 
   // A screenshot with light and dark versions opens the one the page is showing.
   const isDark = () => getComputedStyle(document.documentElement).colorScheme === "dark";
 
-  const open = (el: HTMLElement) => {
-    const src = (isDark() && el.dataset.zoomDark) || el.dataset.zoomSrc!;
-    img.src = src;
+  // Show one image. Images that share a data-zoom-group can be paged with ← → or the arrow buttons.
+  const show = (el: HTMLElement) => {
+    img.src = (isDark() && el.dataset.zoomDark) || el.dataset.zoomSrc!;
     img.alt = el.dataset.zoomAlt ?? "";
-    caption.textContent = el.dataset.zoomCaption ?? "";
+    const i = group.indexOf(el);
+    caption.textContent = (el.dataset.zoomCaption ?? "") + (group.length > 1 ? `  (${i + 1} of ${group.length})` : "");
+    prevBtn.hidden = nextBtn.hidden = group.length < 2;
+    hint.textContent = group.length > 1 ? "← → to browse · Esc to close" : "Esc to close";
+    current = el;
+  };
+  let current: HTMLElement | null = null;
+  const step = (d: number) => {
+    if (group.length < 2 || !current) return;
+    show(group[(group.indexOf(current) + d + group.length) % group.length]);
+  };
+  const open = (el: HTMLElement) => {
+    const g = el.dataset.zoomGroup;
+    group = g ? Array.from(document.querySelectorAll<HTMLElement>(`[data-zoom-group="${g}"]`)) : [el];
+    show(el);
     opener = el;
     dlg.classList.remove("closing");
     dlg.showModal();
   };
+  prevBtn.addEventListener("click", () => step(-1));
+  nextBtn.addEventListener("click", () => step(1));
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+  });
   const close = () => {
     if (!dlg.open || dlg.classList.contains("closing")) return;
     if (reduce()) { dlg.close(); return; }
