@@ -10,7 +10,7 @@ detail: /projects/lookout/
 summary: A monitoring and observability stack for IBM i (AS/400), now running at work against a live IBM i 7.4 partition.
 highlights:
   - Read-only by design. It only runs SELECT against IBM i SQL services
-  - 30+ Prometheus metric families, 10 built-in alert rules, and SLO burn-rate alerts
+  - 30+ Prometheus metric families and 15 built-in alert rules, including SLO burn-rate alerts
   - One container image on a laptop, a RHEL office server, k3s, and AWS EKS
 button: See the Lookout for i project
 tagline: Observability for IBM i (AS/400), now running at work against a live IBM i 7.4 partition. One container image, deployed from a laptop and an office VM to AWS EKS, and read-only by design so it can watch a partition without ever changing it.
@@ -49,4 +49,4 @@ decisions:
     body: A least-privilege IBM i user, scrypt password hashing with server-side roles and an audit log, and a hash-locked Content-Security-Policy with no unsafe-inline.
 ---
 
-Lookout for i reads an IBM i partition through its SQL services and turns it into a live operator dashboard, Prometheus metrics with alert rules and runbooks, Excel and PDF reports, capacity forecasts, and a self-monitored service with its own SLOs. It now runs at work on an office VMware VM (RHEL 9, Docker Compose), checking a live partition every 15 seconds so the team can open a web page instead of a 5250 session. The dashboard is vanilla ES modules with no build step; the platform around it — one container image, Helm, Terraform, Ansible and Argo CD — is the point.
+Lookout for i reads an IBM i partition through its SQL services and turns it into a live operator dashboard, Prometheus metrics with alert rules and runbooks, Excel and PDF reports, capacity forecasts, and a self-monitored service with its own SLOs. It now runs at work on an office VMware VM (RHEL 9, Docker Compose), checking a live partition every 15 seconds so the team can open a web page instead of a 5250 session. The dashboard is vanilla ES modules with no build step; the platform around it — one container image, Helm, Terraform, Ansible, and Argo CD — is the point.

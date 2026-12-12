@@ -11,7 +11,7 @@ detail: /projects/sawsaw/
 title: Sawsaw Co.
 date: 2026-12-01
 tagline: A Shopify store for a fictional Filipino food brand, built end to end, from brand guidelines and product art to a custom theme and store setup.
-live: https://1takky-js.myshopify.com
+live: https://sawsawco.myshopify.com
 image: /media/sawsaw-store.jpg
 imageAlt: The Sawsaw Co. homepage — a red hero with the headline "Sour, salty, a little spicy." over illustrated jars of chili crisp, coconut vinegar, and banana ketchup hot sauce.
 stack:
