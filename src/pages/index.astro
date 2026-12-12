@@ -166,7 +166,7 @@ const year = (p: Project) => p.data.date.getFullYear();
         </div>
 
         <div class="actions mt-8">
-          {m.detail && <a class="btn btn-primary" href={m.detail}>Read the case study <span aria-hidden="true">→</span></a>}
+          {m.detail && <a class="link text-[1.0625rem] font-semibold" href={m.detail}>Read the case study <span aria-hidden="true">→</span></a>}
           {m.showcase && <a class="btn" href={m.showcase} target="_blank" rel="noopener">Live demo <span class="font-mono text-[0.8125rem] opacity-70">simulated data</span> <span aria-hidden="true">↗</span></a>}
           {m.repo && <a class="link" href={m.repo} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>}
         </div>
@@ -195,7 +195,7 @@ const year = (p: Project) => p.data.date.getFullYear();
                     <p class="meta mt-1">{d.kind} · {year(p)}</p>
                     <p class="mt-3 text-[0.9375rem] leading-normal">{d.short ?? d.summary ?? d.tagline}</p>
                     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                      {d.detail && <a class="btn btn-primary" href={d.detail}>Read the case study <span aria-hidden="true">→</span></a>}
+                      {d.detail && <a class="link text-[1.0625rem] font-semibold" href={d.detail}>Read the case study <span aria-hidden="true">→</span></a>}
                       {site(p) && <a class="link text-[0.9375rem] font-normal" href={site(p)} target="_blank" rel="noopener">{siteLabel(p)} <span aria-hidden="true">↗</span></a>}
                       {d.repo && <a class="link text-[0.9375rem] font-normal" href={d.repo} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>}
                     </div>
