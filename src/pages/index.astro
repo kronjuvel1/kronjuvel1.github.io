@@ -33,21 +33,21 @@ const jobs: Job[] = [
 ];
 
 // Capabilities. The label says where the experience comes from; nothing here is a rating.
-// A tool with a project id links to that project's case study: each link was checked against the
-// project's repository (kronjuvel1/lookout, kronjuvel1/sentimo, kronjuvel1/ex200-lab-reviewer, Sawsaw Co.).
+// Each tool lists the projects that use it; every link was checked against the project's repository
+// (kronjuvel1/lookout, kronjuvel1/sentimo, kronjuvel1/ex200-lab-reviewer, Sawsaw Co.). "ssi" is the day job.
 type Where = "Production experience" | "Hands-on projects" | "Projects and internship";
-type Tool = string | [name: string, project: "lookout" | "sentimo" | "ex200-lab" | "sawsaw"];
-type Cap = { area: string; where: Where; tools: Tool[] };
+type Use = "ssi" | "lookout" | "sentimo" | "ex200-lab" | "sawsaw";
+type Cap = { area: string; where: Where; tools: [name: string, uses: Use[]][] };
 const caps: Cap[] = [
-  { area: "Enterprise platforms", where: "Production experience", tools: ["IBM Power Systems", ["IBM i (AS/400)", "lookout"], "AIX", ["Red Hat Enterprise Linux", "lookout"]] },
-  { area: "Infrastructure operations", where: "Production experience", tools: ["Deployments", "upgrades", "production cutovers", "storage", "networking", "security", "L1/L2 support"] },
-  { area: "Containers and cloud-native", where: "Hands-on projects", tools: [["Docker", "lookout"], ["Docker Compose", "lookout"], ["Kubernetes (k3s, kind, EKS)", "sentimo"], ["Helm", "lookout"], ["Kustomize", "sentimo"]] },
-  { area: "Infrastructure as code", where: "Hands-on projects", tools: [["Terraform (AWS)", "sentimo"], ["Ansible", "sentimo"], ["Argo CD (GitOps)", "lookout"]] },
-  { area: "CI/CD and security", where: "Hands-on projects", tools: [["GitHub Actions", "sentimo"], ["Trivy", "sentimo"], ["kubeconform", "lookout"], ["Dependabot", "lookout"]] },
-  { area: "Observability", where: "Hands-on projects", tools: [["Prometheus", "lookout"], ["Alertmanager", "lookout"], ["Grafana", "sentimo"], ["SLOs and burn-rate alerts", "lookout"]] },
-  { area: "Programming and backend", where: "Hands-on projects", tools: [["Python", "sentimo"], ["FastAPI", "sentimo"], ["Node.js", "lookout"], ["JavaScript", "ex200-lab"], "TypeScript", "Next.js", ["Bash", "ex200-lab"]] },
-  { area: "Databases and ERP", where: "Projects and internship", tools: [["SQL and Db2 for i", "lookout"], ["PostgreSQL", "sentimo"], "Odoo ERP"] },
-  { area: "Web and e-commerce", where: "Hands-on projects", tools: [["Shopify (Liquid, Admin GraphQL API, metafields)", "sawsaw"], "HTML", "CSS", "Astro"] },
+  { area: "Enterprise platforms", where: "Production experience", tools: [["IBM Power Systems", ["ssi"]], ["IBM i (AS/400)", ["ssi", "lookout"]], ["AIX", ["ssi"]], ["Red Hat Enterprise Linux", ["ssi", "lookout", "ex200-lab"]]] },
+  { area: "Infrastructure operations", where: "Production experience", tools: [["Deployments", ["ssi"]], ["upgrades", ["ssi"]], ["production cutovers", ["ssi"]], ["storage", ["ssi"]], ["networking", ["ssi"]], ["security", ["ssi"]], ["L1/L2 support", ["ssi"]]] },
+  { area: "Containers and cloud-native", where: "Hands-on projects", tools: [["Docker", ["lookout", "sentimo"]], ["Docker Compose", ["lookout", "sentimo"]], ["Kubernetes (k3s, kind, EKS)", ["lookout", "sentimo"]], ["Helm", ["lookout"]], ["Kustomize", ["sentimo"]]] },
+  { area: "Infrastructure as code", where: "Hands-on projects", tools: [["Terraform (AWS)", ["lookout", "sentimo"]], ["Ansible", ["lookout", "sentimo"]], ["Argo CD (GitOps)", ["lookout"]]] },
+  { area: "CI/CD and security", where: "Hands-on projects", tools: [["GitHub Actions", ["lookout", "sentimo", "ex200-lab"]], ["Trivy", ["lookout", "sentimo"]], ["kubeconform", ["lookout", "sentimo"]], ["Dependabot", ["lookout", "sentimo"]]] },
+  { area: "Observability", where: "Hands-on projects", tools: [["Prometheus", ["lookout", "sentimo"]], ["Alertmanager", ["lookout"]], ["Grafana", ["lookout", "sentimo"]], ["SLOs and burn-rate alerts", ["lookout"]]] },
+  { area: "Programming and backend", where: "Hands-on projects", tools: [["Python", ["sentimo"]], ["FastAPI", ["sentimo"]], ["Node.js", ["lookout", "ex200-lab"]], ["JavaScript", ["lookout", "ex200-lab", "sawsaw"]], ["TypeScript", []], ["Next.js", []], ["Bash", ["lookout", "sentimo", "ex200-lab"]]] },
+  { area: "Databases and ERP", where: "Projects and internship", tools: [["SQL and Db2 for i", ["lookout"]], ["PostgreSQL", ["sentimo"]], ["Odoo ERP", []]] },
+  { area: "Web and e-commerce", where: "Hands-on projects", tools: [["Shopify (Liquid, Admin GraphQL API, metafields)", ["sawsaw"]], ["HTML", ["lookout", "ex200-lab", "sawsaw"]], ["CSS", ["lookout", "ex200-lab", "sawsaw"]], ["Astro", []]] },
 ];
 
 const leadership: [role: string, org: string, when: string][] = [
@@ -78,7 +78,10 @@ const lookout = {
 const pipeline = ["Push", "Lint and test", "Build", "Trivy scan", "End-to-end on kind", "Approve", "Deploy to k3s", "Smoke test or roll back", "Prometheus and Grafana"];
 
 const byId = Object.fromEntries(all.map((p) => [p.id, p]));
-const usedIn = (c: Cap) => [...new Set(c.tools.filter((t): t is [string, any] => Array.isArray(t)).map(([, id]) => id))].map((id) => byId[id]).filter(Boolean);
+const capProjects = [
+  { id: "ssi", name: "Systems Engineer, SSI", kind: "Day job · production", href: "#experience", cta: "See experience" },
+  ...all.filter((p) => caps.some((c) => c.tools.some(([, u]) => u.includes(p.id as Use)))).map((p) => ({ id: p.id, name: p.data.title, kind: p.data.category, href: p.data.detail, cta: "Read the case study" })),
+];
 
 const site = (p: Project) => p.data.live ?? p.data.showcase;
 const siteLabel = (p: Project) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Walkthrough");
@@ -236,29 +239,31 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
       <div>
         <p class="label">02 / Capabilities</p>
         <h2 id="cap-h" class="h2">What I work with</h2>
-        <p class="mt-4 max-w-[34ch] text-[0.9375rem] leading-normal text-muted"><span class="text-ink">Production experience</span> is what I use at work today. <span class="text-ink">Hands-on projects</span> are from my own projects; underlined names open the project that uses them.</p>
+        <p class="mt-4 max-w-[30ch] text-[0.9375rem] leading-normal text-muted">Select a project to see what it uses.</p>
+        <ol class="cap-projects mt-6" data-cap-list>
+          {capProjects.map((p, i) => (
+            <li><button type="button" class="cap-p" data-cap={p.id} data-href={p.href} data-cta={p.cta} aria-pressed="false">
+              <span class="n">{String(i + 1).padStart(2, "0")}</span><span class="name">{p.name}</span><span class="kind">{p.kind}</span><span class="tick" aria-hidden="true"></span>
+            </button></li>
+          ))}
+        </ol>
+        <p class="cap-sum meta mt-4" data-cap-sum aria-live="polite"></p>
       </div>
-      <ul class="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-x-8" data-fade>
-        {caps.map((c) => (
-          <li class="flex flex-col border-t border-line pb-8 pt-4">
-            <p class:list={["inline-flex items-center gap-2 font-mono text-[0.8125rem]", c.where === "Production experience" ? "text-ink" : "text-muted"]}>
-              <span class:list={["size-2", c.where === "Production experience" ? "bg-ink" : "border border-current"]} aria-hidden="true"></span>{c.where}
-            </p>
-            <h3 class="mt-3 text-[var(--step-card)] font-[550] tracking-[-0.01em]">{c.area}</h3>
-            <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-              {c.tools.map((t, i) => {
-                const sep = i < c.tools.length - 1 ? ", " : "";
-                if (!Array.isArray(t)) return <>{t}{sep}</>;
-                const p = byId[t[1]];
-                return <><a class="evidence" href={p.data.detail} title={`See it in ${p.data.title}`}>{t[0]}<span class="sr-only"> (used in {p.data.title})</span></a>{sep}</>;
-              })}
-            </p>
-            {usedIn(c).length > 0 && (
-              <p class="meta mt-auto pt-3">Used in {usedIn(c).map((p, i) => <>{i > 0 && " · "}<a class="evidence" href={p.data.detail}>{p.data.title}</a></>)}</p>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div data-fade>
+        <ul class="cap-grid" data-cap-grid>
+          {caps.map((c) => (
+            <li class="cap-g">
+              <p class:list={["inline-flex items-center gap-2 font-mono text-[0.8125rem]", c.where === "Production experience" ? "text-ink" : "text-muted"]}>
+                <span class:list={["size-2", c.where === "Production experience" ? "bg-ink" : "border border-current"]} aria-hidden="true"></span>{c.where}
+              </p>
+              <h3 class="mt-3 text-[var(--step-card)] font-[550] tracking-[-0.01em]">{c.area}</h3>
+              <p class="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+                {c.tools.map(([t, u], i) => <><span class="cap-t" data-uses={u.join(" ")}>{t}</span>{i < c.tools.length - 1 ? ", " : ""}</>)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -381,9 +386,35 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
   }
   [data-copy-email][data-state="copied"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 
-  /* Capabilities: a tool name that opens the project using it. Quiet until hovered. */
-  .evidence { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--color-muted); text-underline-offset: 4px; transition: color .15s ease, text-decoration-color .15s ease; }
-  .evidence:hover { color: var(--color-accent-ink); text-decoration-color: var(--color-accent); text-decoration-style: solid; }
+  /* Capabilities: point at a project and the tools it uses are underlined; the rest fade back. */
+  .cap-projects { border-top: 1px solid var(--color-line); }
+  .cap-projects li { border-bottom: 1px solid var(--color-line); }
+  .cap-p { position: relative; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 1rem; align-items: baseline; width: 100%; min-height: 3.5rem; padding: 0.875rem 0; text-align: left; cursor: pointer; transition: color .2s ease; }
+  .cap-p .n { font-family: var(--font-mono); font-size: var(--step-meta); color: var(--color-muted); }
+  .cap-p .name { font-size: 1.0625rem; font-weight: 500; }
+  .cap-p .kind { grid-column: 2; font-size: var(--step-meta); color: var(--color-muted); }
+  .cap-p .tick { grid-row: 1 / span 2; grid-column: 3; align-self: center; justify-self: end; width: 6px; height: 6px; border: 1px solid var(--color-muted); transition: background-color .2s ease, border-color .2s ease; }
+  .cap-p::after { content: ""; position: absolute; left: 2.25rem; right: 0; bottom: -1px; height: 1px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+  .cap-on .cap-p:not(.on) { color: var(--color-muted); }
+  .cap-p.on::after { transform: scaleX(1); }
+  .cap-p.on .tick { background: var(--color-accent); border-color: var(--color-accent); }
+  .cap-p.pinned .n { color: var(--color-accent-ink); }
+  .cap-sum { min-height: 3em; }
+  .cap-sum a { color: var(--color-ink); border-bottom: 1px solid var(--color-accent); }
+  .cap-sum a:hover { color: var(--color-accent-ink); }
+  .cap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); column-gap: 2.5rem; }
+  .cap-g { border-top: 1px solid var(--color-line); padding: 1.25rem 0 1.75rem; transition: opacity .25s ease; }
+  .cap-t { padding-bottom: 1px; background: linear-gradient(var(--color-accent), var(--color-accent)) 0 100% / 0 1px no-repeat; transition: color .2s ease, opacity .2s ease, background-size .35s cubic-bezier(.2, .7, .2, 1); }
+  .cap-on .cap-t { opacity: .35; }
+  .cap-on .cap-t.on { opacity: 1; color: var(--color-ink); background-size: 100% 1px; }
+  .cap-on .cap-g:not(.hit) { opacity: .5; }
+  @media (max-width: 1023px) {
+    .cap-projects { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; }
+    .cap-projects li { border: 0; }
+    .cap-p { display: inline-flex; align-items: center; width: auto; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--color-line); }
+    .cap-p .n, .cap-p .kind, .cap-p .tick, .cap-p::after { display: none; }
+    .cap-p.on { border-color: var(--color-accent); color: var(--color-ink); }
+  }
 
   /* Sentimo's pipeline: one stage after another, joined by arrows. */
   .pipeline { display: flex; flex-wrap: wrap; gap: 0.375rem 0; font-family: var(--font-mono); font-size: var(--step-meta); }
@@ -417,6 +448,7 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
   import { initMenus } from "../scripts/menu";
   import { initScheduler } from "../scripts/schedule";
   import { initHeadline } from "../scripts/headline";
+  import { initCapabilities } from "../scripts/capabilities";
 
   // "Book a call" links (and the Ctrl K entry) open the folded scheduler on the way there.
   const booking = document.querySelector<HTMLDetailsElement>("[data-booking]");
@@ -463,4 +495,5 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
   initMenus();
   initScheduler();
   initHeadline();
+  initCapabilities();
 </script>
