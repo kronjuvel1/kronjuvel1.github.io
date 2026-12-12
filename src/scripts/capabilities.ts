@@ -10,6 +10,7 @@ export function initCapabilities() {
   const groups = [...section.querySelectorAll<HTMLElement>(".cap-g")];
   const tools = [...section.querySelectorAll<HTMLElement>(".cap-t")];
   let pinned: string | null = null;
+  let lastPointer = "";
 
   const set = (id: string | null) => {
     section.classList.toggle("cap-on", !!id);
@@ -48,9 +49,13 @@ export function initCapabilities() {
     const id = b.dataset.cap!;
     b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !pinned) set(id); });
     b.addEventListener("focus", () => { if (!pinned) set(id); });
+    b.addEventListener("pointerdown", (e) => { lastPointer = e.pointerType; });
     b.addEventListener("click", () => {
       pinned = pinned === id ? null : id;
-      set(pinned ?? (b.matches(":hover") ? id : null));
+      // On touch, :hover sticks after a tap, so only keep the preview for a real mouse.
+      const hovering = lastPointer === "mouse" && b.matches(":hover");
+      set(pinned ?? (hovering ? id : null));
+      if (!pinned && lastPointer !== "mouse") b.blur();
     });
   });
   list.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned) set(null); });
