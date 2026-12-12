@@ -58,8 +58,7 @@ const leadership: [role: string, org: string, when: string][] = [
 
 // Lookout for i, the featured project. Every line comes from the project's README and case study.
 const lookout = {
-  purpose: "Bringing modern observability practices to enterprise IBM i environments.",
-  challenge: "Checking an IBM i usually means a 5250 session and one command at a time. Lookout for i gives operations the same visibility the rest of IT has: it reads IBM i SQL services every 15 seconds, read-only, and turns them into a live dashboard, Prometheus metrics, alerting, and reports.",
+  intro: "Checking an IBM i usually means a 5250 session, one command at a time. Lookout for i reads IBM i SQL services every 15 seconds, read-only, and puts the whole system on one live dashboard.",
   flow: ["IBM i SQL services", "ODBC, every 15 s", "Collector", "Engine", "Dashboard and /metrics", "Prometheus", "Alertmanager and Grafana"],
   does: [
     "A live operator dashboard: CPU, active jobs, QSYSOPR messages, storage, subsystems, and alerts",
@@ -125,17 +124,12 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
         <!-- Name, category, problem and overview -->
         <div class="grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div class="min-w-0">
-            <p class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span class="font-mono text-[3.5rem] leading-[0.85] tracking-[-0.06em]" aria-hidden="true">{projectNumber(all, main)}</span>
-              <span class="label uppercase tracking-[0.06em]">Flagship · Independent engineering initiative</span>
-            </p>
-            <h3 id="lookout-h" class="mt-5 font-semibold leading-none tracking-[-0.045em]" style="font-size: var(--step-project)">{m.title}</h3>
+            <p class="label uppercase tracking-[0.06em]"><span class="text-ink">{projectNumber(all, main)}</span> · Flagship</p>
+            <h3 id="lookout-h" class="mt-3 font-semibold leading-none tracking-[-0.045em]" style="font-size: var(--step-project)">{m.title}</h3>
             <p class="mt-2.5 text-[1.0625rem] text-muted">{m.category}</p>
           </div>
           <div class="min-w-0 lg:pt-2">
-            <p class="lead">{lookout.purpose}</p>
-            <h4 class="label mt-6">The engineering challenge</h4>
-            <p class="mt-2 max-w-[62ch] text-muted">{lookout.challenge}</p>
+            <p class="max-w-[52ch] text-[1.0625rem] leading-relaxed">{lookout.intro}</p>
           </div>
         </div>
 
