@@ -59,7 +59,6 @@ const leadership: [role: string, org: string, when: string][] = [
 // Lookout for i, the featured project. Every line comes from the project's README and case study.
 const lookout = {
   intro: "Checking an IBM i usually means a 5250 session, one command at a time. Lookout for i reads IBM i SQL services every 15 seconds, read-only, and puts the whole system on one live dashboard.",
-  flow: ["IBM i SQL services", "ODBC, every 15 s", "Collector", "Engine", "Dashboard and /metrics", "Prometheus", "Alertmanager and Grafana"],
   does: [
     "A live operator dashboard: CPU, active jobs, QSYSOPR messages, storage, subsystems, and alerts",
     "Prometheus metrics with alert rules, SLO burn-rate alerts, and a Grafana dashboard",
@@ -73,8 +72,6 @@ const lookout = {
   ],
 };
 
-// Sentimo's delivery pipeline, as it exists in the repository's GitHub Actions and Kubernetes setup.
-const pipeline = ["Push", "Lint and test", "Build", "Trivy scan", "End-to-end on kind", "Approve", "Deploy to k3s", "Smoke test or roll back", "Prometheus and Grafana"];
 
 const byId = Object.fromEntries(all.map((p) => [p.id, p]));
 const capProjects = [
@@ -85,7 +82,6 @@ const capProjects = [
 const site = (p: Project) => p.data.live ?? p.data.showcase;
 const siteLabel = (p: Project) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Walkthrough");
 const year = (p: Project) => p.data.date.getFullYear();
-const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace(/ \(.*\)$/, "")).join(" · ");
 ---
 <Base
   title="Roberto Santos · Systems Engineer"
@@ -149,13 +145,6 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
           ))}
         </div>
 
-        <!-- The real data flow, in one line; the full diagram is in the case study. -->
-        <div class="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-line pt-4">
-          <h4 class="label">Architecture</h4>
-          <a class="link text-[0.9375rem]" href={`${m.detail}#architecture`}>See the full diagram <span aria-hidden="true">→</span></a>
-          <ol class="pipeline basis-full" aria-label="How a reading travels">{lookout.flow.map((s, i) => <li class:list={[i === 1 && "text-muted"]}>{s}</li>)}</ol>
-        </div>
-
         <!-- What it does · Built with · Status -->
         <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
           <div class="min-w-0 border-t border-line pt-4">
@@ -202,21 +191,14 @@ const shortStack = (p: Project) => p.data.stack.slice(0, 5).map((s) => s.replace
                 <li class="carousel-item min-w-0" data-carousel-item data-n={n}>
                   <article aria-labelledby={`p-${p.id}`}>
                     {src && <Shot src={src} alt={d.imageAlt ?? `${d.title} screenshot`} caption={`${n} — ${d.title}`} class="shot" sizes="(min-width: 1024px) 30vw, 85vw" />}
-                    <p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[0.8125rem] text-muted"><span class="text-ink">{n}</span><span>{d.category}</span></p>
-                    <h3 id={`p-${p.id}`} class="mt-2 text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.03em]">{d.title}</h3>
+                    <h3 id={`p-${p.id}`} class="mt-4 text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.03em]">{d.title}</h3>
                     <p class="meta mt-1">{d.kind} · {year(p)}</p>
                     <p class="mt-3 text-[0.9375rem] leading-normal">{d.short ?? d.summary ?? d.tagline}</p>
-                    {p.id === "sentimo" ? (
-                      <ol class="pipeline mt-4" aria-label="Delivery pipeline">{pipeline.map((s) => <li>{s}</li>)}</ol>
-                    ) : d.highlights.length > 0 && (
-                      <ul class="bullets mt-4 text-[0.9375rem] leading-normal text-muted">{d.highlights.map((h) => <li>{h}</li>)}</ul>
-                    )}
-                    <p class="meta mt-4">{shortStack(p)}</p>
-                    <p class="mt-2 flex flex-wrap gap-x-5">
-                      {d.detail && <a class="link text-[0.9375rem]" href={d.detail}>Case study <span aria-hidden="true">→</span></a>}
+                    <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                      {d.detail && <a class="btn btn-primary" href={d.detail}>Read the case study <span aria-hidden="true">→</span></a>}
                       {site(p) && <a class="link text-[0.9375rem] font-normal" href={site(p)} target="_blank" rel="noopener">{siteLabel(p)} <span aria-hidden="true">↗</span></a>}
                       {d.repo && <a class="link text-[0.9375rem] font-normal" href={d.repo} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>}
-                    </p>
+                    </div>
                   </article>
                 </li>
               );
