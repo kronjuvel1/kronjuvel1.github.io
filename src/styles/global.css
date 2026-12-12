@@ -155,7 +155,7 @@
 
 /* Header: sticks to the top, 64px tall. The name slides in once the big headline has scrolled away. */
 .site-header { position: sticky; top: 0; z-index: 40; background: var(--color-rack); border-bottom: 1px solid var(--color-line); }
-.nav-name { display: inline-block; font-weight: 600; font-size: 1.06rem; letter-spacing: -0.02em; white-space: nowrap; opacity: 0; transform: translateY(12px); transition: opacity .3s ease, transform .45s var(--ease-out-expo); }
+.nav-name { display: inline-block; font-weight: 600; font-size: 1.06rem; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: translateY(12px); transition: opacity .3s ease, transform .45s var(--ease-out-expo); }
 .is-scrolled .nav-name { opacity: 1; transform: none; }
 .nav-link { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; color: var(--color-muted); text-decoration: none; transition: color .15s ease; }
 .nav-link .n { color: var(--color-muted); }
@@ -169,7 +169,16 @@
 .nav-open [data-nav-toggle] .nav-ico-open { display: none; }
 .nav-open [data-nav-toggle] .nav-ico-close { display: inline; }
 
-.hero-name { transition: opacity .35s ease; }
+/* The headline: Geist in capitals. Sized from the hero's own width (container units), so it fills
+   the line without ever running past it: one line from a 640px column (uppercase Geist is about
+   8.4em wide, so 11.4cqi leaves a margin), two lines below that ("ROBERTO" is the longest, 4.4em).
+   Browsers without container units get the screen-width fallback, which also always fits. */
+#top { container-type: inline-size; }
+.hero-name { font-weight: 600; line-height: 0.9; letter-spacing: -0.04em; text-transform: uppercase; font-size: clamp(2.75rem, 10.4vw, 9.5rem); transition: opacity .35s ease; }
+@supports (font-size: 1cqi) {
+  .hero-name { font-size: min(20.5cqi, 5.5rem); }
+  @container (min-width: 40rem) { .hero-name { font-size: min(11.4cqi, 9.5rem); } }
+}
 .is-scrolled-page:not(.fly-on) .hero-name { opacity: .12; }
 
 /* Homepage: a fixed copy of the headline shrinks into the bar as you scroll (headline.ts).

@@ -1,5 +1,5 @@
 /**
- * Homepage headline: as the page scrolls, the big "Roberto Santos" shrinks and glides into the
+ * Homepage headline: as the page scrolls, the big "ROBERTO SANTOS" shrinks and glides into the
  * top-left of the sticky bar, ending exactly where the small name sits, and reverses on the way up.
  *
  * A fixed copy of the headline does the moving (the real one keeps its space in the layout but is
@@ -34,7 +34,7 @@ export function initHeadline(): void {
       root.classList.remove("fly-on");
       return;
     }
-    Object.assign(flyer.style, { fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight });
+    Object.assign(flyer.style, { fontSize: cs.fontSize, fontWeight: cs.fontWeight, letterSpacing: cs.letterSpacing, lineHeight: cs.lineHeight, textTransform: cs.textTransform });
     const y = window.scrollY;
     const r = hero.getBoundingClientRect();
     const range = document.createRange();
