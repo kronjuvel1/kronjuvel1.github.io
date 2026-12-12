@@ -7,18 +7,20 @@
       <figcaption id="lightbox-caption" class="font-mono text-[0.8125rem]" data-lightbox-caption></figcaption>
       <span class="flex items-center gap-3.5">
         <span class="font-mono text-[0.8125rem] opacity-75 max-sm:hidden" data-lightbox-hint>Esc to close</span>
-        <button type="button" class="lightbox-close" data-lightbox-prev aria-label="Previous image" hidden>
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-        </button>
-        <button type="button" class="lightbox-close" data-lightbox-next aria-label="Next image" hidden>
-          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-        </button>
-        <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">
+        <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close" autofocus>
           <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
       </span>
     </div>
-    <img data-lightbox-img alt="" class="block max-h-[calc(100dvh-8.5rem)] w-full bg-white object-contain" />
+    <div class="lightbox-stage">
+      <img data-lightbox-img alt="" class="block max-h-[calc(100dvh-8.5rem)] w-full bg-white object-contain" />
+      <button type="button" class="lightbox-arrow left-2" data-lightbox-prev aria-label="Previous image" hidden>
+        <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+      </button>
+      <button type="button" class="lightbox-arrow right-2" data-lightbox-next aria-label="Next image" hidden>
+        <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+      </button>
+    </div>
   </figure>
 </dialog>
 
@@ -31,7 +33,10 @@
   .lightbox.closing, .lightbox.closing::backdrop { animation: lb-out .16s ease-in forwards; }
   .lightbox-figure { margin: 0; width: 100%; max-width: 75rem; cursor: default; }
   .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.75rem; color: #ededea; }
-  .lightbox-close[hidden] { display: none; }
+  .lightbox-close[hidden], .lightbox-arrow[hidden] { display: none; }
+  .lightbox-stage { position: relative; }
+  .lightbox-arrow { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #ededea; color: #ededea; background: rgb(11 11 12 / 0.75); cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+  .lightbox-arrow:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
   .lightbox-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #ededea; color: #ededea; background: transparent; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
   .lightbox-close:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
   @keyframes lb-in { from { opacity: 0; } }
