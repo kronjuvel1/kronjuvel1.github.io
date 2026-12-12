@@ -97,11 +97,13 @@ const year = (p: Project) => p.data.date.getFullYear();
       <div class="flex min-w-0 flex-[999_1_32rem] flex-col gap-7">
         <p class="max-w-[24ch] text-[clamp(1.5rem,2.4vw,2.125rem)] font-[450] leading-[1.22] tracking-[-0.025em]">Systems Engineer building and operating enterprise infrastructure.</p>
         <p class="max-w-[58ch] text-[1.125rem] leading-relaxed text-muted">I work with IBM Power Systems, IBM i, AIX, and Red Hat Enterprise Linux for banking, retail, and manufacturing clients. Outside work, I build infrastructure automation, observability platforms, and software projects with cloud-native tools.</p>
-        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a class="btn btn-primary !min-h-12" href="#work">View selected work <span aria-hidden="true">↓</span></a>
-          <a class="btn !min-h-12" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-70">PDF</span></a>
-          <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+          <a class="btn btn-primary !min-h-12 justify-center max-sm:w-full" href="#work">View selected work <span aria-hidden="true">↓</span></a>
+          <a class="btn !min-h-12 justify-center max-sm:w-full" href={SITE.resume} download="Roberto-Santos-Resume.pdf">Download résumé <span class="font-mono text-[0.8125rem] opacity-70">PDF</span></a>
+          <div class="flex items-center gap-x-6 max-sm:mt-2">
+            <a class="link" href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a class="link" href={SITE.github} target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
       </div>
     </div>
