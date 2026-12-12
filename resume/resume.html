@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roberto Maluya Santos — Résumé</title>
+<style>
+  @font-face { font-family: "Carlito"; src: url("fonts/Carlito-Regular.ttf"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "Carlito"; src: url("fonts/Carlito-Bold.ttf"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "Carlito"; src: url("fonts/Carlito-Italic.ttf"); font-weight: 400; font-style: italic; }
+  @page { size: A4; margin: 14mm 15mm 12mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Carlito", sans-serif; font-size: 11pt; line-height: 1.24; color: #000; }
+  a { color: inherit; text-decoration: none; }
+
+  header { text-align: center; }
+  h1 { font-size: 20pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.1; }
+  .contact { margin-top: 3pt; font-size: 10.5pt; }
+
+  section { margin-top: 8pt; }
+  h2 { font-size: 11.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 0.8pt solid #000; padding-bottom: 1pt; margin-bottom: 4pt; }
+
+  .row { display: flex; justify-content: space-between; gap: 10pt; }
+  .row .when { font-style: italic; white-space: nowrap; }
+  .item + .item { margin-top: 4pt; }
+  .stack { font-style: italic; font-size: 10.5pt; color: #222; }
+  ul { padding-left: 14pt; margin-top: 1pt; }
+  li { margin-top: 1pt; }
+  .skills p + p { margin-top: 1pt; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Roberto Maluya Santos</h1>
+  <p class="contact">+63 968 600 5055 | <a href="mailto:robertsantos.dom@gmail.com">robertsantos.dom@gmail.com</a> | <a href="https://linkedin.com/in/roberto-santos1/">linkedin.com/in/roberto-santos1</a> | <a href="https://github.com/kronjuvel1">github.com/kronjuvel1</a> |<br><a href="https://kronjuvel1.github.io/">kronjuvel1.github.io</a> | Metro Manila, Philippines</p>
+</header>
+
+<section>
+  <h2>Professional Summary</h2>
+  <p>Systems Engineer deploying and supporting IBM Power Systems (IBM i, AIX, and RHEL) for banking, retail, and manufacturing clients, from pre-sales to production cutovers and L1/L2 support. Builds cloud-native infrastructure, monitoring, and software in own projects.</p>
+</section>
+
+<section class="skills">
+  <h2>Technical Skills</h2>
+  <p><strong>Platforms &amp; OS:</strong> IBM Power Systems, IBM i (AS/400), AIX, Red Hat Enterprise Linux (RHEL), HMC, LPARs, MIMIX</p>
+  <p><strong>DevOps &amp; Cloud:</strong> Docker, Kubernetes (k3s, kind), Helm, Kustomize, Argo CD, Terraform, AWS, Ansible, GitHub Actions, Trivy, Prometheus, Alertmanager, Grafana</p>
+  <p><strong>Development &amp; Web:</strong> Python, FastAPI, JavaScript, TypeScript, Node.js, Bash, SQL (Db2 for i, PostgreSQL), Odoo ERP, Shopify (Liquid, Admin GraphQL API), HTML, CSS, Astro</p>
+</section>
+
+<section>
+  <h2>Work Experience</h2>
+  <div class="item">
+    <div class="row"><span><strong>Systems Engineer</strong> | Strategic Synergy, Inc.</span><span class="when">June 2025 – Present | Makati City</span></div>
+    <ul>
+      <li>Deploy, upgrade, and configure IBM Power Systems, HMCs, and LPARs running IBM i, AIX, and RHEL.</li>
+      <li>Perform on-site preventive maintenance: problem logs, disk and cache battery health, firmware, and PTFs.</li>
+      <li>Prepare methods of procedure, such as building a new IBM i partition on Power10 from a full backup.</li>
+      <li>Execute production cutovers and L1/L2 support for storage, networking, and security issues with IBM Support.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><strong>Student Teacher (Internship)</strong> | Manuel A. Roxas High School</span><span class="when">January 2025 – May 2025 | Manila</span></div>
+    <ul><li>Taught Networking, Windows Server, and Microsoft Office to Grade 12 students.</li></ul>
+  </div>
+  <div class="item">
+    <div class="row"><span><strong>Odoo Developer Intern</strong> | Elyon Solutions International Inc.</span><span class="when">July 2024 – September 2024 | Makati City</span></div>
+    <ul><li>Imported and cleansed client master data, and customized ERP forms and reports in Python.</li></ul>
+  </div>
+</section>
+
+<section>
+  <h2>Projects</h2>
+  <div class="item">
+    <p><strong>Lookout for i: IBM i Monitoring &amp; Observability Platform</strong> | <a href="https://github.com/kronjuvel1/lookout">github.com/kronjuvel1/lookout</a> | <a href="https://lookout-one-pi.vercel.app">Live demo</a></p>
+    <p class="stack">Node.js, SQL (Db2 for i), Docker, Kubernetes, Helm, Argo CD, Terraform, Ansible, Prometheus, Grafana</p>
+    <ul>
+      <li>Built a read-only IBM i monitoring dashboard that collects CPU, jobs, QSYSOPR messages, storage, and subsystems every 15 seconds through IBM i SQL services, replacing 5250 checks with a browser.</li>
+      <li>Runs in the office on a RHEL 9 VM (Docker, Caddy TLS) against a live IBM i 7.4 partition, with 30+ Prometheus metric families, 15 alert rules with runbooks, and the same image on k3s and AWS EKS.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <p><strong>Sentimo: Production-Grade Ledger Service</strong> | <a href="https://github.com/kronjuvel1/sentimo">github.com/kronjuvel1/sentimo</a></p>
+    <p class="stack">Python, FastAPI, PostgreSQL, Kubernetes (k3s), Terraform, AWS EC2, Ansible, GitHub Actions, Prometheus</p>
+    <ul>
+      <li>Built a ledger API with idempotent transfers and ordered row locking: no double charges, no deadlocks.</li>
+      <li>Automated delivery with an 80% coverage gate, Trivy scans, load tests, and automatic rollback on AWS.</li>
+    </ul>
+  </div>
+  <div class="item">
+    <p><strong>RHCSA 10 Lab: EX200 Practice Lab</strong> | <a href="https://ex200-lab-reviewer.vercel.app">ex200-lab-reviewer.vercel.app</a></p>
+    <ul><li>Built a browser-based RHEL 10 lab with 53 exam tasks, graded on the machine's state.</li></ul>
+  </div>
+  <div class="item">
+    <p><strong>Sawsaw Co.: Custom Shopify Store</strong> | <a href="https://sawsawco.myshopify.com">sawsawco.myshopify.com</a></p>
+    <ul><li>Built a fictional food brand's store with a product finder, a bundle builder, and a PHP/USD price toggle.</li></ul>
+  </div>
+</section>
+
+<section>
+  <h2>Education</h2>
+  <div class="row"><span><strong>BTVTEd, Major in Computer Programming</strong> | Technological University of the Philippines, Manila</span><span class="when">2021 – 2025</span></div>
+  <p>Dean's List, GWA 1.71</p>
+</section>
+
+<section>
+  <h2>Certifications &amp; Leadership</h2>
+  <p><strong>IBM digital badges (2026):</strong> 7 badges, including AI on Power, FlashSystem, Fusion, and Storage Scale | <strong>RHCSA:</strong> in progress</p>
+  <p><strong>Chief Administrative Officer</strong>, GDG on Campus – TUP Manila | <strong>Lead Technical Officer</strong>, CIE, TUP Manila | <strong>Co-Head of Creatives</strong>, DEVCON Manila</p>
+</section>
+</body>
+</html>
