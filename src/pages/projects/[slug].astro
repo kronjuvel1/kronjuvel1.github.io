@@ -21,7 +21,7 @@ const { all } = await getProjects();
 const { Content } = await render(project);
 const d = project.data;
 const site = d.live ?? d.showcase;
-const siteLabel = d.live ? (d.stack.includes("Shopify") ? "Live store" : "Live site") : "Interactive walkthrough";
+const siteLabel = d.live ? (d.stack.includes("Shopify") ? "Live store" : "Live site") : "Live demo";
 const repoName = d.repo?.replace("https://github.com/", "");
 
 const facts: [string, string][] = [["Year", String(d.date.getFullYear())]];

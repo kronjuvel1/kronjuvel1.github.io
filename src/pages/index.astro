@@ -80,7 +80,7 @@ const capProjects = [
 ];
 
 const site = (p: Project) => p.data.live ?? p.data.showcase;
-const siteLabel = (p: Project) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Walkthrough");
+const siteLabel = (p: Project) => (p.data.live ? (p.data.stack.includes("Shopify") ? "Live store" : "Live site") : "Live demo");
 const year = (p: Project) => p.data.date.getFullYear();
 ---
 <Base
