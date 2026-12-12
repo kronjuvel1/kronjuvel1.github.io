@@ -21,6 +21,8 @@ export function initHeadline(): void {
   flyer.setAttribute("aria-hidden", "true");
   flyer.textContent = hero.textContent;
   document.body.append(flyer);
+  // Once docked, the copy sits over the bar's name link, so it acts like it: click goes to the top.
+  flyer.addEventListener("click", () => target.closest("a")?.click());
 
   // Measured at rest; refreshed on resize and when fonts finish loading.
   let m: { left: number; top: number; h: number; below: number; headerH: number; endLeft: number; endTop: number; scale: number } | null = null;
@@ -80,6 +82,7 @@ export function initHeadline(): void {
       left = m.left + (m.endLeft - m.left) * q;
     }
     flyer.style.transform = `translate3d(${left}px, ${top}px, 0) scale(${s})`;
+    flyer.classList.toggle("docked", s <= m.scale * 1.02);
   };
   const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
 
