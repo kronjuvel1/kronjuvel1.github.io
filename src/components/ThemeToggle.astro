@@ -16,10 +16,18 @@
 <script>
   const root = document.documentElement;
   const media = window.matchMedia("(prefers-color-scheme: light)");
+  const metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+  const barColor = {
+    light: metas.find((m) => m.media.includes("light"))?.content ?? "#f5f5f2",
+    dark: metas.find((m) => m.media.includes("dark"))?.content ?? "#141414",
+  };
   const current = () => (root.dataset.theme as "light" | "dark" | undefined) ?? (media.matches ? "light" : "dark");
   const sync = () => {
     const t = current();
     root.dataset.current = t;
+    // The browser bar follows the page, not only the device setting: once a theme is picked,
+    // both theme-color tags take that theme's colour (Base.astro holds one per theme).
+    if (root.dataset.theme) metas.forEach((m) => m.setAttribute("content", barColor[t]));
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-label", `Switch to ${t === "light" ? "dark" : "light"} theme`));
   };
   const toggle = () => {

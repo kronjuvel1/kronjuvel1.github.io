@@ -110,7 +110,15 @@ function buildScheduler(root: HTMLElement): void {
       // The accessible name starts with the visible text (WCAG 2.5.3), then adds how many times are open.
       b.title = longDate.format(d);
       b.innerHTML = `<span class="wd">${wdFmt.format(d)}</span><span class="dn">${dnFmt.format(d)}</span><span class="mo">${monFmt.format(d)}</span><span class="sr-only">, ${slots.length} time${slots.length > 1 ? "s" : ""} open</span>`;
-      b.addEventListener("click", () => { day = k; slot = undefined; renderDays(); renderTimes(); renderSummary(); });
+      // Update the pressed state in place: rebuilding the buttons would delete the one that has
+      // focus and send keyboard users back to the top of the page.
+      b.addEventListener("click", () => {
+        day = k;
+        slot = undefined;
+        daysEl.querySelectorAll(".day").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        renderTimes();
+        renderSummary();
+      });
       daysEl.append(b);
     }
     if (!groups.size) daysEl.innerHTML = `<p class="text-[0.9375rem]">No open times in the next two weeks. ${mailLink()} and we'll find one.</p>`;
@@ -126,7 +134,7 @@ function buildScheduler(root: HTMLElement): void {
       b.innerHTML = `<span class="t">${timeFmt.format(s.start)}</span>${inManila ? "" : `<span class="m">${mnlTime.format(s.start)} Manila</span>`}`;
       b.addEventListener("click", () => {
         slot = s;
-        renderTimes();
+        timesEl.querySelectorAll(".time").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
         renderSummary();
         status.textContent = "";
       });

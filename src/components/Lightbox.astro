@@ -56,7 +56,7 @@
   const hint = dlg.querySelector<HTMLElement>("[data-lightbox-hint]")!;
 
   // A screenshot with light and dark versions opens the one the page is showing.
-  const isDark = () => getComputedStyle(document.documentElement).colorScheme === "dark";
+  const isDark = () => document.documentElement.dataset.current === "dark";
 
   // Show one image. Images that share a data-zoom-group can be paged with ← → or the arrow buttons.
   const show = (el: HTMLElement) => {

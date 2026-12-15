@@ -1,7 +1,7 @@
 ---
 ---
 <figure class="diagram overflow-x-auto border border-line-strong bg-panel p-5 sm:p-7" tabindex="0" aria-label="Sentimo delivery pipeline diagram; scroll sideways on small screens">
-  <svg viewBox="0 0 900 250" role="img" aria-labelledby="diagram-title" class="block h-auto w-full min-w-[760px]">
+  <svg viewBox="0 0 900 250" role="img" aria-labelledby="diagram-title" class="block h-auto w-full min-w-[900px] xl:min-w-0">
     <title id="diagram-title">Pipeline: GitHub Actions lints, tests, builds, scans, and runs an end-to-end test, publishes to GHCR, then deploys with approval to a k3s cluster on AWS built by Terraform and hardened by Ansible, monitored by Prometheus.</title>
     <defs>
       <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -22,7 +22,7 @@
     <path class="edge" d="M350 104 H362 V76 H374" marker-end="url(#arr)" />
     <path class="edge" d="M362 104 V132 H374" marker-end="url(#arr)" />
     <path class="edge gate" d="M464 132 H520" marker-end="url(#arr)" />
-    <text class="lbl run" x="470" y="124">approve</text>
+    <text class="lbl run" x="492" y="124" text-anchor="middle">approve</text>
     <rect class="zone" x="524" y="18" width="370" height="226" />
     <text class="lbl" x="538" y="38">AWS ap-southeast-1</text>
     <rect class="box" x="540" y="52" width="160" height="34" /><text x="620" y="73" text-anchor="middle">Terraform → EC2</text>
@@ -36,14 +36,14 @@
     <path class="edge" d="M764 146 H782" marker-end="url(#arr)" />
     <rect class="box" x="600" y="196" width="224" height="34" /><text x="712" y="217" text-anchor="middle">Prometheus → Grafana, alerts</text>
     <path class="edge" d="M712 194 V168" marker-end="url(#arr)" />
-    <text class="lbl" x="718" y="186">scrape</text>
+    <text class="lbl" x="718" y="191">scrape</text>
   </svg>
   <figcaption class="mt-4 text-[0.9rem] text-muted">Pull requests run the left side. Merges to main also publish the image, and a deploy needs one click of approval.</figcaption>
 </figure>
 
 <style>
-  .diagram svg text { font-family: var(--font-mono); font-size: 12px; fill: var(--color-ink); }
-  .diagram svg .lbl { fill: var(--color-muted); font-size: 11px; }
+  .diagram svg text { font-family: var(--font-mono); font-size: 13px; fill: var(--color-ink); }
+  .diagram svg .lbl { fill: var(--color-muted); font-size: 12px; }
   .diagram svg .lbl.run { fill: var(--color-run); }
   .diagram svg .box { fill: var(--color-rack); stroke: var(--color-line-strong); }
   .diagram svg .box.hot { stroke: var(--color-ink); stroke-width: 1.5; }
