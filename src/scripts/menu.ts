@@ -1,5 +1,7 @@
 // Dropdown menus: <div data-menu><button data-menu-button>…</button><div class="menu" data-menu-list hidden>…</div></div>
-// Click or Enter opens, Esc or a click outside closes, arrow keys move between items.
+// A disclosure, not an ARIA menu: the list holds ordinary links and buttons.
+// Click or Enter opens, Esc (on the button or in the list) or a click outside closes, arrow keys move between items.
+let menuId = 0;
 
 export function initMenus(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>("[data-menu]").forEach((menu) => {
@@ -9,7 +11,8 @@ export function initMenus(root: ParentNode = document): void {
     const list = menu.querySelector<HTMLElement>("[data-menu-list]")!;
     const items = () => Array.from(list.querySelectorAll<HTMLElement>("a, button, input"));
 
-    button.setAttribute("aria-haspopup", "true");
+    if (!list.id) list.id = `menu-list-${++menuId}`;
+    button.setAttribute("aria-controls", list.id);
     button.setAttribute("aria-expanded", "false");
 
     const open = (focusFirst = false) => {
@@ -27,6 +30,7 @@ export function initMenus(root: ParentNode = document): void {
     button.addEventListener("click", () => (list.hidden ? open() : close()));
     button.addEventListener("keydown", (e) => {
       if (e.key === "ArrowDown") { e.preventDefault(); open(true); }
+      else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); close(); }
     });
     list.addEventListener("keydown", (e) => {
       const all = items();

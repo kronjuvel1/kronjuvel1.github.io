@@ -52,10 +52,10 @@ const sections = {
 
   <div class="mt-16">
     <CaseSection id="overview" n={sections.overview} label="Overview" title="What it is">
-      {d.summary && <p class="max-w-[64ch] text-[1.06rem]">{d.tagline}</p>}
+      {d.summary && <p class="max-w-(--measure) text-[1.06rem]">{d.tagline}</p>}
       {d.headline && <p class="mt-6 text-[1.25rem] font-[550] tracking-[-0.015em]">{d.headline}</p>}
-      <div class="prose-body mt-4 max-w-[64ch] text-[1rem] text-muted"><Content /></div>
-      {d.highlights.length > 0 && <ul class="bullets mt-6 max-w-[64ch] text-[0.94rem] leading-normal">{d.highlights.map((h) => <li>{h}</li>)}</ul>}
+      <div class="prose-body mt-4 max-w-(--measure) text-[1rem] text-muted"><Content /></div>
+      {d.highlights.length > 0 && <ul class="bullets mt-6 max-w-(--measure) text-[0.94rem] leading-normal">{d.highlights.map((h) => <li>{h}</li>)}</ul>}
     </CaseSection>
 
     {d.diagram === "sentimo" && (
@@ -72,7 +72,7 @@ const sections = {
               <span class="meta w-12 flex-none pt-1">D.{String(i + 1).padStart(2, "0")}</span>
               <div class="flex-[1_1_28rem]">
                 <h3 class="text-[1.125rem] font-[550]">{x.title}</h3>
-                <p class="mt-2 max-w-[72ch] text-[0.94rem] leading-normal text-muted">{x.body}</p>
+                <p class="mt-2 max-w-(--measure) text-[0.94rem] leading-normal text-muted">{x.body}</p>
               </div>
             </li>
           ))}

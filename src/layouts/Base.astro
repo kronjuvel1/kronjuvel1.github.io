@@ -30,8 +30,9 @@ const person = {
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={new URL(path, SITE.url).href} />
-  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)" />
+  <!-- Match --color-rack. ThemeToggle keeps these in step when a visitor picks a theme. -->
+  <meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)" />
   <meta property="og:title" content={ogTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
@@ -64,6 +65,7 @@ const person = {
         {sections.map(([hash, label], i) => <a href={to(hash)} class="nav-link" data-nav><span class="n" aria-hidden="true">{num(i)}</span>{label}</a>)}
       </nav>
       <div class="flex items-center gap-2">
+        <button type="button" class="palette-btn" data-palette-open aria-keyshortcuts="Control+K Meta+K">Jump to <kbd data-kbd>Ctrl K</kbd></button>
         <ThemeToggle />
         <button type="button" class="icon-btn lg:hidden" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav" data-nav-toggle>
           <svg viewBox="0 0 16 16" class="size-4" aria-hidden="true"><path class="nav-ico-open" d="M2 5h12M2 11h12" stroke="currentColor" stroke-width="1.5" /><path class="nav-ico-close" d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" /></svg>

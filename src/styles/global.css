@@ -3,21 +3,22 @@
 @import "@fontsource-variable/geist-mono";
 
 /* Editorial minimal: warm off-white paper, near-black ink, thin hairlines, one red accent used
-   only for interaction. Light values live in @theme; dark values override them below. The page
-   follows the device setting unless the visitor picks one with the toggle (data-theme on <html>).
-   Every text colour here passes WCAG AA (4.5:1) on its background. */
+   only for interaction. Each colour is written once as light-dark(light, dark); which side applies
+   follows color-scheme: the device setting by default, or the visitor's pick from the toggle
+   (data-theme on <html>). Dark is charcoal, not black, and off-white, not white, to avoid halation.
+   Every text colour here passes WCAG AA (4.5:1) on its background in both themes. */
 @theme {
-  --color-rack: #f5f5f2;        /* page background */
-  --color-panel: #ffffff;       /* image frames, menus */
-  --color-sunken: #ececE8;      /* hover fills */
-  --color-line: #d8d8d2;        /* hairlines inside a section */
-  --color-line-strong: #171717; /* the rule that opens a section */
-  --color-ink: #171717;         /* 16.4:1 */
-  --color-muted: #62625d;       /* 5.6:1 — secondary text, labels, metadata */
+  --color-rack: light-dark(#f5f5f2, #141414);         /* page background */
+  --color-panel: light-dark(#ffffff, #1b1b1b);        /* image frames, menus */
+  --color-sunken: light-dark(#ececE8, #222222);       /* hover fills */
+  --color-line: light-dark(#d8d8d2, #2e2e2c);         /* hairlines inside a section */
+  --color-line-strong: light-dark(#171717, #e5e5e5);  /* the rule that opens a section */
+  --color-ink: light-dark(#171717, #e5e5e5);          /* 16.4:1 / 13.9:1 */
+  --color-muted: light-dark(#62625d, #a3a39e);        /* 5.6:1 / 7.0:1: secondary text, labels, metadata */
   --color-on-accent: #ffffff;
-  --color-accent: #d4201f;      /* 4.8:1; white on it 5.2:1 */
-  --color-accent-ink: #c01c1b;  /* accent as text */
-  --color-run: #9a4d00;
+  --color-accent: light-dark(#d4201f, #e5302b);       /* 4.8:1; white on it 5.2:1 */
+  --color-accent-ink: light-dark(#c01c1b, #f0453f);   /* accent as text */
+  --color-run: light-dark(#9a4d00, #f5a623);
 
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -25,19 +26,9 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Dark theme: charcoal, not black, and off-white, not white, to avoid halation. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #222222; --color-line: #2e2e2c; --color-line-strong: #e5e5e5;
-  --color-ink: #e5e5e5; --color-muted: #a3a39e; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-rack: #141414; --color-panel: #1b1b1b; --color-sunken: #222222; --color-line: #2e2e2c; --color-line-strong: #e5e5e5;
-    --color-ink: #e5e5e5; --color-muted: #a3a39e; --color-accent: #e5302b; --color-accent-ink: #f0453f; --color-run: #f5a623;
-  }
-}
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* Type and spacing scale. Fluid sizes with clamp(); spacing on one rhythm. */
 :root {
@@ -49,6 +40,7 @@
   --step-body: 1rem;                                 /* body: 16px */
   --step-small: 0.9375rem;                           /* secondary body: 15px */
   --step-meta: 0.8125rem;                            /* metadata, labels: 13px */
+  --measure: 36rem;                                  /* running text: about 70 characters of Geist */
 
   --space-section: clamp(4.5rem, 8vw, 7rem);        /* 72 → 112px between sections */
   --space-head: clamp(1.75rem, 3vw, 2.5rem);         /* section heading to content */
@@ -58,7 +50,6 @@
 
 @layer base {
   html {
-    color-scheme: light;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     /* No sideways page scroll, ever; scrolling strips (the project gallery) scroll inside themselves. */
@@ -161,6 +152,11 @@
 .nav-link .n { color: var(--color-muted); }
 .nav-link[aria-current] { color: var(--color-ink); box-shadow: inset 0 -1px 0 var(--color-ink); }
 .nav-link:hover { color: var(--color-accent-ink); }
+/* Opens the Ctrl K menu. Quiet, in the bar's mono voice, the same height as the theme button. */
+.palette-btn { display: none; white-space: nowrap; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 0.5rem 0 0.875rem; border: 1px solid var(--color-line); font-family: var(--font-mono); font-size: var(--step-meta); color: var(--color-muted); transition: color .15s ease, border-color .15s ease; }
+.palette-btn kbd { font-family: inherit; padding: 0.15rem 0.4rem; background: var(--color-sunken); color: var(--color-ink); }
+.palette-btn:hover { color: var(--color-ink); border-color: var(--color-ink); }
+@media (min-width: 1280px) { .palette-btn { display: inline-flex; } } /* only where the bar has room; Ctrl K works everywhere */
 .mobile-nav { display: grid; border-top: 1px solid var(--color-line); padding: 0.5rem 0 1rem; }
 .mobile-nav[hidden] { display: none; }
 .mobile-nav a { display: flex; gap: 0.75rem; align-items: baseline; padding: 0.8rem 0; border-bottom: 1px solid var(--color-line); font-size: 1.1rem; font-weight: 500; text-decoration: none; }
@@ -220,6 +216,7 @@ a:focus-visible .nav-name { color: var(--color-accent-ink); }
 
 /* Fade-up for content as it scrolls in (set by motion.ts only when motion is allowed). */
 .js [data-fade] { opacity: 0; transform: translateY(16px); }
+.js [data-fade].in { opacity: 1; transform: none; transition: opacity .7s var(--ease-out-expo), transform .7s var(--ease-out-expo); }
 
 /* Images that come in both themes: show the one matching the page. */
 .only-dark { display: none !important; }

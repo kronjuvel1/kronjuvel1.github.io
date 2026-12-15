@@ -136,7 +136,7 @@ const lessons: { title: string; body: string }[] = [
   <div class="mt-14">
     <CaseSection id="overview" n="01" label="Overview" title="The engineering challenge">
       <p class="lead max-w-[38ch]">Bringing modern observability practices to enterprise IBM i environments.</p>
-      <p class="mt-4 max-w-[64ch]">Checking an IBM i usually means opening a 5250 session and running commands like WRKACTJOB and WRKMSG QSYSOPR, one at a time. Lookout for i reads the same information through IBM i SQL services every 15 seconds, read-only, and puts it where the rest of IT already looks: a dashboard, Prometheus metrics, alerts, and reports.</p>
+      <p class="mt-4 max-w-(--measure)">Checking an IBM i usually means opening a 5250 session and running commands like WRKACTJOB and WRKMSG QSYSOPR, one at a time. Lookout for i reads the same information through IBM i SQL services every 15 seconds, read-only, and puts it where the rest of IT already looks: a dashboard, Prometheus metrics, alerts, and reports.</p>
       <dl class="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-x-8">
         {does.map(([t, d]) => <div class="border-t border-line pb-6 pt-4"><dt class="text-[1.0625rem] font-[550]">{t}</dt><dd class="mt-2 text-[0.9375rem] leading-normal text-muted">{d}</dd></div>)}
       </dl>
@@ -154,12 +154,12 @@ const lessons: { title: string; body: string }[] = [
     </CaseSection>
 
     <CaseSection id="architecture" n="02" label="Architecture" title="How a reading travels">
-      <p class="mb-6 max-w-[64ch] text-muted">One container does the collecting, the evaluating, and the serving. Everything outside it is standard Prometheus tooling, which only reads what Lookout for i exposes on /metrics.</p>
+      <p class="mb-6 max-w-(--measure) text-muted">One container does the collecting, the evaluating, and the serving. Everything outside it is standard Prometheus tooling, which only reads what Lookout for i exposes on /metrics.</p>
       <LookoutArchitecture />
     </CaseSection>
 
     <CaseSection id="stack" n="03" label="Technology" title="What it's built with">
-      <p class="mb-5 max-w-[64ch] text-muted">No runtime dependencies in the collector, and no build step for the dashboard. The platform around it is where the tooling lives.</p>
+      <p class="mb-5 max-w-(--measure) text-muted">No runtime dependencies in the collector, and no build step for the dashboard. The platform around it is where the tooling lives.</p>
       <dl class="grid border-b border-line">
         {stack.map(([area, tools]) => (
           <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
@@ -170,14 +170,14 @@ const lessons: { title: string; body: string }[] = [
     </CaseSection>
 
     <CaseSection id="decisions" n="04" label="Decisions" title="Engineering decisions">
-      <p class="mb-5 max-w-[64ch] text-muted">Each decision is written up as an architecture decision record in the repository.</p>
+      <p class="mb-5 max-w-(--measure) text-muted">Each decision is written up as an architecture decision record in the repository.</p>
       <ol class="border-b border-line">
         {decisions.map((d, i) => (
           <li class="flex flex-wrap gap-x-6 gap-y-2 border-t border-line py-5">
             <span class="meta w-12 flex-none pt-1">D.{String(i + 1).padStart(2, "0")}</span>
             <div class="min-w-0 flex-[1_1_24rem]">
               <h3 class="text-[1.125rem] font-[550]">{d.title}</h3>
-              <p class="mt-2 max-w-[72ch] text-[0.9375rem] leading-normal text-muted">{d.body}</p>
+              <p class="mt-2 max-w-(--measure) text-[0.9375rem] leading-normal text-muted">{d.body}</p>
             </div>
             {d.adr && <a class="link self-start font-mono text-[0.8125rem] font-normal" href={doc(d.adr)} target="_blank" rel="noopener">ADR {d.adr.match(/(\d{4})/)?.[1]} <span aria-hidden="true">↗</span></a>}
           </li>
@@ -198,7 +198,7 @@ const lessons: { title: string; body: string }[] = [
     </CaseSection>
 
     <CaseSection id="deploy" n="06" label="Deployment" title="One image, four ways to run it">
-      <p class="mb-5 max-w-[64ch] text-muted">The same multi-arch container image runs everywhere. The office server is the one in daily use; the others are tested in CI.</p>
+      <p class="mb-5 max-w-(--measure) text-muted">The same multi-arch container image runs everywhere. The office server is the one in daily use; the others are tested in CI.</p>
       <dl class="grid border-b border-line">
         {deployments.map(([where, how]) => (
           <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
@@ -209,7 +209,7 @@ const lessons: { title: string; body: string }[] = [
     </CaseSection>
 
     <CaseSection id="security" n="07" label="Security" title="Locked down by default">
-      <p class="mb-5 max-w-[64ch] text-muted">A monitoring tool is still a way into production, so it is built to be harmless if compromised. This is SOC 2-aligned design, not an audited report.</p>
+      <p class="mb-5 max-w-(--measure) text-muted">A monitoring tool is still a way into production, so it is built to be harmless if compromised. This is SOC 2-aligned design, not an audited report.</p>
       <dl class="grid border-b border-line">
         {security.map(([area, what]) => (
           <div class="grid gap-1 border-t border-line py-3.5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">

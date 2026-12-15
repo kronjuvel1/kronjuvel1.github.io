@@ -12,7 +12,7 @@
       <p class="arch-lane-h"><span class="arch-n">1</span>IBM i partition</p>
       <div class="arch-box">
         <p class="arch-t">SQL services</p>
-        <p class="arch-d">QSYS2.SYSTEM_STATUS, ACTIVE_JOB_INFO, MESSAGE_QUEUE_INFO, SYSDISKSTAT, and more</p>
+        <p class="arch-d">QSYS2.<wbr>SYSTEM_STATUS, ACTIVE_JOB_INFO, MESSAGE_<wbr>QUEUE_INFO, SYSDISKSTAT, and more</p>
         <p class="arch-tag">read-only: SELECT</p>
       </div>
     </li>
@@ -71,7 +71,8 @@
   .arch-box { border: 1px solid var(--color-line); padding: 0.625rem 0.75rem; background: var(--color-rack); }
   .arch-box-ink { border-color: var(--color-ink); }
   .arch-t { font-family: var(--font-mono); font-size: 0.875rem; color: var(--color-ink); }
-  .arch-d { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); }
+  .arch-d { margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.45; color: var(--color-muted); overflow-wrap: anywhere; }
+  #arch-cap { max-width: 38rem; }
   .arch-tag { margin-top: 0.5rem; display: inline-block; border: 1px solid var(--color-ink); padding: 0.1rem 0.4rem; font-family: var(--font-mono); font-size: var(--step-meta); }
   .arch-down { text-align: center; font-family: var(--font-mono); color: var(--color-muted); line-height: 1.6; }
   .arch-outs { display: grid; gap: 0.5rem; }

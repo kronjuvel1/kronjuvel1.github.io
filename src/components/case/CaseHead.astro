@@ -12,7 +12,7 @@ const d = project.data;
   <h1 class="mt-8 text-[clamp(3.25rem,9vw,8.5rem)] font-semibold leading-[0.9] tracking-[-0.055em]">{d.title}</h1>
   <div class="mt-10 flex flex-wrap gap-x-12 gap-y-8 border-t border-line-strong pt-6">
     <div class="flex-[999_1_32rem]">
-      <p class="max-w-[40ch] text-[clamp(1.375rem,2.2vw,1.875rem)] leading-[1.28] tracking-[-0.02em]">{lead}</p>
+      <p class="max-w-[40ch] text-[clamp(1.375rem,2.2vw,1.875rem)] leading-[1.3] tracking-[-0.02em]">{lead}</p>
       <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
         {links.map((l) => l.primary
           ? <a class="btn btn-primary" href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>
@@ -29,7 +29,9 @@ const d = project.data;
   <div class="wrap">
     <figure class="frame">
       <div class="frame-bar"><span>Fig. 1 — {caption ?? d.title}</span></div>
-      <video class="block w-full" src={d.video} poster={d.poster} controls preload="none" playsinline width="1280" height="720"></video>
+      <video class="block w-full" src={d.video} poster={d.poster} controls preload="none" playsinline width="1280" height="720">
+        {d.captions && <track kind="captions" srclang="en" label="English" src={d.captions} default />}
+      </video>
     </figure>
   </div>
 ) : d.image && (

@@ -25,14 +25,14 @@ const items = [
   <div class="mx-auto mt-[12vh] w-[min(560px,calc(100vw-2rem))] overflow-hidden border border-line-strong bg-panel">
     <div class="flex items-center gap-3 border-b border-line px-4">
       <span class="font-mono text-muted" aria-hidden="true">/</span>
-      <input data-palette-input type="text" placeholder="Search sections and links" autocomplete="off" spellcheck="false"
+      <input data-palette-input type="text" placeholder="Search sections and links" aria-label="Search sections and links" autocomplete="off" spellcheck="false"
         role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
         class="h-14 w-full bg-transparent text-[1rem] text-ink outline-none placeholder:text-muted" />
       <kbd class="bg-sunken px-1.5 py-0.5 font-mono text-[0.8125rem] text-muted ring-1 ring-line">Esc</kbd>
     </div>
     <ul id="palette-list" role="listbox" data-palette-list class="max-h-[50vh] overflow-y-auto p-2">
-      {items.map((it) => (
-        <li role="option" aria-selected="false" data-action={it.action} data-value={it.value}
+      {items.map((it, i) => (
+        <li id={`palette-opt-${i}`} role="option" aria-selected="false" data-action={it.action} data-value={it.value}
           class="flex cursor-pointer items-center justify-between gap-4 px-3 py-2.5 aria-selected:bg-sunken">
           <span>{it.label}</span>
           <span class="truncate text-[0.85rem] text-muted">{it.hint}</span>
@@ -69,6 +69,9 @@ const items = [
     active = (i + v.length) % Math.max(v.length, 1);
     options.forEach((o) => o.setAttribute("aria-selected", "false"));
     const el = v[active];
+    // Tell screen readers which option is highlighted while focus stays in the input.
+    if (el) input.setAttribute("aria-activedescendant", el.id);
+    else input.removeAttribute("aria-activedescendant");
     if (el) {
       el.setAttribute("aria-selected", "true");
       el.scrollIntoView({ block: "nearest" });
@@ -116,9 +119,7 @@ const items = [
   }
 
   document.addEventListener("keydown", (e) => {
-    const t = e.target as HTMLElement;
-    const typing = t.matches("input, textarea, [contenteditable]") && t !== input;
-    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !dlg.open)) {
+    if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       dlg.open ? close() : open();
     }

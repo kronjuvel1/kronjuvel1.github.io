@@ -39,6 +39,9 @@ const projects = defineCollection({
     // Optional demo video in public/, e.g. /media/project-demo.mp4, with a poster image.
     video: z.string().optional(),
     poster: z.string().optional(),
+    // Captions for the demo video, a WebVTT file in public/, e.g. /media/project-demo.vtt.
+    // Needed whenever the video has speech (WCAG 1.2.2).
+    captions: z.string().optional(),
     // Optional featured screenshot in public/, e.g. /media/project.png. Shown in the featured
     // section when there is no video.
     image: z.string().optional(),
