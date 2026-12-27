@@ -48,6 +48,8 @@ const projects = defineCollection({
     // Optional dark-theme version of the screenshot, shown when the page is in dark mode.
     imageDark: z.string().optional(),
     imageAlt: z.string().optional(),
+    // Optional screenshots for the case study page, shown in their own section.
+    gallery: z.array(z.object({ src: z.string(), alt: z.string(), caption: z.string() })).default([]),
     // "contain" shows a logo centered in the card tile instead of a cropped screenshot.
     imageFit: z.enum(["cover", "contain"]).default("cover"),
     // Path of a project's own detail page, e.g. /projects/lookout/. Shown as "Read the case study".

@@ -34,20 +34,21 @@ const jobs: Job[] = [
 
 // Capabilities. The label says where the experience comes from; nothing here is a rating.
 // Each tool lists the projects that use it; every link was checked against the project's repository
-// (kronjuvel1/lookout, kronjuvel1/sentimo, kronjuvel1/ex200-lab-reviewer, Sawsaw Co.). "ssi" is the day job.
+// (kronjuvel1/lookout, kronjuvel1/sentimo, kronjuvel1/ex200-lab-reviewer, Sawsaw Co., Messiah Engine). "ssi" is the day job.
 type Where = "Production experience" | "Hands-on projects" | "Projects and internship";
-type Use = "ssi" | "lookout" | "sentimo" | "ex200-lab" | "sawsaw";
+type Use = "ssi" | "lookout" | "sentimo" | "ex200-lab" | "sawsaw" | "messiah-engine";
 type Cap = { area: string; where: Where; tools: [name: string, uses: Use[]][] };
 const caps: Cap[] = [
   { area: "Enterprise platforms", where: "Production experience", tools: [["IBM Power Systems", ["ssi"]], ["IBM i (AS/400)", ["ssi", "lookout"]], ["AIX", ["ssi"]], ["Red Hat Enterprise Linux", ["ssi", "lookout", "ex200-lab"]]] },
   { area: "Infrastructure operations", where: "Production experience", tools: [["Deployments", ["ssi"]], ["upgrades", ["ssi"]], ["production cutovers", ["ssi"]], ["storage", ["ssi"]], ["networking", ["ssi"]], ["security", ["ssi"]], ["L1/L2 support", ["ssi"]]] },
   { area: "Containers and cloud-native", where: "Hands-on projects", tools: [["Docker", ["lookout", "sentimo"]], ["Docker Compose", ["lookout", "sentimo"]], ["Kubernetes (k3s, kind, EKS)", ["lookout", "sentimo"]], ["Helm", ["lookout"]], ["Kustomize", ["sentimo"]]] },
   { area: "Infrastructure as code", where: "Hands-on projects", tools: [["Terraform (AWS)", ["lookout", "sentimo"]], ["Ansible", ["lookout", "sentimo"]], ["Argo CD (GitOps)", ["lookout"]]] },
-  { area: "CI/CD and security", where: "Hands-on projects", tools: [["GitHub Actions", ["lookout", "sentimo", "ex200-lab"]], ["Trivy", ["lookout", "sentimo"]], ["kubeconform", ["lookout", "sentimo"]], ["Dependabot", ["lookout", "sentimo"]]] },
+  { area: "CI/CD and security", where: "Hands-on projects", tools: [["GitHub Actions", ["lookout", "sentimo", "ex200-lab", "messiah-engine"]], ["Trivy", ["lookout", "sentimo"]], ["kubeconform", ["lookout", "sentimo"]], ["Dependabot", ["lookout", "sentimo"]]] },
   { area: "Observability", where: "Hands-on projects", tools: [["Prometheus", ["lookout", "sentimo"]], ["Alertmanager", ["lookout"]], ["Grafana", ["lookout", "sentimo"]], ["SLOs and burn-rate alerts", ["lookout"]]] },
   { area: "Programming and backend", where: "Hands-on projects", tools: [["Python", ["sentimo"]], ["FastAPI", ["sentimo"]], ["Node.js", ["lookout", "ex200-lab"]], ["JavaScript", ["lookout", "ex200-lab", "sawsaw"]], ["TypeScript", []], ["Next.js", []], ["Bash", ["lookout", "sentimo", "ex200-lab"]]] },
   { area: "Databases and ERP", where: "Projects and internship", tools: [["SQL and Db2 for i", ["lookout"]], ["PostgreSQL", ["sentimo"]], ["Odoo ERP", []]] },
   { area: "Web and e-commerce", where: "Hands-on projects", tools: [["Shopify (Liquid, Admin GraphQL API, metafields)", ["sawsaw"]], ["HTML", ["lookout", "ex200-lab", "sawsaw"]], ["CSS", ["lookout", "ex200-lab", "sawsaw"]], ["Astro", []]] },
+  { area: "Game development, with AI", where: "Hands-on projects", tools: [["Godot", ["messiah-engine"]], ["GDScript", ["messiah-engine"]], ["shaders", ["messiah-engine"]], ["Claude Code", ["messiah-engine"]]] },
 ];
 
 const leadership: [role: string, org: string, when: string][] = [
@@ -109,7 +110,7 @@ const year = (p: Project) => p.data.date.getFullYear();
     </div>
   </section>
 
-  <!-- 01 Selected work: Lookout for i first and largest, then the other three. -->
+  <!-- 01 Selected work: Lookout for i first and largest, then the others. -->
   <section id="work" class="wrap" aria-labelledby="work-h">
     <div class="section">
       <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
@@ -177,7 +178,7 @@ const year = (p: Project) => p.data.date.getFullYear();
         </div>
       </article>
 
-      <!-- The other projects: three columns on wide screens, a swipeable strip with arrows below that. -->
+      <!-- The other projects: two or four columns on wide screens, a swipeable strip with arrows below that. -->
       <div class="mt-[var(--space-section)] border-t border-line-strong pt-5" data-carousel>
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <p class="label">More work <span class="text-ink lg:hidden" data-carousel-count aria-hidden="true"></span></p>
@@ -195,7 +196,7 @@ const year = (p: Project) => p.data.date.getFullYear();
               return (
                 <li class="carousel-item min-w-0" data-carousel-item data-n={n}>
                   <article aria-labelledby={`p-${p.id}`}>
-                    {src && <Shot src={src} alt={d.imageAlt ?? `${d.title} screenshot`} caption={`${n} — ${d.title}`} class="shot" sizes="(min-width: 1024px) 30vw, 85vw" />}
+                    {src && <Shot src={src} alt={d.imageAlt ?? `${d.title} screenshot`} caption={`${n} — ${d.title}`} class="shot" sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 45vw, 85vw" />}
                     <h3 id={`p-${p.id}`} class="mt-4 text-[1.5rem] font-semibold leading-[1.1] tracking-[-0.03em]">{d.title}</h3>
                     <p class="meta mt-1">{d.kind} · {year(p)}</p>
                     <p class="mt-3 text-[0.9375rem] leading-normal">{d.short ?? d.summary ?? d.tagline}</p>
@@ -390,7 +391,7 @@ const year = (p: Project) => p.data.date.getFullYear();
   .pipeline li { display: inline-flex; align-items: center; }
   .pipeline li:not(:last-child)::after { content: "→"; margin-inline: 0.45rem; color: var(--color-muted); }
 
-  /* More work: three columns from 1024px; below that, a strip that scrolls sideways with arrows. */
+  /* More work: two columns from 1024px and four from 1280px; below that, a strip that scrolls sideways with arrows. */
   .carousel { position: relative; display: flex; gap: 1.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 0.25rem; }
   .carousel::-webkit-scrollbar { display: none; }
   .carousel:focus-visible { outline-offset: 6px; }
@@ -399,8 +400,11 @@ const year = (p: Project) => p.data.date.getFullYear();
   .carousel-wrap::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 3rem; pointer-events: none; background: linear-gradient(to right, transparent, var(--color-rack)); transition: opacity .2s; }
   .carousel-wrap.at-end::after { opacity: 0; }
   @media (min-width: 1024px) {
-    .carousel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; overflow: visible; }
+    .carousel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem; overflow: visible; }
     .carousel-wrap::after { display: none; }
+  }
+  @media (min-width: 1280px) {
+    .carousel { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
   }
 
   .booking-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; list-style: none; }
