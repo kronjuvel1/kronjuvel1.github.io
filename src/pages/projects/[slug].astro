@@ -3,6 +3,7 @@
 // which has its own hand-written page. Everything here comes from the project's Markdown file.
 import Base from "../../layouts/Base.astro";
 import SentimoDiagram from "../../components/SentimoDiagram.astro";
+import Shot from "../../components/Shot.astro";
 import CaseHead from "../../components/case/CaseHead.astro";
 import CaseSection from "../../components/case/CaseSection.astro";
 import CaseNext from "../../components/case/CaseNext.astro";
@@ -37,6 +38,7 @@ let n = 0;
 const next = () => String(++n).padStart(2, "0");
 const sections = {
   overview: next(),
+  ...(d.gallery.length ? { gallery: next() } : {}),
   ...(d.diagram ? { how: next() } : {}),
   ...(d.decisions.length ? { decisions: next() } : {}),
   stack: next(),
@@ -48,7 +50,7 @@ const sections = {
   ogTitle={d.title}
   path={d.detail}
 >
-  <CaseHead project={project} n={projectNumber(all, project)} lead={d.summary ?? d.tagline} facts={facts} links={links} caption={d.video ? "Demo" : d.title} />
+  <CaseHead project={project} n={projectNumber(all, project)} lead={d.summary ?? d.tagline} facts={facts} links={links} caption={d.gallery.length && d.video ? "Trailer" : d.video ? "Demo" : d.title} />
 
   <div class="mt-16">
     <CaseSection id="overview" n={sections.overview} label="Overview" title="What it is">
@@ -57,6 +59,19 @@ const sections = {
       <div class="prose-body mt-4 max-w-(--measure) text-[1rem] text-muted"><Content /></div>
       {d.highlights.length > 0 && <ul class="bullets mt-6 max-w-(--measure) text-[0.94rem] leading-normal">{d.highlights.map((h) => <li>{h}</li>)}</ul>}
     </CaseSection>
+
+    {d.gallery.length > 0 && (
+      <CaseSection id="gallery" n={sections.gallery} label="Pictures" title="What it looks like">
+        <div class="grid gap-x-4 gap-y-6 sm:grid-cols-2">
+          {d.gallery.map((s, i) => (
+            <figure class="min-w-0">
+              <Shot src={s.src} alt={s.alt} caption={`Fig. ${i + 2} — ${s.caption}`} class="shot" width={1280} height={720} ratio="16 / 9" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" group="case" />
+              <figcaption class="caption">{`Fig. ${i + 2} — ${s.caption}`}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </CaseSection>
+    )}
 
     {d.diagram === "sentimo" && (
       <CaseSection id="how" n={sections.how} label="How it ships" title="From git push to production">

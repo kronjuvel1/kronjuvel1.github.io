@@ -41,6 +41,10 @@ highlights:                        # optional: up to three short facts on the fe
   - Read-only by design
 detail: /projects/my-new-platform/ # optional: its own page, linked as "Read the case study"
 imageAlt: What the screenshot shows # optional alt text for the image
+gallery:                           # optional: pictures for the case study page
+  - src: /media/project-1.jpg
+    alt: What the picture shows
+    caption: A short caption
 stack: [Go, Kubernetes, Argo CD]
 decisions:                         # optional
   - title: Why it's built this way
@@ -55,7 +59,7 @@ Projects are listed by `order`: 1 is the featured project on the homepage, the r
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the homepage, with experience, capabilities, and leadership as plain data at the top of the file. Hero → 01 Selected work (Lookout for i, then the other projects: three columns on wide screens, a swipeable strip with arrows below 1024px) → 02 Capabilities → 03 Experience → 04 Education → 05 Contact
+- `src/pages/index.astro`: the homepage, with experience, capabilities, and leadership as plain data at the top of the file. Hero → 01 Selected work (Lookout for i, then the other projects: two or four columns on wide screens, a swipeable strip with arrows below 1024px) → 02 Capabilities → 03 Experience → 04 Education → 05 Contact
 - `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/lookout/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
 - `src/pages/projects/[slug].astro`: case studies for the other projects, from their Markdown files
 - `src/components/case/`: the shared case study header, numbered section and "next case study" link
