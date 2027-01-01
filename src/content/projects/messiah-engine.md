@@ -16,7 +16,7 @@ highlights:
 video: /media/messiah-engine/trailer.mp4
 poster: /media/messiah-engine/title-1280.webp
 image: /media/messiah-engine/title.jpg
-imageAlt: The Messiah Engine title in gold pixel lettering over a desert at dusk, with the words "A game by Roberto Santos" and "Closed beta soon".
+imageAlt: The Messiah Engine title in gold pixel lettering in front of Aurel, a dark-haired young man in a red cloak, in a bright desert, with the words "A game by Roberto Santos" and "Closed beta soon".
 gallery:
   - src: /media/messiah-engine/combat.jpg
     alt: Aurel swings a hook on a chain through a pack of enemies, with damage numbers and a ring of light around him.
