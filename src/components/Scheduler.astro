@@ -102,7 +102,9 @@ const fallback = composeLinks({ to: MEETING_EMAIL, subject: "Meeting request" })
   .type-opt:has(input:checked) { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-rack); }
   .type-opt:has(input:focus-visible) { outline: 3px solid var(--color-ink); outline-offset: 2px; }
 
-  .scheduler :global(.day) { display: grid; justify-items: center; min-width: 4.2rem; padding: 0.55rem 0.5rem; border: 1px solid var(--color-line-strong); line-height: 1.15; transition: border-color .2s, background-color .2s, color .2s; }
+  /* position: relative keeps each day's hidden label inside the scrolling strip; without it the label
+     widens the whole page on phones and pushes the sticky header off screen. */
+  .scheduler :global(.day) { position: relative; display: grid; justify-items: center; min-width: 4.2rem; padding: 0.55rem 0.5rem; border: 1px solid var(--color-line-strong); line-height: 1.15; transition: border-color .2s, background-color .2s, color .2s; }
   .scheduler :global(.day .wd), .scheduler :global(.day .mo) { font-size: 0.8125rem; opacity: 0.8; }
   .scheduler :global(.day .dn) { font-weight: 600; font-size: 1.25rem; margin: 0.1rem 0; }
   .scheduler :global(.time) { display: grid; gap: 0.1rem; padding: 0.65rem 0.8rem; text-align: left; border: 1px solid var(--color-line-strong); transition: border-color .2s, background-color .2s, color .2s; }
