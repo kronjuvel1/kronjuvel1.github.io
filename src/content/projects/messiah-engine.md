@@ -6,12 +6,12 @@ short: "A pixel-art action roguelite for browsers and Android, directed by me an
 detail: /projects/messiah-engine/
 title: Messiah Engine
 date: 2026-12-23
-summary: A single-player action roguelite in pixel art, for browsers and Android. Ride the beast, become a legend, then fight the god they made of you.
-tagline: You are Aurel, the last of a house that gave its water away. Every run is a future you might live through, and the last boss is the man you turned into, fighting with the weapon and powers you won with.
+summary: A single-player action roguelite in pixel art, for browsers and Android. See how you die, wake up, and try another road.
+tagline: You are Aurel, the last of a house that gave its water away. Six enemies destroyed it in one night. Every run is a future you might live through, and every death is one you now know to avoid.
 headline: I directed it. Claude wrote the code.
 highlights:
-  - "7 weapons, 74 powers called oaths, and 5 elements that combine into 10 reactions"
-  - "7 countries with 34 kinds of enemies, 6 leaders, and a final boss with three forms"
+  - "4 weapons, 74 powers called oaths, and 5 elements that combine into 10 reactions"
+  - "7 countries with 34 kinds of enemies, and 6 leaders who change form as you beat them"
   - "A story in 5 acts, with choices the game remembers and 3 endings"
 video: /media/messiah-engine/trailer.mp4
 poster: /media/messiah-engine/title-1280.webp
@@ -19,17 +19,17 @@ image: /media/messiah-engine/title.jpg
 imageAlt: The Messiah Engine title in gold pixel lettering in front of Aurel, a dark-haired young man in a red cloak, in a bright desert, with the words "A game by Roberto Santos" and "Closed beta soon".
 gallery:
   - src: /media/messiah-engine/combat.jpg
-    alt: Aurel swings a hook on a chain through a pack of enemies, with damage numbers and a ring of light around him.
-    caption: Combat with the hook, one of seven weapons
+    alt: Aurel stands in the middle of a spinning ring of knives on violet ground, while an enemy beside him bursts into light.
+    caption: The knives, one of four weapons
   - src: /media/messiah-engine/ice-beast.jpg
-    alt: Aurel, holding a scythe, stands beside a large crystal beast that fires a beam of light across blue ground.
-    caption: One of the leaders, in a country of ice
+    alt: Aurel, holding a spear, fights a large crystal beast that fires a beam of light across blue glass.
+    caption: Captain Vitrus, in a country of glass
   - src: /media/messiah-engine/sand-queen.jpg
-    alt: The Queen of the Sand, a huge armoured serpent, coils around the arena while Aurel attacks her side.
+    alt: The Queen of the Sand, a huge armoured serpent with an open jaw, coils across the desert floor.
     caption: The Queen of the Sand
-  - src: /media/messiah-engine/emperor.jpg
-    alt: The winged Emperor strikes at Aurel on a cracked red palace floor, in front of a throne and an eclipsed sun.
-    caption: The Emperor, the last fight
+  - src: /media/messiah-engine/camp.jpg
+    alt: Aurel in his red cloak sits with five people and a dog around a campfire at night.
+    caption: The camp, between runs
 stack:
   - Godot 4.7
   - GDScript
