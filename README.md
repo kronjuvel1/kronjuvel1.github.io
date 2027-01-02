@@ -54,12 +54,12 @@ decisions:                         # optional
 What it does, in a short paragraph.
 ```
 
-Projects are listed by `order`: 1 is the featured project on the homepage, the rest go in the "More work" carousel. `kind` is the short label ("Personal project"), `category` is the area it shows ("Infrastructure automation · DevOps"), `short` is the one line on its card, and `highlights` are up to three key points. A project with `detail: /projects/<slug>/` gets a case study page built from its Markdown file (`src/pages/projects/[slug].astro`); Lookout for i has its own hand-written page.
+Projects are listed by `order`: 1 is the featured project on the homepage, 2 gets a wide row of its own, and the rest go in the "More work" strip. `kind` is the short label ("Personal project"), `category` is the area it shows ("Infrastructure automation · DevOps"), `short` is the one line on its card, and `highlights` are up to three key points. A project with `detail: /projects/<slug>/` gets a case study page built from its Markdown file (`src/pages/projects/[slug].astro`); Lookout for i has its own hand-written page.
 
 ## Where things live
 
 - `src/content/projects/`: one Markdown file per project
-- `src/pages/index.astro`: the homepage, with experience, capabilities, and leadership as plain data at the top of the file. Hero → 01 Selected work (Lookout for i, then the other projects: two or four columns on wide screens, a swipeable strip with arrows below 1024px) → 02 Capabilities → 03 Experience → 04 Education → 05 Contact
+- `src/pages/index.astro`: the homepage, with experience, capabilities, and leadership as plain data at the top of the file. Hero → Selected work (Lookout for i, then the second project in a wide row, then the others: three columns on wide screens, a swipeable strip with arrows below 1024px) → Capabilities → Experience → Education → Contact
 - `src/pages/projects/lookout.astro`: the Lookout for i case study. Its claims come from the project repository's README and ADRs (the repo is still `kronjuvel1/lookout`); screenshots are in `public/media/lookout/`. The old `/projects/eye-for-i/` address redirects here (`astro.config.mjs`)
 - `src/pages/projects/[slug].astro`: case studies for the other projects, from their Markdown files
 - `src/components/case/`: the shared case study header, numbered section and "next case study" link

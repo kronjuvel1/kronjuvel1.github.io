@@ -14,7 +14,6 @@ const home = path === "/";
 const to = (hash: string) => (home ? hash : `/${hash}`);
 const { main } = await getProjects();
 const sections: [string, string][] = [["#work", "Work"], ["#capabilities", "Capabilities"], ["#experience", "Experience"], ["#education", "Education"], ["#contact", "Contact"]];
-const num = (i: number) => String(i + 1).padStart(2, "0");
 // Structured data so search engines know who the site is about.
 const person = {
   "@context": "https://schema.org", "@type": "Person", name: "Roberto Santos", jobTitle: "Systems Engineer",
@@ -61,8 +60,8 @@ const person = {
       <a href={home ? "#top" : "/"} class="text-ink no-underline" aria-label={home ? "Roberto Santos, back to the top" : "Roberto Santos, home"}>
         <span class="nav-name">Roberto Santos</span>
       </a>
-      <nav aria-label="Sections" class="hidden items-center gap-7 font-mono text-[0.8125rem] lg:flex">
-        {sections.map(([hash, label], i) => <a href={to(hash)} class="nav-link" data-nav><span class="n" aria-hidden="true">{num(i)}</span>{label}</a>)}
+      <nav aria-label="Sections" class="hidden items-center gap-7 text-[0.9375rem] lg:flex">
+        {sections.map(([hash, label]) => <a href={to(hash)} class="nav-link" data-nav>{label}</a>)}
       </nav>
       <div class="flex items-center gap-2">
         <button type="button" class="palette-btn" data-palette-open aria-keyshortcuts="Control+K Meta+K">Jump to <kbd data-kbd>Ctrl K</kbd></button>
@@ -73,7 +72,7 @@ const person = {
       </div>
     </div>
     <nav id="mobile-nav" aria-label="Sections" class="mobile-nav wrap lg:hidden" hidden data-mobile-nav>
-      {sections.map(([hash, label], i) => <a href={to(hash)} data-nav><span class="n" aria-hidden="true">{num(i)}</span>{label}</a>)}
+      {sections.map(([hash, label]) => <a href={to(hash)} data-nav>{label}</a>)}
     </nav>
   </header>
 

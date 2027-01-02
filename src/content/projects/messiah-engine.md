@@ -1,6 +1,6 @@
 ---
 category: "Game direction · AI-built"
-order: 2
+order: 4
 kind: "Independent game · closed beta soon"
 short: "A pixel-art action roguelite for browsers and Android, directed by me and coded by AI to my direction."
 detail: /projects/messiah-engine/
