@@ -4,9 +4,9 @@ highlights:
   - "Type real commands into a simulated RHEL 10 server, right in the browser"
   - "47 graded tasks across the exam objectives, checked again after a simulated reboot"
   - "Timed mock exams, plus a companion Bash grader for a real RHEL 10 VM"
-order: 4
+order: 3
 kind: "Personal study tool"
-short: "A browser practice lab for the RHCSA exam (EX200) on RHEL 10, graded on the machine's real state."
+short: "A browser practice lab for the RHCSA exam (EX200) on RHEL 10. It checks the result, not the commands you typed."
 detail: /projects/rhcsa-10-lab/
 title: RHCSA 10 Lab
 date: 2026-12-02
